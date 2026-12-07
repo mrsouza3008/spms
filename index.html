@@ -521,6 +521,19 @@
       .rec-card .k{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
       .rec-card .v{font-family:"IBM Plex Mono",monospace;font-size:1.35rem;font-weight:700;margin-top:4px;line-height:1.1}
       .rec-card p{margin:4px 0 0;color:var(--muted);font-size:.88rem;line-height:1.45}
+      .best-list{display:grid;gap:8px}
+      .best-row{display:grid;grid-template-columns:64px 1fr 1fr 84px;gap:12px;align-items:center;background:var(--surface-2);border-radius:12px;padding:12px 14px}
+      .best-dist{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.25rem;white-space:nowrap}
+      .best-k{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+      .best-v{display:block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.2rem;margin-top:2px;line-height:1.1}
+      .best-d{display:block;color:var(--muted);font-size:.84rem;margin-top:2px;line-height:1.4}
+      .best-diff{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.05rem;text-align:right;color:var(--red)}
+      .best-diff.none{color:var(--muted);font-size:.85rem;font-family:"Archivo",sans-serif;font-weight:600;text-align:right;line-height:1.35}
+      @media(max-width:640px){.best-row{grid-template-columns:56px 1fr 1fr}.best-diff{grid-column:3;text-align:left}.best-diff.none{grid-column:2/4;text-align:left}}
+      .best-notes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+      .best-notes li{font-size:.88rem;color:var(--muted);line-height:1.55;padding-left:14px;position:relative}
+      .best-notes li::before{content:"";position:absolute;left:0;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+      .best-notes b{color:var(--ink)}
       .ex-table-wrap{overflow:hidden;border:1px solid var(--line);border-radius:12px}
       table.ex-table{width:100%;border-collapse:collapse;font-size:.88rem}
       table.ex-table th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:8px 9px;border-bottom:1px solid var(--line)}
@@ -830,7 +843,7 @@
           <h2>Recordes e destaques</h2>
           <div class="rec-grid">
             <div class="rec-card"><div class="k">Maior corrida</div><div class="v">16,6 km</div><p>31/12/2025 · 2h07 de movimentação · pace 7:38.</p></div>
-            <div class="rec-card"><div class="k">Corrida mais rápida (≥ 5 km)</div><div class="v">≈5:17 /km</div><p>29/03/2023 · 5,24 km.</p></div>
+            <div class="rec-card"><div class="k">Corrida mais rápida (≥ 5 km)</div><div class="v">27:38</div><p>Tempo total de movimentação · 29/03/2023 · 5,24 km · pace 5:17/km.</p></div>
             <div class="rec-card"><div class="k">Melhor ano de corrida</div><div class="v">2021 · 1.237,9 km</div><p>151 corridas no ano.</p></div>
             <div class="rec-card"><div class="k">Melhor pace médio anual</div><div class="v">2022 · 6:09 /km</div><p>838,5 km em 129 corridas.</p></div>
             <div class="rec-card"><div class="k">Maior mês de corrida</div><div class="v">set/2021 · 130,7 km</div><p>15 corridas, pace médio 6:26.</p></div>
@@ -839,6 +852,55 @@
             <div class="rec-card"><div class="k">Outras travessias</div><div class="v" style="font-size:1.05rem">Baependi–Aiuruoca · Serra Fina</div><p>36,6 km em 17/11/2024 e 27,7 km em 05/08/2025.</p></div>
             <div class="rec-card"><div class="k">Caminhada — maior ano</div><div class="v">2020 · 579,2 km</div><p>90 caminhadas no ano.</p></div>
           </div>
+        </section>
+
+        <section class="panel ex-panel" aria-label="Melhores tempos por distância">
+          <h2>Melhores tempos por distância</h2>
+          <p class="intro">Melhor trecho corrido dentro de uma corrida — calculado por janela móvel sobre os pontos de GPS — comparado ao melhor trecho nas <b style="color:var(--ink)">10 corridas mais recentes</b> (01/11 a 04/12/2026).</p>
+          <div class="best-list">
+            <div class="best-row">
+              <div class="best-dist">1 km</div>
+              <div><span class="best-k">Recorde</span><span class="best-v">04:28</span><span class="best-d">pace 4:28 · 13/06/2021 · corrida de 12,44 km</span></div>
+              <div><span class="best-k">Recente</span><span class="best-v">06:18</span><span class="best-d">pace 6:18 · 14/11/2026</span></div>
+              <div class="best-diff">+1:50</div>
+            </div>
+            <div class="best-row">
+              <div class="best-dist">3 km</div>
+              <div><span class="best-k">Recorde</span><span class="best-v">14:29</span><span class="best-d">pace 4:50 · 13/06/2021</span></div>
+              <div><span class="best-k">Recente</span><span class="best-v">19:58</span><span class="best-d">pace 6:39 · 04/12/2026</span></div>
+              <div class="best-diff">+5:29</div>
+            </div>
+            <div class="best-row">
+              <div class="best-dist">5 km</div>
+              <div><span class="best-k">Recorde</span><span class="best-v">25:18</span><span class="best-d">pace 5:04 · 13/06/2021</span></div>
+              <div><span class="best-k">Recente</span><span class="best-v">34:25</span><span class="best-d">pace 6:53 · 14/11/2026</span></div>
+              <div class="best-diff">+9:07</div>
+            </div>
+            <div class="best-row">
+              <div class="best-dist">7 km</div>
+              <div><span class="best-k">Recorde</span><span class="best-v">36:41</span><span class="best-d">pace 5:14 · 13/06/2021</span></div>
+              <div><span class="best-k">Recente</span><span class="best-v">—</span><span class="best-d">sem trecho comparável</span></div>
+              <div class="best-diff none">sem comparação</div>
+            </div>
+            <div class="best-row">
+              <div class="best-dist">10 km</div>
+              <div><span class="best-k">Recorde</span><span class="best-v">55:06</span><span class="best-d">pace 5:31 · 13/06/2021</span></div>
+              <div><span class="best-k">Recente</span><span class="best-v">—</span><span class="best-d">sem trecho comparável</span></div>
+              <div class="best-diff none">sem comparação</div>
+            </div>
+            <div class="best-row">
+              <div class="best-dist">15 km</div>
+              <div><span class="best-k">Recorde</span><span class="best-v">1:31:58</span><span class="best-d">pace 6:08 · 06/06/2021 · corrida de 15,38 km</span></div>
+              <div><span class="best-k">Recente</span><span class="best-v">—</span><span class="best-d">sem trecho comparável</span></div>
+              <div class="best-diff none">sem comparação</div>
+            </div>
+          </div>
+          <ul class="best-notes">
+            <li><b>Quase tudo veio de uma corrida só:</b> os recordes de 1, 3, 5, 7 e 10 km são todos da mesma corrida, em <b>13/06/2021</b> (12,44 km). O de 15 km é de outra, em <b>06/06/2021</b> (15,38 km).</li>
+            <li><b>Por que 7, 10 e 15 km não têm “recente”:</b> as 10 corridas mais recentes têm só 4,00 a 6,33 km, então não existe trecho dessas distâncias nelas para comparar.</li>
+            <li><b>Como os tempos foram calculados:</b> são estimativas a partir do GPX bruto do Strava — 637 arquivos de corrida, 1.746.827 pontos — e não os valores suavizados que o Strava mostra.</li>
+            <li><b>Um “recorde” que foi descartado:</b> apareceu um trecho de 1 km em 03:31 em 16/01/2022, mas ele <b>não é válido</b> — foi falha de sinal de GPS, com um salto de 236,6 m em 13 s dentro do trecho. Por isso o recorde correto de 1 km é <b>04:28</b>.</li>
+          </ul>
         </section>
 
         <section class="panel ex-panel" aria-label="Tabela mês a mês">
