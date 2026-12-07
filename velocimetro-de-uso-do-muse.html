@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+    </script>
+    <script>
+      // Tema inicial: segue a preferência do sistema (escuro -> Tema Escuro, senão Tema Claro).
+      document.documentElement.dataset.theme =
+        window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Velocímetro de Uso do Muse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      input[type="range"] { min-height: 2.25rem; }
+
+      /* ---------- temas ---------- */
+      /* Fallback (antes do JS): claro, ou escuro se o sistema preferir. */
+      :root {
+        color-scheme: light;
+        --bg: #eef0ec;
+        --surface: #ffffff;
+        --surface-2: #e3e7e1;
+        --ink: #182119;
+        --muted: #5b665c;
+        --line: #d4dad2;
+        --green: #178a4c;
+        --green-soft: #e2f2e7;
+        --amber: #c07f10;
+        --amber-soft: #faf0da;
+        --red: #cf3524;
+        --red-soft: #fae7e3;
+        --dial: #131719;
+        --dial-2: #1e2426;
+        --dial-ink: #f2f5f0;
+        --dial-muted: #9fb0a2;
+        --needle: #ffb340;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --bg: #0d100e;
+          --surface: #161b17;
+          --surface-2: #20261f;
+          --ink: #edf2ec;
+          --muted: #9aa79b;
+          --line: #2b332c;
+          --green: #3ecf7f;
+          --green-soft: #14301f;
+          --amber: #f0b13e;
+          --amber-soft: #38300f;
+          --red: #ff6a55;
+          --red-soft: #3d1a13;
+          --dial: #101314;
+          --dial-2: #1a1f20;
+        }
+      }
+      /* Tema Claro */
+      html[data-theme="claro"] {
+        color-scheme: light;
+        --bg: #eef0ec;
+        --surface: #ffffff;
+        --surface-2: #e3e7e1;
+        --ink: #182119;
+        --muted: #5b665c;
+        --line: #d4dad2;
+        --green: #178a4c;
+        --green-soft: #e2f2e7;
+        --amber: #c07f10;
+        --amber-soft: #faf0da;
+        --red: #cf3524;
+        --red-soft: #fae7e3;
+        --dial: #131719;
+        --dial-2: #1e2426;
+        --dial-ink: #f2f5f0;
+        --dial-muted: #9fb0a2;
+        --needle: #ffb340;
+      }
+      /* Tema Escuro */
+      html[data-theme="escuro"] {
+        color-scheme: dark;
+        --bg: #0d100e;
+        --surface: #161b17;
+        --surface-2: #20261f;
+        --ink: #edf2ec;
+        --muted: #9aa79b;
+        --line: #2b332c;
+        --green: #3ecf7f;
+        --green-soft: #14301f;
+        --amber: #f0b13e;
+        --amber-soft: #38300f;
+        --red: #ff6a55;
+        --red-soft: #3d1a13;
+        --dial: #101314;
+        --dial-2: #1a1f20;
+        --dial-ink: #f2f5f0;
+        --dial-muted: #9fb0a2;
+        --needle: #ffb340;
+      }
+      /* Tema Midnight — preto profundo com toque azulado */
+      html[data-theme="midnight"] {
+        color-scheme: dark;
+        --bg: #04050a;
+        --surface: #0a0d16;
+        --surface-2: #12161f;
+        --ink: #e9edf6;
+        --muted: #8d97ab;
+        --line: #1d2331;
+        --green: #2fd67c;
+        --green-soft: #0a2417;
+        --amber: #f2b13e;
+        --amber-soft: #2e2508;
+        --red: #ff6a55;
+        --red-soft: #33130d;
+        --dial: #000000;
+        --dial-2: #070a12;
+        --dial-ink: #f2f5f0;
+        --dial-muted: #8d97ab;
+        --needle: #ffb340;
+      }
+      /* Tema Navy — azul-marinho profundo */
+      html[data-theme="navy"] {
+        color-scheme: dark;
+        --bg: #081426;
+        --surface: #0e1f3a;
+        --surface-2: #152a4d;
+        --ink: #eaf2fd;
+        --muted: #9db4d4;
+        --line: #23406e;
+        --green: #35d489;
+        --green-soft: #0d2f22;
+        --amber: #f2b13e;
+        --amber-soft: #2f2a0e;
+        --red: #ff7a66;
+        --red-soft: #3a1a14;
+        --dial: #050f1f;
+        --dial-2: #0a1c36;
+        --dial-ink: #eef4fd;
+        --dial-muted: #93a9c9;
+        --needle: #ffb340;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+      .app { max-width: 1060px; margin: 0 auto; padding: 20px 16px 48px; }
+      html[data-hatch-view="widget"] .app { display: none; }
+      .widget { display: none; }
+      html[data-hatch-view="widget"] .widget { display: flex; }
+
+      /* ---------- layout + menu lateral ---------- */
+      .layout { display: flex; align-items: flex-start; max-width: 1340px; margin: 0 auto; }
+      .layout .app { flex: 1 1 auto; min-width: 0; margin: 0; }
+      html[data-hatch-view="widget"] .sidebar { display: none; }
+      .sidebar {
+        flex: 0 0 232px; width: 232px;
+        position: sticky; top: 0; height: 100vh; height: 100dvh;
+        background: var(--surface); border-right: 1px solid var(--line);
+        padding: 22px 14px; display: flex; flex-direction: column; gap: 6px;
+        overflow-y: auto;
+      }
+      .sidebar .brand { padding: 2px 10px 16px; }
+      .sidebar .brand .b-name { font-weight: 800; font-size: 1.02rem; letter-spacing: -0.01em; line-height: 1.25; }
+      .sidebar .brand .b-sub { color: var(--muted); font-size: .8rem; margin-top: 3px; line-height: 1.4; }
+      .sidebar .nav-lbl { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; padding: 0 10px 6px; }
+      .nav-btn {
+        display: flex; align-items: center; gap: 11px; width: 100%;
+        background: transparent; border: 1px solid transparent; color: var(--ink);
+        border-radius: 11px; padding: 10px 12px; text-align: left;
+        font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer;
+      }
+      .nav-btn svg { flex: 0 0 auto; width: 20px; height: 20px; stroke: var(--muted); }
+      .nav-btn small { display: block; font-size: .76rem; font-weight: 500; color: var(--muted); margin-top: 1px; }
+      .nav-btn:hover { background: var(--surface-2); }
+      .nav-btn[aria-current="page"] { background: var(--green-soft); border-color: var(--green); }
+      .nav-btn[aria-current="page"] svg { stroke: var(--green); }
+      .nav-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+      .sidebar .side-foot { margin-top: auto; padding: 14px 10px 2px; color: var(--muted); font-size: .78rem; line-height: 1.5; border-top: 1px solid var(--line); }
+      @media (max-width: 900px) {
+        .layout { flex-direction: column; }
+        .sidebar {
+          flex: none; width: 100%; height: auto; position: static;
+          flex-direction: row; align-items: center; flex-wrap: wrap;
+          border-right: none; border-bottom: 1px solid var(--line); padding: 12px;
+        }
+        .sidebar .brand { padding: 2px 6px; margin-right: auto; }
+        .sidebar .brand .b-sub, .sidebar .nav-lbl, .sidebar .side-foot { display: none; }
+        .nav-btn { width: auto; flex: 1 1 150px; }
+        .nav-btn small { display: none; }
+        .layout .app { width: 100%; }
+      }
+
+      /* ---------- exercícios ---------- */
+      .ex-head h1 { font-size: 1.55rem; margin: 0; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+      .ex-head p { margin: 6px 0 0; color: var(--muted); font-size: .95rem; line-height: 1.55; max-width: 62ch; }
+      .ex-head p b { color: var(--ink); }
+      .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+      @media (max-width: 820px) { .totals { grid-template-columns: 1fr 1fr; } }
+      .total-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; }
+      .total-card .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 700; }
+      .total-card .v { font-family: "IBM Plex Mono", monospace; font-size: 1.7rem; font-weight: 700; margin-top: 5px; line-height: 1.05; }
+      .total-card .v small { font-size: .5em; color: var(--muted); font-weight: 600; }
+      .total-card .d { font-size: .85rem; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+      .ex-panel { margin-top: 16px; }
+      .ex-panel > p.intro { margin: -4px 0 12px; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+      svg.bars { display: block; width: 100%; height: auto; }
+      .bars .bar { fill: var(--green); }
+      .bars .bar.partial { fill: var(--amber); }
+      .bars text { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; fill: var(--muted); font-weight: 600; }
+      .bars .bar-val { fill: var(--ink); font-weight: 700; }
+      .bars .base { stroke: var(--line); stroke-width: 1; }
+      table.data { width: 100%; border-collapse: collapse; font-size: .92rem; }
+      table.data th { text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+      table.data td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+      table.data tr:last-child td { border-bottom: none; }
+      table.data td.num, table.data th.num { font-family: "IBM Plex Mono", monospace; font-weight: 600; white-space: nowrap; }
+      table.data tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
+      .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; }
+      .week-cell { background: var(--surface-2); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+      .week-cell .wk { font-weight: 700; font-size: .85rem; white-space: nowrap; }
+      .week-cell .wv { font-family: "IBM Plex Mono", monospace; font-size: .82rem; color: var(--muted); white-space: nowrap; }
+      .week-cell .wv b { color: var(--ink); }
+      .run-list { list-style: none; margin: 0; padding: 0; }
+      .run-list li { display: grid; grid-template-columns: 62px 1fr 1fr 1fr; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--line); font-family: "IBM Plex Mono", monospace; font-size: .88rem; }
+      .run-list li:last-child { border-bottom: none; }
+      .run-list .r-date { font-weight: 700; font-family: "Archivo", sans-serif; }
+      .run-list .r-pace { text-align: right; font-weight: 700; }
+      .run-list li.head { font-family: "Archivo", sans-serif; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+      .run-list li.head .r-pace { font-weight: 700; }
+      .scroll-box { max-height: 430px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+      .note-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .note-list li { display: flex; gap: 12px; align-items: flex-start; background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
+      .note-list .lamp { flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; margin-top: 3px; background: var(--green); }
+      .note-list .lamp.a { background: var(--amber); }
+      .note-list b { font-weight: 700; }
+      .note-list p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+      .trail-cards { display: grid; gap: 10px; }
+      .trail-card { background: var(--surface-2); border-radius: 12px; padding: 13px 15px; }
+      .trail-card .t-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+      .trail-card .t-date { font-weight: 800; }
+      .trail-card .t-km { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 1.15rem; }
+      .trail-card p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+
+      /* ---------- theme picker ---------- */
+      .theme-bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 14px; }
+      .theme-bar .theme-lbl { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+      .theme-opts { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+      .theme-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+        border-radius: 999px; padding: 6px 15px 6px 8px;
+        font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+      }
+      .theme-btn .sw { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(128,140,128,.45); flex: 0 0 auto; }
+      .theme-btn .sw-claro { background: linear-gradient(135deg, #ffffff 50%, #d7ded4 50%); }
+      .theme-btn .sw-escuro { background: linear-gradient(135deg, #262d27 50%, #0d100e 50%); }
+      .theme-btn .sw-midnight { background: linear-gradient(135deg, #141a28 50%, #000000 50%); }
+      .theme-btn .sw-navy { background: linear-gradient(135deg, #1d4076 50%, #081426 50%); }
+      .theme-btn[aria-pressed="true"] { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+      .theme-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+      @media (max-width: 620px) { .theme-opts { margin-left: 0; } }
+
+      /* ---------- verdict strip ---------- */
+      .verdict {
+        display: flex; align-items: center; gap: 14px;
+        background: var(--green-soft);
+        border: 1px solid var(--green);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 16px;
+      }
+      .verdict .dot {
+        flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--green) 22%, transparent);
+      }
+      .verdict h1 { font-size: 1.28rem; line-height: 1.2; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+      .verdict p { margin: 3px 0 0; color: var(--ink); opacity: .82; font-size: .95rem; line-height: 1.45; }
+      .verdict .when { margin-left: auto; text-align: right; flex: 0 0 auto; }
+      .verdict .when .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+      .verdict .when .val { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 1.02rem; white-space: nowrap; }
+      @media (max-width: 620px) {
+        .verdict { flex-wrap: wrap; }
+        .verdict .when { margin-left: 30px; text-align: left; }
+      }
+
+      /* ---------- main grid ---------- */
+      .grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: stretch; }
+      @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px;
+      }
+      .panel h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 12px; font-weight: 700; }
+
+      /* ---------- dial ---------- */
+      .dial-panel {
+        background: var(--dial);
+        border: 1px solid #000;
+        border-radius: 18px;
+        padding: 20px 18px 14px;
+        color: var(--dial-ink);
+        position: relative;
+        overflow: hidden;
+      }
+      .dial-panel::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.07), transparent 55%);
+      }
+      .dial-top { display: flex; justify-content: space-between; align-items: baseline; position: relative; z-index: 1; }
+      .dial-top .t { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--dial-muted); font-weight: 700; }
+      .dial-top .r { font-family: "IBM Plex Mono", monospace; font-size: .8rem; color: var(--dial-muted); }
+      .gauge-wrap { position: relative; z-index: 1; }
+      svg.gauge { display: block; width: 100%; height: auto; }
+      .gauge .tick { stroke: #57645a; stroke-width: 2; }
+      .gauge .tick.major { stroke: #8b9a8e; stroke-width: 3; }
+      .gauge .tlabel { fill: var(--dial-muted); font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+      .gauge .zone-label { font-family: "Archivo", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-anchor: middle; }
+      #needle { transition: transform 1.4s cubic-bezier(.22,1.4,.36,1); transform-origin: 140px 148px; }
+      #needleProj { transition: transform 1.6s cubic-bezier(.22,1.4,.36,1) .18s; transform-origin: 140px 148px; }
+      @media (prefers-reduced-motion: reduce) { #needle, #needleProj { transition: none; } }
+      .dial-legend { display: flex; gap: 6px 22px; flex-wrap: wrap; margin-top: 8px; position: relative; z-index: 1; font-size: .82rem; color: var(--dial-muted); font-weight: 600; }
+      .dial-legend span { display: inline-flex; align-items: center; }
+      .dial-legend .tri { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; display: inline-block; margin-right: 7px; }
+      .dial-legend b { color: var(--dial-ink); font-family: "IBM Plex Mono", monospace; margin-left: 4px; }
+      .readout { text-align: center; margin-top: -22px; position: relative; z-index: 2; }
+      .dial-zones { display: flex; gap: 8px 18px; flex-wrap: wrap; margin-top: 12px; position: relative; z-index: 1; font-size: .82rem; color: var(--dial-muted); font-weight: 600; }
+      .dial-zones span { display: inline-flex; align-items: center; }
+      .dial-zones i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 7px; }
+      .readout .pct { font-family: "IBM Plex Mono", monospace; font-size: clamp(3rem, 11vw, 4.4rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+      .readout .pct small { font-size: .42em; font-weight: 600; color: var(--dial-muted); }
+      .readout .sub { color: var(--dial-muted); font-size: .9rem; margin-top: 4px; }
+      .dial-foot {
+        display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        border-top: 1px solid #2b3230; margin-top: 16px; padding-top: 12px; position: relative; z-index: 1;
+      }
+      .dial-foot .cell .k { font-size: .7rem; text-transform: uppercase; letter-spacing: .09em; color: var(--dial-muted); font-weight: 700; }
+      .dial-foot .cell .v { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 1.05rem; margin-top: 2px; }
+      .dial-foot .cell .v.green { color: #3ecf7f; }
+
+      /* ---------- stats ---------- */
+      .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .stat { background: var(--surface-2); border-radius: 12px; padding: 14px; }
+      .stat .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 700; }
+      .stat .v { font-family: "IBM Plex Mono", monospace; font-size: 1.55rem; font-weight: 700; margin-top: 5px; line-height: 1.05; }
+      .stat .v small { font-size: .55em; color: var(--muted); font-weight: 600; }
+      .stat .d { font-size: .85rem; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+      .stat.wide { grid-column: 1 / -1; }
+      .countdown { font-variant-numeric: tabular-nums; }
+
+      /* ---------- chart ---------- */
+      .chart-panel { margin-top: 16px; }
+      svg.chart { display: block; width: 100%; height: auto; }
+      .chart .grid-line { stroke: var(--line); stroke-width: 1; }
+      .chart .limit-line { stroke: var(--red); stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .chart .hist { fill: none; stroke: var(--green); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+      .chart .proj { fill: none; stroke: var(--amber); stroke-width: 3; stroke-dasharray: 7 5; stroke-linecap: round; }
+      .chart .pt { fill: var(--surface); stroke: var(--green); stroke-width: 3; }
+      .chart .pt-end { fill: var(--amber); }
+      .chart text { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; fill: var(--muted); font-weight: 600; }
+      .chart .val-label { fill: var(--ink); font-weight: 700; }
+      .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: .85rem; color: var(--muted); }
+      .legend span { display: inline-flex; align-items: center; gap: 7px; }
+      .legend i { width: 22px; height: 0; border-top: 3px solid var(--green); display: inline-block; border-radius: 2px; }
+      .legend i.dash { border-top-style: dashed; border-color: var(--amber); }
+      .legend i.lim { border-top: 2px dashed var(--red); }
+
+      /* ---------- simulator ---------- */
+      .sim-panel { margin-top: 16px; }
+      .sim-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      .sim-pace { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 1.3rem; }
+      .sim-pace small { color: var(--muted); font-size: .6em; font-weight: 600; }
+      input[type="range"] { width: 100%; accent-color: var(--green); margin: 6px 0 2px; }
+      .range-marks { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); font-family: "IBM Plex Mono", monospace; }
+      .sim-out { display: flex; gap: 12px; align-items: stretch; margin-top: 14px; flex-wrap: wrap; }
+      .sim-proj { background: var(--surface-2); border-radius: 12px; padding: 12px 16px; min-width: 170px; }
+      .sim-proj .k { font-size: .7rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 700; }
+      .sim-proj .v { font-family: "IBM Plex Mono", monospace; font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+      .sim-msg { flex: 1 1 240px; border-radius: 12px; padding: 12px 16px; font-size: .95rem; line-height: 1.5; display: flex; align-items: center; }
+      .sim-msg.ok { background: var(--green-soft); }
+      .sim-msg.warn { background: var(--amber-soft); }
+      .sim-msg.bad { background: var(--red-soft); }
+      .sim-msg strong { font-weight: 800; }
+
+      /* ---------- brake table ---------- */
+      .brake-panel { margin-top: 16px; }
+      .brake-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .brake-list li { display: flex; gap: 12px; align-items: flex-start; background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
+      .brake-list .lamp { flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; margin-top: 3px; }
+      .brake-list .lamp.g { background: var(--green); }
+      .brake-list .lamp.a { background: var(--amber); }
+      .brake-list .lamp.r { background: var(--red); }
+      .brake-list b { font-weight: 700; }
+      .brake-list p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+
+      .foot-note { margin-top: 18px; color: var(--muted); font-size: .85rem; line-height: 1.55; }
+      .foot-note b { color: var(--ink); }
+
+      /* ---------- widget ---------- */
+      .widget {
+        width: 100%; height: 100%;
+        flex-direction: column; justify-content: center; gap: 6px;
+        background: var(--dial); color: var(--dial-ink);
+        border-radius: 22px; padding: 16px 18px;
+        font-family: "Archivo", system-ui, sans-serif;
+        overflow: hidden;
+      }
+      .widget .w-top { display: flex; align-items: center; gap: 8px; }
+      .widget .w-dot { width: 11px; height: 11px; border-radius: 50%; background: #3ecf7f; flex: 0 0 auto; }
+      .widget .w-status { font-weight: 800; font-size: .95rem; letter-spacing: .01em; }
+      .widget .w-pct { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 3rem; line-height: 1; }
+      .widget .w-pct small { font-size: .4em; color: var(--dial-muted); font-weight: 600; }
+      .widget .w-sub { color: var(--dial-muted); font-size: .82rem; line-height: 1.4; }
+      .widget .w-bar { height: 8px; border-radius: 99px; background: #2b3230; overflow: hidden; margin-top: 4px; }
+      .widget .w-bar i { display: block; height: 100%; width: 13%; background: #3ecf7f; border-radius: 99px; }
+      .widget .w-rows { display: none; }
+      html[data-hatch-size="medium"] .widget .w-pct,
+      html[data-hatch-size="large"] .widget .w-pct { font-size: 3.6rem; }
+      html[data-hatch-size="large"] .widget .w-rows,
+      html[data-hatch-size="medium"] .widget .w-rows { display: grid; gap: 5px; margin-top: 8px; font-size: .88rem; }
+      .widget .w-rows .row { display: flex; justify-content: space-between; gap: 10px; }
+      .widget .w-rows .k { color: var(--dial-muted); }
+      .widget .w-rows .v { font-family: "IBM Plex Mono", monospace; font-weight: 700; }
+      html[data-hatch-size="watch"] .widget, html[data-hatch-size="watch_round"] .widget {
+        align-items: center; text-align: center; border-radius: 0; padding: 10px;
+      }
+      html[data-hatch-size="watch"] .widget .w-sub,
+      html[data-hatch-size="watch_round"] .widget .w-sub { display: none; }
+      html[data-hatch-size="watch_round"] .widget { padding: 26px; }
+      /* compact fits so small/medium widgets never scroll */
+      html[data-hatch-size="small"] .widget { padding: 12px 14px; gap: 4px; }
+      html[data-hatch-size="small"] .widget .w-pct { font-size: 2.1rem; }
+      html[data-hatch-size="small"] .widget .w-status { font-size: .84rem; }
+      html[data-hatch-size="small"] .widget .w-sub { font-size: .76rem; }
+      html[data-hatch-size="medium"] .widget { padding: 9px 16px; gap: 3px; }
+      html[data-hatch-size="medium"] .widget .w-pct { font-size: 2.05rem; }
+      html[data-hatch-size="medium"] .widget .w-sub { display: none; }
+      html[data-hatch-size="medium"] .widget .w-rows { grid-template-columns: 1fr 1fr; column-gap: 18px; row-gap: 4px; margin-top: 4px; font-size: .82rem; }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="b-name">Painel do Marcelo</div>
+        <div class="b-sub">Uso do Muse e exercícios, num lugar só.</div>
+      </div>
+      <div class="nav-lbl" id="navLbl">Menu</div>
+      <nav aria-labelledby="navLbl" style="display:contents">
+        <button type="button" class="nav-btn" data-view-btn="velocimetro" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4.5-4.5"/><path d="M3 18h18"/></svg>
+          <span>Velocímetro de Uso<small>Limite semanal do Muse</small></span>
+        </button>
+        <button type="button" class="nav-btn" data-view-btn="exercicios" aria-current="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg>
+          <span>Controle de Exercícios<small>Corridas, caminhadas e trilhas</small></span>
+        </button>
+      </nav>
+      <div class="side-foot">Exercícios: dados do app Saúde do iPhone, de 02/06 a 04/12/2026.</div>
+    </aside>
+    <main class="app">
+      <!-- Theme picker -->
+      <div class="theme-bar">
+        <span class="theme-lbl" id="themeLbl">Tema</span>
+        <div class="theme-opts" role="group" aria-labelledby="themeLbl">
+          <button type="button" class="theme-btn" data-set-theme="claro" aria-pressed="false"><span class="sw sw-claro" aria-hidden="true"></span>Claro</button>
+          <button type="button" class="theme-btn" data-set-theme="escuro" aria-pressed="false"><span class="sw sw-escuro" aria-hidden="true"></span>Escuro</button>
+          <button type="button" class="theme-btn" data-set-theme="midnight" aria-pressed="false"><span class="sw sw-midnight" aria-hidden="true"></span>Midnight</button>
+          <button type="button" class="theme-btn" data-set-theme="navy" aria-pressed="false"><span class="sw sw-navy" aria-hidden="true"></span>Navy</button>
+        </div>
+      </div>
+
+      <div id="view-velocimetro">
+      <!-- Verdict -->
+      <section class="verdict" aria-label="Situação atual">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <h1>Pode continuar — o tanque está quase cheio</h1>
+          <p>No ritmo atual de ~4,3% ao dia, você chega à renovação com cerca de <strong>32%</strong> usados. Sobra folga de sobra: o limite só correria risco se o uso passasse de ~19,3% ao dia.</p>
+        </div>
+        <div class="when">
+          <div class="lbl">Renovação</div>
+          <div class="val">sex 11/12 · 21:04</div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <!-- Dial -->
+        <section class="dial-panel" aria-label="Velocímetro de uso">
+          <div class="dial-top">
+            <span class="t">Uso do limite semanal</span>
+            <span class="r">plano gratuito</span>
+          </div>
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 280 196" role="img" aria-label="Medidor com dois ponteiros: 13 por cento do limite semanal usado agora e projeção de 32 por cento na renovação">
+              <!-- zone arcs: 0-60 verde, 60-85 amarelo, 85-100 vermelho -->
+              <path d="M 35 148 A 105 105 0 0 1 172.4 48.1" fill="none" stroke="#2ea35f" stroke-width="15" />
+              <path d="M 178.3 51.7 A 105 105 0 0 1 226.9 92.9" fill="none" stroke="#e8a020" stroke-width="15" />
+              <path d="M 231.6 99.6 A 105 105 0 0 1 245 148" fill="none" stroke="#d93a2b" stroke-width="15" />
+              <g id="ticks"></g>
+              <g id="needleProj">
+                <polygon points="138.3,148 141.7,148 140,86" fill="#eef3ee" opacity="0.92" />
+                <circle cx="140" cy="86" r="4" fill="#eef3ee" />
+              </g>
+              <g id="needle">
+                <polygon points="136.5,148 143.5,148 140,66" fill="#ffb340" />
+              </g>
+              <circle cx="140" cy="148" r="11" fill="#2b3230" stroke="#ffb340" stroke-width="3" />
+              <circle cx="140" cy="148" r="4" fill="#eef3ee" />
+            </svg>
+            <div class="readout">
+              <div class="pct">13<small>%</small></div>
+              <div class="sub">do limite semanal usado · faltam 87%</div>
+            </div>
+            <div class="dial-zones" aria-hidden="true">
+              <span><i style="background:#2ea35f"></i>0–60 · Tranquilo</span>
+              <span><i style="background:#e8a020"></i>60–85 · Atenção</span>
+              <span><i style="background:#d93a2b"></i>85–100 · Freia</span>
+            </div>
+            <div class="dial-legend">
+              <span><i class="tri" style="border-bottom:11px solid #ffb340"></i>Ponteiro laranja · uso agora <b>13%</b></span>
+              <span><i class="tri" style="border-bottom:11px solid #eef3ee"></i>Ponteiro claro · projeção na renovação <b id="projLegendVal">≈32%</b></span>
+            </div>
+          </div>
+          <div class="dial-foot">
+            <div class="cell">
+              <div class="k">Situação</div>
+              <div class="v green">Zona verde</div>
+            </div>
+            <div class="cell">
+              <div class="k">Projeção na renovação</div>
+              <div class="v" id="dialProjVal">≈ 32%</div>
+            </div>
+            <div class="cell">
+              <div class="k">Ponto de ruptura</div>
+              <div class="v">≈ 19,3%/dia</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="panel" aria-label="Números do período">
+          <h2>O período em números</h2>
+          <div class="stats">
+            <div class="stat">
+              <div class="k">Ritmo atual</div>
+              <div class="v">≈4,3<small>% / dia</small></div>
+              <div class="d">0% em 04/12 → 5% em 05/12 → 9% na manhã de 07/12 → 13% agora, 07/12 às 08:57.</div>
+            </div>
+            <div class="stat">
+              <div class="k">Projeção p/ 11/12</div>
+              <div class="v">≈32<small>%</small></div>
+              <div class="d">Mantendo o ritmo atual até a renovação.</div>
+            </div>
+            <div class="stat">
+              <div class="k">Para esgotar teria que usar</div>
+              <div class="v">≈19,3<small>% / dia</small></div>
+              <div class="d">Cerca de 4,5× o ritmo atual, todos os dias até sexta.</div>
+            </div>
+            <div class="stat">
+              <div class="k">Mesmo triplicando o uso</div>
+              <div class="v">≈71<small>%</small></div>
+              <div class="d">Ainda assim não esgotaria — ficaria na zona de atenção.</div>
+            </div>
+            <div class="stat wide">
+              <div class="k">Tempo até a renovação — sex, 11/12/2026, às 21:04</div>
+              <div class="v countdown" id="countdown">—</div>
+              <div class="d">Na renovação o contador zera e começa uma nova semana de uso.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Chart -->
+      <section class="panel chart-panel" aria-label="Evolução do uso">
+        <h2>Evolução e projeção</h2>
+        <svg class="chart" viewBox="0 0 640 250" role="img" aria-label="Gráfico: uso subiu de 0 por cento em 4 de dezembro para 13 por cento em 7 de dezembro, com projeção de 32 por cento em 11 de dezembro">
+          <line class="grid-line" x1="52" y1="71" x2="616" y2="71" />
+          <line class="grid-line" x1="52" y1="112" x2="616" y2="112" />
+          <line class="grid-line" x1="52" y1="154" x2="616" y2="154" />
+          <line class="grid-line" x1="52" y1="195" x2="616" y2="195" />
+          <line class="limit-line" x1="52" y1="30" x2="616" y2="30" />
+          <text x="44" y="34" text-anchor="end">100%</text>
+          <text x="44" y="75" text-anchor="end">75%</text>
+          <text x="44" y="116" text-anchor="end">50%</text>
+          <text x="44" y="158" text-anchor="end">25%</text>
+          <text x="44" y="199" text-anchor="end">0%</text>
+          <text x="616" y="22" text-anchor="end" fill="#cf3524">limite semanal</text>
+          <!-- escala: y = 195 - valor*1.65 ; history: 04/12=0, 05/12=5, 07/12 manhã=9, 07/12 08:57=13 ; projection to 11/12=32 -->
+          <polyline class="hist" points="70,195 148,186.8 240,180.2 290,173.6" />
+          <polyline class="proj" points="290,173.6 598,142.2" />
+          <circle class="pt" cx="70" cy="195" r="5" />
+          <circle class="pt" cx="148" cy="186.8" r="5" />
+          <circle class="pt" cx="240" cy="180.2" r="5" />
+          <circle class="pt" cx="290" cy="173.6" r="5" />
+          <circle class="pt pt-end" cx="598" cy="142.2" r="5" />
+          <text class="val-label" x="70" y="178" text-anchor="middle">0%</text>
+          <text class="val-label" x="148" y="170" text-anchor="middle">5%</text>
+          <text class="val-label" x="240" y="163" text-anchor="middle">9%</text>
+          <text class="val-label" x="290" y="157" text-anchor="middle">13%</text>
+          <text class="val-label" x="598" y="126" text-anchor="middle">≈32%</text>
+          <text x="70" y="222" text-anchor="middle">04/12</text>
+          <text x="148" y="222" text-anchor="middle">05/12</text>
+          <text x="265" y="222" text-anchor="middle">07/12 · hoje</text>
+          <text x="598" y="222" text-anchor="middle">11/12 · renova</text>
+        </svg>
+        <div class="legend">
+          <span><i></i> Uso medido</span>
+          <span><i class="dash"></i> Projeção no ritmo atual (~4,3%/dia)</span>
+          <span><i class="lim"></i> Limite semanal (100%)</span>
+        </div>
+      </section>
+
+      <!-- Simulator -->
+      <section class="panel sim-panel" aria-label="Simulador de ritmo">
+        <div class="sim-head">
+          <h2 style="margin:0">Simulador — e se meu ritmo mudar?</h2>
+          <div class="sim-pace"><span id="simPaceVal">4,3</span><small> % ao dia</small></div>
+        </div>
+        <label for="simPace" style="font-size:.9rem;color:var(--muted)">Arraste para testar um ritmo de uso a partir de agora:</label>
+        <input type="range" id="simPace" min="0" max="30" step="0.1" value="4.3" aria-label="Ritmo de uso em por cento ao dia" />
+        <div class="range-marks"><span>0%/dia</span><span>10</span><span>20</span><span>30%/dia</span></div>
+        <div class="sim-out">
+          <div class="sim-proj">
+            <div class="k">Chegaria na renovação com</div>
+            <div class="v" id="simProj">—</div>
+          </div>
+          <div class="sim-msg ok" id="simMsg"></div>
+        </div>
+      </section>
+
+      <!-- Brake thresholds -->
+      <section class="panel brake-panel" aria-label="Quando frear">
+        <h2>Quando é hora de frear</h2>
+        <ul class="brake-list">
+          <li>
+            <span class="lamp g" aria-hidden="true"></span>
+            <div><b>Projeção abaixo de 50% — pode continuar.</b>
+            <p>É onde você está agora (≈32%). Use sem preocupação; a folga é grande.</p></div>
+          </li>
+          <li>
+            <span class="lamp a" aria-hidden="true"></span>
+            <div><b>Projeção entre 50% e 80% — atenção.</b>
+            <p>Vale espaçar tarefas pesadas (transcrições longas, limpezas grandes de e-mail, pesquisas profundas) e deixar o essencial para depois da renovação.</p></div>
+          </li>
+          <li>
+            <span class="lamp r" aria-hidden="true"></span>
+            <div><b>Projeção acima de 80% — freia.</b>
+            <p>Risco real de bater no limite antes de sexta, 21:04. Segure tudo que não for urgente até o contador zerar.</p></div>
+          </li>
+        </ul>
+      </section>
+
+      <p class="foot-note">
+        <b>Como ler este painel:</b> os números são a leitura mais recente do seu uso — <b>13% medidos em 07/12/2026 às 08:57</b>, com o histórico de 04/12 (0%), 05/12 (5%) e 07/12 pela manhã (9%). Última verificação: 07/12/2026 às 08:57 (-03). O Muse mostra o consumo como percentual do limite semanal, não como saldo exato de tokens, por isso o velocímetro trabalha em %. A contagem regressiva até a renovação (sexta, 11/12/2026, às 21:04) é calculada ao vivo; o percentual é atualizado a cada nova verificação do seu uso.
+      </p>
+      </div><!-- /view-velocimetro -->
+
+      <!-- ============ CONTROLE DE EXERCÍCIOS ============ -->
+      <div id="view-exercicios" hidden>
+        <header class="ex-head">
+          <h1>Controle de Exercícios</h1>
+          <p>Corridas, caminhadas e trilhas registradas no <b>app Saúde do iPhone</b>, de <b>02/06 a 04/12/2026</b> — 66 treinos únicos, já sem as duplicatas de celular e relógio. Não há treinos registrados antes de junho/2026 no app.</p>
+        </header>
+
+        <div class="totals">
+          <div class="total-card">
+            <div class="k">Distância total</div>
+            <div class="v">436,4<small> km</small></div>
+            <div class="d">393,2 km de corrida + 14,0 km de caminhada + 29,2 km de trilha.</div>
+          </div>
+          <div class="total-card">
+            <div class="k">Treinos</div>
+            <div class="v">66</div>
+            <div class="d">56 corridas · 6 caminhadas · 4 registros de trilha.</div>
+          </div>
+          <div class="total-card">
+            <div class="k">Energia total</div>
+            <div class="v">56.556<small> kcal</small></div>
+            <div class="d">51.079 kcal em corridas, 1.776 em caminhadas e 3.701 em trilhas.</div>
+          </div>
+          <div class="total-card">
+            <div class="k">VO₂ máx</div>
+            <div class="v">36–45</div>
+            <div class="d">Pico de 45 em 20/10/2026. Registros só de out–dez/2026.</div>
+          </div>
+        </div>
+
+        <!-- Corrida: resumo -->
+        <section class="panel ex-panel" aria-label="Resumo das corridas">
+          <h2>Corrida — resumo</h2>
+          <div class="stats">
+            <div class="stat">
+              <div class="k">Corridas</div>
+              <div class="v">56</div>
+              <div class="d">De 02/06 a 04/12/2026.</div>
+            </div>
+            <div class="stat">
+              <div class="k">Distância</div>
+              <div class="v">393,2<small> km</small></div>
+              <div class="d">Em 54h33min de corrida.</div>
+            </div>
+            <div class="stat">
+              <div class="k">Pace mediano</div>
+              <div class="v">7:51<small> min/km</small></div>
+              <div class="d">A corrida típica tem 5,5–6,3 km, geralmente de manhã.</div>
+            </div>
+            <div class="stat">
+              <div class="k">Maior corrida</div>
+              <div class="v">16,0<small> km</small></div>
+              <div class="d">Em 11/07/2026, em 2h05 (pace 7:50).</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Corrida: volume por mês -->
+        <section class="panel ex-panel" aria-label="Distância de corrida por mês">
+          <h2>Corrida — distância por mês</h2>
+          <svg class="bars" viewBox="0 0 640 232" role="img" aria-label="Gráfico de barras: quilômetros de corrida por mês — junho 106,9; julho 90; agosto 87,3; setembro 13,1; outubro 41; novembro 43,7; dezembro até dia 4, 11,2">
+            <line class="base" x1="30" y1="196" x2="622" y2="196" />
+            <!-- escala: 120 km = 168 px ; altura = km * 1.4 -->
+            <rect class="bar" x="52" y="46.3" width="56" height="149.7" rx="4" />
+            <text class="bar-val" x="80" y="36" text-anchor="middle">106,9</text>
+            <text x="80" y="216" text-anchor="middle">jun</text>
+            <rect class="bar" x="136" y="70" width="56" height="126" rx="4" />
+            <text class="bar-val" x="164" y="60" text-anchor="middle">90,0</text>
+            <text x="164" y="216" text-anchor="middle">jul</text>
+            <rect class="bar" x="220" y="73.8" width="56" height="122.2" rx="4" />
+            <text class="bar-val" x="248" y="64" text-anchor="middle">87,3</text>
+            <text x="248" y="216" text-anchor="middle">ago</text>
+            <rect class="bar" x="304" y="177.7" width="56" height="18.3" rx="4" />
+            <text class="bar-val" x="332" y="168" text-anchor="middle">13,1</text>
+            <text x="332" y="216" text-anchor="middle">set</text>
+            <rect class="bar" x="388" y="138.6" width="56" height="57.4" rx="4" />
+            <text class="bar-val" x="416" y="129" text-anchor="middle">41,0</text>
+            <text x="416" y="216" text-anchor="middle">out</text>
+            <rect class="bar" x="472" y="134.8" width="56" height="61.2" rx="4" />
+            <text class="bar-val" x="500" y="125" text-anchor="middle">43,7</text>
+            <text x="500" y="216" text-anchor="middle">nov</text>
+            <rect class="bar partial" x="556" y="180.3" width="56" height="15.7" rx="4" />
+            <text class="bar-val" x="584" y="171" text-anchor="middle">11,2</text>
+            <text x="584" y="216" text-anchor="middle">dez*</text>
+          </svg>
+          <p class="intro" style="margin:8px 0 0">*Dezembro conta só até 04/12. O volume caiu depois da pausa de setembro: jun–ago foram 87–107 km/mês; out e nov ficaram em 41–44 km.</p>
+          <table class="data" aria-label="Corridas por mês: quantidade, distância, tempo e pace médio">
+            <thead><tr><th>Mês</th><th class="num">Corridas</th><th class="num">Distância</th><th class="num">Tempo</th><th class="num">Pace médio</th></tr></thead>
+            <tbody>
+              <tr><td>Junho/2026</td><td class="num">13</td><td class="num">106,9 km</td><td class="num">14h44</td><td class="num">8:17</td></tr>
+              <tr><td>Julho/2026</td><td class="num">9</td><td class="num">90,0 km</td><td class="num">11h23</td><td class="num">7:35</td></tr>
+              <tr><td>Agosto/2026</td><td class="num">13</td><td class="num">87,3 km</td><td class="num">13h58</td><td class="num">9:36</td></tr>
+              <tr><td>Setembro/2026</td><td class="num">3</td><td class="num">13,1 km</td><td class="num">1h54</td><td class="num">8:41</td></tr>
+              <tr><td>Outubro/2026</td><td class="num">8</td><td class="num">41,0 km</td><td class="num">5h22</td><td class="num">7:51</td></tr>
+              <tr><td>Novembro/2026</td><td class="num">8</td><td class="num">43,7 km</td><td class="num">5h48</td><td class="num">7:57</td></tr>
+              <tr><td>Dezembro/2026 (até 04/12)</td><td class="num">2</td><td class="num">11,2 km</td><td class="num">1h24</td><td class="num">7:29</td></tr>
+            </tbody>
+            <tfoot><tr><td>Total</td><td class="num">56</td><td class="num">393,2 km</td><td class="num">54h33</td><td class="num">7:51*</td></tr></tfoot>
+          </table>
+          <p class="intro" style="margin:8px 0 0">*No total, o pace mostrado é o mediano das 56 corridas. Tempos mensais convertidos dos minutos registrados (884, 683, 838, 114, 322, 348 e 84 min).</p>
+        </section>
+
+        <!-- Corrida: pace por semana -->
+        <section class="panel ex-panel" aria-label="Pace médio de corrida por semana">
+          <h2>Corrida — pace médio por semana</h2>
+          <p class="intro">Semanas ISO de 2026, com o volume da semana e o pace médio. As semanas 36–38 e 47 não aparecem: foram as pausas sem corrida.</p>
+          <div class="week-grid">
+            <div class="week-cell"><span class="wk">Sem 23</span><span class="wv">27,1 km · <b>7:49</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 24</span><span class="wv">31,7 km · <b>7:40</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 25</span><span class="wv">28,2 km · <b>8:58</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 26</span><span class="wv">12,3 km · <b>9:25</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 27</span><span class="wv">7,5 km · <b>8:00</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 28</span><span class="wv">24,7 km · <b>7:41</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 29</span><span class="wv">15,2 km · <b>7:21</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 30</span><span class="wv">29,8 km · <b>7:30</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 31</span><span class="wv">27,3 km · <b>8:26</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 32</span><span class="wv">22,4 km · <b>11:01</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 33</span><span class="wv">20,2 km · <b>11:01</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 34</span><span class="wv">18,1 km · <b>7:10</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 35</span><span class="wv">19,7 km · <b>8:31</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 39</span><span class="wv">13,1 km · <b>8:41</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 40</span><span class="wv">5,7 km · <b>8:01</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 41</span><span class="wv">6,0 km · <b>7:24</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 42</span><span class="wv">11,8 km · <b>7:21</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 43</span><span class="wv">13,7 km · <b>8:14</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 44</span><span class="wv">10,0 km · <b>8:04</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 45</span><span class="wv">16,4 km · <b>7:53</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 46</span><span class="wv">15,6 km · <b>7:54</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 48</span><span class="wv">5,5 km · <b>8:25</b></span></div>
+              <div class="week-cell"><span class="wk">Sem 49</span><span class="wv">11,2 km · <b>7:29</b></span></div>
+          </div>
+        </section>
+
+        <!-- Corrida: todas -->
+        <section class="panel ex-panel" aria-label="Todas as corridas">
+          <h2>Corrida — todas as 56 corridas</h2>
+          <p class="intro">Da mais antiga à mais recente. Algumas corridas de jun–ago têm pace acima de 10 min/km — provavelmente incluem pausa, caminhada ou o registro esquecido ligado; os valores estão como foram registrados, sem correção.</p>
+          <div class="scroll-box">
+            <ul class="run-list">
+              <li class="head"><span>Data</span><span>Distância</span><span>Tempo</span><span class="r-pace">Pace</span></li>
+              <li><span class="r-date">02/06</span><span>6,30 km</span><span>52 min</span><span class="r-pace">8:17</span></li>
+              <li><span class="r-date">04/06</span><span>9,51 km</span><span>1h14</span><span class="r-pace">7:46</span></li>
+              <li><span class="r-date">06/06</span><span>11,26 km</span><span>1h26</span><span class="r-pace">7:36</span></li>
+              <li><span class="r-date">08/06</span><span>10,41 km</span><span>1h22</span><span class="r-pace">7:52</span></li>
+              <li><span class="r-date">11/06</span><span>10,19 km</span><span>1h20</span><span class="r-pace">7:52</span></li>
+              <li><span class="r-date">14/06</span><span>11,14 km</span><span>1h21</span><span class="r-pace">7:18</span></li>
+              <li><span class="r-date">16/06</span><span>8,22 km</span><span>1h03</span><span class="r-pace">7:41</span></li>
+              <li><span class="r-date">18/06</span><span>4,77 km</span><span>1h05</span><span class="r-pace">13:39</span></li>
+              <li><span class="r-date">18/06</span><span>3,20 km</span><span>30 min</span><span class="r-pace">9:22</span></li>
+              <li><span class="r-date">21/06</span><span>12,03 km</span><span>1h35</span><span class="r-pace">7:53</span></li>
+              <li><span class="r-date">23/06</span><span>5,06 km</span><span>34 min</span><span class="r-pace">6:47</span></li>
+              <li><span class="r-date">28/06</span><span>7,27 km</span><span>1h22</span><span class="r-pace">11:15</span></li>
+              <li><span class="r-date">30/06</span><span>7,50 km</span><span>1h00</span><span class="r-pace">8:00</span></li>
+              <li><span class="r-date">07/07</span><span>8,71 km</span><span>1h05</span><span class="r-pace">7:26</span></li>
+              <li><span class="r-date">11/07</span><span>16,01 km</span><span>2h05</span><span class="r-pace">7:50</span></li>
+              <li><span class="r-date">14/07</span><span>6,00 km</span><span>43 min</span><span class="r-pace">7:05</span></li>
+              <li><span class="r-date">18/07</span><span>9,21 km</span><span>1h09</span><span class="r-pace">7:31</span></li>
+              <li><span class="r-date">20/07</span><span>10,11 km</span><span>1h19</span><span class="r-pace">7:51</span></li>
+              <li><span class="r-date">23/07</span><span>7,46 km</span><span>57 min</span><span class="r-pace">7:37</span></li>
+              <li><span class="r-date">25/07</span><span>12,21 km</span><span>1h27</span><span class="r-pace">7:07</span></li>
+              <li><span class="r-date">27/07</span><span>10,27 km</span><span>1h21</span><span class="r-pace">7:55</span></li>
+              <li><span class="r-date">30/07</span><span>10,02 km</span><span>1h17</span><span class="r-pace">7:40</span></li>
+              <li><span class="r-date">02/08</span><span>7,02 km</span><span>1h12</span><span class="r-pace">10:16</span></li>
+              <li><span class="r-date">08/08</span><span>12,00 km</span><span>1h29</span><span class="r-pace">7:25</span></li>
+              <li><span class="r-date">08/08</span><span>4,18 km</span><span>1h29</span><span class="r-pace">21:13</span></li>
+              <li><span class="r-date">09/08</span><span>6,21 km</span><span>1h09</span><span class="r-pace">11:08</span></li>
+              <li><span class="r-date">12/08</span><span>4,30 km</span><span>45 min</span><span class="r-pace">10:28</span></li>
+              <li><span class="r-date">15/08</span><span>6,06 km</span><span>1h10</span><span class="r-pace">11:35</span></li>
+              <li><span class="r-date">15/08</span><span>3,00 km</span><span>25 min</span><span class="r-pace">8:20</span></li>
+              <li><span class="r-date">16/08</span><span>6,85 km</span><span>1h23</span><span class="r-pace">12:03</span></li>
+              <li><span class="r-date">18/08</span><span>2,17 km</span><span>14 min</span><span class="r-pace">6:22</span></li>
+              <li><span class="r-date">19/08</span><span>5,89 km</span><span>41 min</span><span class="r-pace">6:56</span></li>
+              <li><span class="r-date">21/08</span><span>10,02 km</span><span>1h15</span><span class="r-pace">7:28</span></li>
+              <li><span class="r-date">24/08</span><span>6,79 km</span><span>1h06</span><span class="r-pace">9:46</span></li>
+              <li><span class="r-date">26/08</span><span>12,87 km</span><span>1h41</span><span class="r-pace">7:51</span></li>
+              <li><span class="r-date">21/09</span><span>3,80 km</span><span>36 min</span><span class="r-pace">9:24</span></li>
+              <li><span class="r-date">24/09</span><span>3,68 km</span><span>31 min</span><span class="r-pace">8:23</span></li>
+              <li><span class="r-date">27/09</span><span>5,62 km</span><span>47 min</span><span class="r-pace">8:24</span></li>
+              <li><span class="r-date">03/10</span><span>5,67 km</span><span>45 min</span><span class="r-pace">8:01</span></li>
+              <li><span class="r-date">10/10</span><span>6,01 km</span><span>44 min</span><span class="r-pace">7:24</span></li>
+              <li><span class="r-date">12/10</span><span>6,00 km</span><span>44 min</span><span class="r-pace">7:20</span></li>
+              <li><span class="r-date">17/10</span><span>5,85 km</span><span>43 min</span><span class="r-pace">7:21</span></li>
+              <li><span class="r-date">20/10</span><span>4,00 km</span><span>38 min</span><span class="r-pace">9:23</span></li>
+              <li><span class="r-date">22/10</span><span>3,90 km</span><span>33 min</span><span class="r-pace">8:31</span></li>
+              <li><span class="r-date">24/10</span><span>5,84 km</span><span>42 min</span><span class="r-pace">7:15</span></li>
+              <li><span class="r-date">26/10</span><span>3,76 km</span><span>32 min</span><span class="r-pace">8:27</span></li>
+              <li><span class="r-date">01/11</span><span>6,25 km</span><span>49 min</span><span class="r-pace">7:50</span></li>
+              <li><span class="r-date">03/11</span><span>4,24 km</span><span>37 min</span><span class="r-pace">8:43</span></li>
+              <li><span class="r-date">05/11</span><span>5,80 km</span><span>45 min</span><span class="r-pace">7:40</span></li>
+              <li><span class="r-date">07/11</span><span>6,33 km</span><span>48 min</span><span class="r-pace">7:31</span></li>
+              <li><span class="r-date">10/11</span><span>4,00 km</span><span>40 min</span><span class="r-pace">10:00</span></li>
+              <li><span class="r-date">12/11</span><span>5,84 km</span><span>42 min</span><span class="r-pace">7:11</span></li>
+              <li><span class="r-date">14/11</span><span>5,78 km</span><span>42 min</span><span class="r-pace">7:11</span></li>
+              <li><span class="r-date">29/11</span><span>5,47 km</span><span>46 min</span><span class="r-pace">8:25</span></li>
+              <li><span class="r-date">02/12</span><span>5,60 km</span><span>42 min</span><span class="r-pace">7:33</span></li>
+              <li><span class="r-date">04/12</span><span>5,59 km</span><span>42 min</span><span class="r-pace">7:25</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Caminhada -->
+        <section class="panel ex-panel" aria-label="Caminhadas">
+          <h2>Caminhada</h2>
+          <div class="stats" style="margin-bottom:12px">
+            <div class="stat">
+              <div class="k">Caminhadas</div>
+              <div class="v">6</div>
+              <div class="d">Junho: 3 · julho: 1 · setembro: 2.</div>
+            </div>
+            <div class="stat">
+              <div class="k">Distância total</div>
+              <div class="v">14,0<small> km</small></div>
+              <div class="d">Em 4h50min, com 1.776 kcal.</div>
+            </div>
+          </div>
+          <table class="data" aria-label="Lista de caminhadas">
+            <thead><tr><th>Data</th><th class="num">Distância</th><th class="num">Tempo</th></tr></thead>
+            <tbody>
+              <tr><td>07/06/2026</td><td class="num">0,94 km</td><td class="num">16 min</td></tr>
+              <tr><td>22/06/2026</td><td class="num">4,34 km</td><td class="num">65 min</td></tr>
+              <tr><td>27/06/2026</td><td class="num">1,32 km</td><td class="num">12 min</td></tr>
+              <tr><td>19/07/2026</td><td class="num">5,55 km</td><td class="num">159 min</td></tr>
+              <tr><td>13/09/2026</td><td class="num">1,31 km</td><td class="num">22 min</td></tr>
+              <tr><td>19/09/2026</td><td class="num">0,58 km</td><td class="num">17 min</td></tr>
+            </tbody>
+            <tfoot><tr><td>Total</td><td class="num">14,0 km</td><td class="num">4h50</td></tr></tfoot>
+          </table>
+          <p class="intro" style="margin:8px 0 0">Por mês: junho — 3 caminhadas, 6,6 km, 93 min · julho — 1 caminhada, 5,6 km, 159 min · setembro — 2 caminhadas, 1,9 km, 38 min.</p>
+        </section>
+
+        <!-- Trilha -->
+        <section class="panel ex-panel" aria-label="Trilhas">
+          <h2>Trilha</h2>
+          <p class="intro">4 registros, 29,2 km e 3.701 kcal no total. Sem pace médio de trilha aqui: um dos registros ficou ligado por mais de um dia e distorceria qualquer média.</p>
+          <div class="trail-cards">
+            <div class="trail-card">
+              <div class="t-top"><span class="t-date">01/09/2026</span><span class="t-km">14,59 km</span></div>
+              <p>4h54 de trilha, com 147 andares subidos. Foi a maior trilha do período.</p>
+            </div>
+            <div class="trail-card">
+              <div class="t-top"><span class="t-date">02/09/2026</span><span class="t-km">11,10 km</span></div>
+              <p>Duração não confiável: o registro ficou ligado até 03/09 às 13:18, por isso não entra pace nem soma de tempo para este dia. No mesmo dia há ainda um fragmento de 0,05 km.</p>
+            </div>
+            <div class="trail-card">
+              <div class="t-top"><span class="t-date">15/11/2026</span><span class="t-km">3,51 km</span></div>
+              <p>1h11 de trilha. Nos dias seguintes veio a pausa de 15 dias sem correr, até 29/11.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Observações -->
+        <section class="panel ex-panel" aria-label="Observações do período">
+          <h2>O que o período mostra</h2>
+          <ul class="note-list">
+            <li><span class="lamp" aria-hidden="true"></span><div><b>Pausa de 26 dias em setembro.</b><p>Sem correr de 26/08 a 21/09/2026. O retorno foi gradual: 3 corridas curtas em 21, 24 e 27/09 (3,8 / 3,7 / 5,6 km).</p></div></li>
+            <li><span class="lamp a" aria-hidden="true"></span><div><b>Volume menor depois da pausa.</b><p>Jun–ago somaram 87–107 km/mês; out fez 41,0 km e nov 43,7 km. De out a 04/12, todas as corridas ficaram entre 3,7 e 6,3 km — nenhuma acima de 6,3 km desde a de 12,87 km em 26/08.</p></div></li>
+            <li><span class="lamp a" aria-hidden="true"></span><div><b>Segunda pausa em novembro.</b><p>15 dias sem correr, de 14/11 a 29/11/2026, logo depois da trilha de 15/11.</p></div></li>
+            <li><span class="lamp" aria-hidden="true"></span><div><b>VO₂ máx entre 36 e 45.</b><p>Pico de 45 em 20/10/2026. Os registros de VO₂ máx só existem de out a dez/2026.</p></div></li>
+          </ul>
+        </section>
+
+        <p class="foot-note"><b>Fonte:</b> app Saúde do iPhone, treinos de 02/06 a 04/12/2026 já deduplicados (66 únicos de 79 registros brutos — 13 duplicados de celular/relógio removidos). Não há treinos registrados antes de junho/2026 no app Saúde; a ausência de registros anteriores não prova que não houve treino, só que não foi registrado.</p>
+      </div><!-- /view-exercicios -->
+    </main>
+    </div><!-- /layout -->
+
+    <!-- Widget -->
+    <section class="widget" aria-label="Resumo do uso do Muse">
+      <div class="w-top"><span class="w-dot" aria-hidden="true"></span><span class="w-status">Ritmo seguro — pode continuar</span></div>
+      <div class="w-pct">13<small>% usado</small></div>
+      <div class="w-bar" aria-hidden="true"><i></i></div>
+      <div class="w-sub">Projeção de ≈32% até a renovação.</div>
+      <div class="w-rows">
+        <div class="row"><span class="k">Ritmo atual</span><span class="v">≈4,3%/dia</span></div>
+        <div class="row"><span class="k">Ponto de ruptura</span><span class="v">≈19,3%/dia</span></div>
+        <div class="row"><span class="k">Renova</span><span class="v">sex 11/12 · 21:04</span></div>
+        <div class="row"><span class="k">Falta</span><span class="v" id="wCountdown">—</span></div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var RESET = new Date("2026-12-11T21:04:00-03:00");
+        var NOW_USE = 13;         // % já usado (leitura de 07/12/2026 às 08:57)
+        var AVG_PACE = 4.3;       // ritmo médio atual, % ao dia
+        function daysLeft() {
+          var ms = RESET - new Date();
+          return Math.max(0, ms / 86400000);
+        }
+        function angleFor(v) {
+          return -90 + Math.max(0, Math.min(100, v)) * 1.8;
+        }
+        function projectedAt(pace) {
+          return NOW_USE + pace * daysLeft();
+        }
+        var CX = 140, CY = 148, R_TICK = 122, R_LBL = 88;
+
+        /* ---- gauge ticks ---- */
+        var ticks = document.getElementById("ticks");
+        var NS = "http://www.w3.org/2000/svg";
+        for (var p = 0; p <= 100; p += 10) {
+          var a = (180 - p * 1.8) * Math.PI / 180;
+          var major = p % 25 === 0;
+          var r1 = major ? R_TICK - 13 : R_TICK - 8;
+          var line = document.createElementNS(NS, "line");
+          line.setAttribute("x1", CX + r1 * Math.cos(a));
+          line.setAttribute("y1", CY - r1 * Math.sin(a));
+          line.setAttribute("x2", CX + R_TICK * Math.cos(a));
+          line.setAttribute("y2", CY - R_TICK * Math.sin(a));
+          line.setAttribute("class", "tick" + (major ? " major" : ""));
+          ticks.appendChild(line);
+          var t = document.createElementNS(NS, "text");
+          t.setAttribute("x", CX + R_LBL * Math.cos(a));
+          t.setAttribute("y", CY - R_LBL * Math.sin(a) + 4);
+          t.setAttribute("class", "tlabel");
+          t.textContent = p;
+          ticks.appendChild(t);
+        }
+
+        /* ---- needle sweep ---- */
+        var needle = document.getElementById("needle");
+        var projNeedle = document.getElementById("needleProj");
+        needle.style.transform = "rotate(-90deg)";
+        projNeedle.style.transform = "rotate(-90deg)";
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            needle.style.transform = "rotate(" + angleFor(NOW_USE) + "deg)";
+            projNeedle.style.transform = "rotate(" + angleFor(projectedAt(AVG_PACE)) + "deg)";
+          });
+        });
+
+        /* ---- countdown ---- */
+        function fmtCountdown() {
+          var ms = RESET - new Date();
+          if (ms <= 0) return "renovado — nova semana começou";
+          var totalMin = Math.floor(ms / 60000);
+          var d = Math.floor(totalMin / 1440);
+          var h = Math.floor((totalMin % 1440) / 60);
+          var m = totalMin % 60;
+          var parts = [];
+          if (d) parts.push(d + (d === 1 ? " dia" : " dias"));
+          if (h) parts.push(h + "h");
+          parts.push(m + "min");
+          return parts.join(" · ");
+        }
+        function shortCountdown() {
+          var ms = RESET - new Date();
+          if (ms <= 0) return "renovado";
+          var totalMin = Math.floor(ms / 60000);
+          var d = Math.floor(totalMin / 1440);
+          var h = Math.floor((totalMin % 1440) / 60);
+          return d > 0 ? d + "d " + h + "h" : h + "h " + (totalMin % 60) + "min";
+        }
+        function tickClock() {
+          var c = document.getElementById("countdown");
+          if (c) c.textContent = fmtCountdown();
+          var w = document.getElementById("wCountdown");
+          if (w) w.textContent = shortCountdown();
+        }
+        tickClock();
+        setInterval(tickClock, 30000);
+
+        /* ---- simulator ---- */
+        var slider = document.getElementById("simPace");
+        var paceVal = document.getElementById("simPaceVal");
+        var projEl = document.getElementById("simProj");
+        var msgEl = document.getElementById("simMsg");
+        function fmtBR(n) { return n.toFixed(1).replace(".", ","); }
+        var simInit = true;
+        function runSim() {
+          var pace = parseFloat(slider.value);
+          paceVal.textContent = fmtBR(pace);
+          var proj = projectedAt(pace);
+          var projTxt = proj > 100 ? "100%+" : "≈" + Math.floor(proj) + "%";
+          projEl.textContent = projTxt;
+          var legendEl = document.getElementById("projLegendVal");
+          if (legendEl) legendEl.textContent = projTxt;
+          var footEl = document.getElementById("dialProjVal");
+          if (footEl) footEl.textContent = proj > 100 ? "100%+" : "≈ " + Math.floor(proj) + "%";
+          if (!simInit) {
+            projNeedle.style.transition = "transform .3s ease-out";
+            projNeedle.style.transform = "rotate(" + angleFor(proj) + "deg)";
+          }
+          simInit = false;
+          msgEl.className = "sim-msg " + (proj < 50 ? "ok" : proj <= 80 ? "warn" : "bad");
+          if (proj < 50) {
+            msgEl.innerHTML = "<span><strong>Pode continuar.</strong> Nesse ritmo você termina a semana com folga — nem metade do limite.</span>";
+          } else if (proj <= 80) {
+            msgEl.innerHTML = "<span><strong>Atenção.</strong> Dá para chegar, mas a folga encolhe. Vale espaçar as tarefas mais pesadas.</span>";
+          } else if (proj <= 100) {
+            msgEl.innerHTML = "<span><strong>Hora de frear.</strong> Nesse ritmo você encosta no limite antes da renovação. Segure o que não for urgente.</span>";
+          } else {
+            var daysToEmpty = (100 - NOW_USE) / pace;
+            msgEl.innerHTML = "<span><strong>Esgota antes da renovação.</strong> Nesse ritmo o limite acaba em ~" + fmtBR(daysToEmpty) + " dias — antes de sexta, 21:04. Freia agora.</span>";
+          }
+        }
+        slider.addEventListener("input", runSim);
+        runSim();
+
+        /* ---- theme picker ---- */
+        var themeBtns = document.querySelectorAll("[data-set-theme]");
+        function syncThemeBtns() {
+          var cur = document.documentElement.dataset.theme || "claro";
+          for (var i = 0; i < themeBtns.length; i++) {
+            themeBtns[i].setAttribute("aria-pressed",
+              themeBtns[i].getAttribute("data-set-theme") === cur ? "true" : "false");
+          }
+        }
+        for (var j = 0; j < themeBtns.length; j++) {
+          themeBtns[j].addEventListener("click", function () {
+            document.documentElement.dataset.theme = this.getAttribute("data-set-theme");
+            syncThemeBtns();
+          });
+        }
+        syncThemeBtns();
+
+        /* ---- navegação do menu lateral ---- */
+        var viewBtns = document.querySelectorAll("[data-view-btn]");
+        var views = {
+          velocimetro: document.getElementById("view-velocimetro"),
+          exercicios: document.getElementById("view-exercicios")
+        };
+        function showView(name) {
+          for (var key in views) {
+            if (views[key]) views[key].hidden = key !== name;
+          }
+          for (var i = 0; i < viewBtns.length; i++) {
+            viewBtns[i].setAttribute("aria-current",
+              viewBtns[i].getAttribute("data-view-btn") === name ? "page" : "false");
+          }
+          window.scrollTo(0, 0);
+        }
+        for (var v = 0; v < viewBtns.length; v++) {
+          viewBtns[v].addEventListener("click", function () {
+            showView(this.getAttribute("data-view-btn"));
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
