@@ -566,10 +566,15 @@
       .missing-box ul{margin:8px 0 0;padding-left:18px}
       .cov-low td{background:var(--amber-soft);font-weight:700}
       /* ---------- novas seções (07/12/2026) ---------- */
-      .hm-head{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
-      .hm-head span{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;text-align:center}
-      .hm-wrap{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
-      .hm-day{aspect-ratio:1;border-radius:3px;background:var(--surface-2);min-width:0}
+      .hm-scroll{overflow-x:auto;padding-bottom:6px}
+      .hm-cal{display:inline-block;min-width:min-content}
+      .hm-months{position:relative;height:16px;margin-left:34px}
+      .hm-months span{position:absolute;top:0;font-size:.68rem;color:var(--muted);font-weight:600;white-space:nowrap}
+      .hm-body{display:flex;gap:6px}
+      .hm-dows{display:grid;grid-template-rows:repeat(7,12px);gap:3px;width:28px;flex:none}
+      .hm-dows span{font-size:.62rem;line-height:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;text-align:right}
+      .hm-grid{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px}
+      .hm-day{width:12px;height:12px;border-radius:2px;background:var(--surface-2)}
       .hm-day[data-l="1"]{background:color-mix(in srgb,var(--green) 30%,var(--surface-2))}
       .hm-day[data-l="2"]{background:color-mix(in srgb,var(--green) 50%,var(--surface-2))}
       .hm-day[data-l="3"]{background:color-mix(in srgb,var(--green) 70%,var(--surface-2))}
@@ -577,7 +582,7 @@
       .hm-day[data-l="5"]{background:var(--green)}
       .hm-empty{background:transparent}
       .hm-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:.82rem;color:var(--muted);align-items:center}
-      .hm-legend i{width:14px;height:14px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:5px}
+      .hm-legend i{width:12px;height:12px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:5px}
       .pacebar-row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
       .pacebar-row .y{font-weight:800;font-family:"IBM Plex Mono",monospace}
       .pacebar-track{height:14px;background:var(--line);border-radius:99px;overflow:hidden;display:block}
@@ -601,6 +606,26 @@
       .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
       @media(max-width:640px){.table-scroll table{min-width:520px}}
 
+
+      /* ---------- abas + UI refinada ---------- */
+      [hidden]{display:none !important}
+      .tabs-nav{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;margin:18px 0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:sticky;top:10px;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.07)}
+      .tabs-nav::-webkit-scrollbar{display:none}
+      .tab-btn{flex:0 0 auto;border:1px solid transparent;background:transparent;color:var(--muted);padding:9px 16px;border-radius:999px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;white-space:nowrap;min-height:2.5rem;transition:background .15s,color .15s}
+      .tab-btn:hover{color:var(--ink);background:var(--surface-2)}
+      .tab-btn[aria-selected="true"]{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 2px 10px color-mix(in srgb,var(--green) 35%,transparent)}
+      .tab-btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+      .panel h2{font-size:.8rem;letter-spacing:.09em;line-height:1.35}
+      .ex-panel{margin-top:0;margin-bottom:16px}
+      .panel{padding:20px}
+      @media(max-width:640px){.panel{padding:16px 14px}.tabs-nav{border-radius:16px;top:8px;padding:5px}.tab-btn{padding:8px 13px;font-size:.86rem}}
+      svg,img{max-width:100%}
+      .ex-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+      @media(max-width:640px){.ex-table-wrap table{min-width:620px}.table-scroll{-webkit-overflow-scrolling:touch}}
+      .pill{transition:background .15s,color .15s,border-color .15s}
+      .pill[aria-pressed="true"]{box-shadow:0 2px 8px color-mix(in srgb,var(--green) 30%,transparent)}
+      .hm-scroll{scrollbar-width:thin}
+      .view-intro{color:var(--muted);font-size:.92rem;line-height:1.55;margin:0 0 14px}
     </style>
   </head>
   <body>
@@ -860,8 +885,18 @@
             <span class="tc-body" style="display:block"><span class="tc-k">Trilha · 33 atividades</span><span class="tc-v" style="display:block">360,9 km</span><span class="tc-d" style="display:block">104,3 h · 26.307 kcal · elevação 19.660 m</span></span>
           </button>
         </div>
-        <p style="color:var(--muted);font-size:.86rem;line-height:1.5;margin:10px 2px 0">Fonte principal: Strava (activities.csv). Os dados do app Saúde <b style="color:var(--ink)">não</b> foram somados — eles se sobrepõem em jun–dez/2026 (Strava: 55 corridas no período; Saúde tinha 56 por 1 duplicata celular/relógio). O CSV não trouxe frequência cardíaca nem cadência, por isso o painel não mostra essas métricas.</p>
+        <p id="exSourceNote" style="color:var(--muted);font-size:.86rem;line-height:1.5;margin:10px 2px 0">Fonte principal: Strava (activities.csv). Os dados do app Saúde <b style="color:var(--ink)">não</b> foram somados — eles se sobrepõem em jun–dez/2026 (Strava: 55 corridas no período; Saúde tinha 56 por 1 duplicata celular/relógio). O CSV não trouxe frequência cardíaca nem cadência, por isso o painel não mostra essas métricas.</p>
 
+
+        <nav class="tabs-nav" aria-label="Abas de exercícios" data-tabs="exercicios">
+          <button type="button" class="tab-btn" data-tab="overview" aria-selected="true">Visão geral</button>
+          <button type="button" class="tab-btn" data-tab="heatmap" aria-selected="false">Mapa de calor</button>
+          <button type="button" class="tab-btn" data-tab="records" aria-selected="false">Recordes</button>
+          <button type="button" class="tab-btn" data-tab="goals" aria-selected="false">Metas e projeção 2026</button>
+          <button type="button" class="tab-btn" data-tab="load" aria-selected="false">Carga semanal</button>
+          <button type="button" class="tab-btn" data-tab="trails" aria-selected="false">Travessias</button>
+        </nav>
+        <p class="view-intro" id="exTabIntro">Cartões, gráfico de distância e pace, comparação por ano e a tabela mês a mês.</p>
         <section class="panel ex-panel" aria-label="Gráfico de distância mês a mês e pace médio">
           <h2>Distância mês a mês + pace médio de corrida</h2>
           <div class="filters">
@@ -980,8 +1015,15 @@
             <button type="button" class="pill" data-hmyear="2025" aria-pressed="false">2025</button>
             <button type="button" class="pill" data-hmyear="2026" aria-pressed="true">2026</button>
           </div>
-          <div class="hm-head" aria-hidden="true"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span></div>
-          <div class="hm-wrap" id="heatmapGrid"></div>
+          <div class="hm-scroll">
+            <div class="hm-cal">
+              <div class="hm-months" id="hmMonths" aria-hidden="true"></div>
+              <div class="hm-body">
+                <div class="hm-dows" aria-hidden="true"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span></div>
+                <div class="hm-grid" id="heatmapGrid"></div>
+              </div>
+            </div>
+          </div>
           <div class="hm-legend"><span><i style="background:var(--surface-2)"></i>0 km</span><span><i style="background:color-mix(in srgb,var(--green) 30%,var(--surface-2))"></i>até 3 km</span><span><i style="background:color-mix(in srgb,var(--green) 50%,var(--surface-2))"></i>3–6 km</span><span><i style="background:color-mix(in srgb,var(--green) 70%,var(--surface-2))"></i>6–10 km</span><span><i style="background:color-mix(in srgb,var(--green) 88%,var(--surface-2))"></i>10–20 km</span><span><i style="background:var(--green)"></i>mais de 20 km</span></div>
           <div class="sum-strip" style="margin-top:12px"><span>Dias ativos (2020–2026): <b>864</b> de 2.417 dias</span><span id="hmYearStat"></span></div>
           <div class="info-box">Maior sequência com atividade: <b>5 dias, de 25 a 29/03/2023</b>. Maior período sem nenhuma atividade: <b>24 dias, de 02 a 25/08/2024</b>. Dias ativos por ano: 2020: <b>101</b> · 2021: <b>156</b> · 2022: <b>137</b> · 2023: <b>100</b> · 2024: <b>113</b> · 2025: <b>137</b> · 2026: <b>120</b> (até 04/12).</div>
@@ -1096,6 +1138,15 @@
           <p style="color:var(--muted);font-size:.88rem;line-height:1.5;margin:10px 0 0">O filtro vale para sono, estágios, FC de repouso, passos, peso e cobertura. VO2 máx e FC × pace são só de 2026 e ficam sempre visíveis.</p>
         </section>
 
+
+        <nav class="tabs-nav" aria-label="Abas de saúde" data-tabs="saude">
+          <button type="button" class="tab-btn" data-tab="overview" aria-selected="true">Visão geral</button>
+          <button type="button" class="tab-btn" data-tab="sono" aria-selected="false">Sono</button>
+          <button type="button" class="tab-btn" data-tab="coracao" aria-selected="false">Coração</button>
+          <button type="button" class="tab-btn" data-tab="peso" aria-selected="false">Peso</button>
+          <button type="button" class="tab-btn" data-tab="cobertura" aria-selected="false">Cobertura do relógio</button>
+        </nav>
+        <p class="view-intro" id="healthTabIntro">Cartões de resumo, passos e o que não existe nos dados.</p>
         <section class="panel ex-panel" aria-label="Duração do sono mês a mês">
           <h2>Sono — duração mês a mês (mediana de horas na cama)</h2>
           <svg class="h-chart" id="sleepChart" viewBox="0 0 960 320" role="img" aria-label="Gráfico de duração mediana do sono por mês, de setembro de 2020 a dezembro de 2026"></svg>
@@ -1547,22 +1598,34 @@
         document.querySelectorAll("[data-hmyear]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-hmyear")==String(HM_YEAR)?"true":"false");});
         var grid=document.getElementById("heatmapGrid"); if(!grid) return;
         grid.innerHTML="";
+        var monthsEl=document.getElementById("hmMonths"); if(monthsEl) monthsEl.innerHTML="";
+        var MON=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
         var start=new Date(Date.UTC(HM_YEAR,0,1));
         var dow=(start.getUTCDay()+6)%7;
         var cur=new Date(start); cur.setUTCDate(cur.getUTCDate()-dow);
         var end=new Date(Date.UTC(HM_YEAR,11,31));
+        var lastMonth=-1, col=0;
         while(cur<=end){
-          var iso=cur.toISOString().slice(0,10);
-          var cell=document.createElement("div");
-          if(+iso.slice(0,4)!==HM_YEAR){cell.className="hm-day hm-empty";}
-          else{
-            var d=HEATMAP[iso];
-            var tot=d?d[0]+d[1]+d[2]:0;
-            cell.className="hm-day"; cell.setAttribute("data-l",String(hmLevel(tot)));
-            cell.title=d?fmtDay(iso)+" · "+fmtKm(tot)+" km (corrida "+fmtKm(d[0])+" · caminhada "+fmtKm(d[1])+" · trilha "+fmtKm(d[2])+")":fmtDay(iso)+" · sem atividade";
+          var labMonth=-1;
+          for(var k=0;k<7;k++){var probe=new Date(cur); probe.setUTCDate(probe.getUTCDate()+k); if(probe.getUTCFullYear()===HM_YEAR){labMonth=probe.getUTCMonth();break;}}
+          if(labMonth>=0&&labMonth!==lastMonth){
+            lastMonth=labMonth;
+            if(monthsEl){var ms=document.createElement("span"); ms.textContent=MON[labMonth]; ms.style.left=(col*15)+"px"; monthsEl.appendChild(ms);}
           }
-          grid.appendChild(cell);
-          cur.setUTCDate(cur.getUTCDate()+1);
+          for(var i=0;i<7;i++){
+            var iso=cur.toISOString().slice(0,10);
+            var cell=document.createElement("div");
+            if(+iso.slice(0,4)!==HM_YEAR){cell.className="hm-day hm-empty";}
+            else{
+              var d=HEATMAP[iso];
+              var tot=d?d[0]+d[1]+d[2]:0;
+              cell.className="hm-day"; cell.setAttribute("data-l",String(hmLevel(tot)));
+              cell.title=d?fmtDay(iso)+" · "+fmtKm(tot)+" km (corrida "+fmtKm(d[0])+" · caminhada "+fmtKm(d[1])+" · trilha "+fmtKm(d[2])+")":fmtDay(iso)+" · sem atividade";
+            }
+            grid.appendChild(cell);
+            cur.setUTCDate(cur.getUTCDate()+1);
+          }
+          col++;
         }
         document.getElementById("hmYearStat").innerHTML="Dias ativos em "+HM_YEAR+": <b>"+HM_DAYS_BY_YEAR[String(HM_YEAR)]+"</b>";
       }
@@ -1717,5 +1780,62 @@
       renderHealth();
     })();
     </script>
+
+    <script>
+    (function(){
+      function byLabel(view, label){ return view.querySelector('section[aria-label="'+label+'"]'); }
+      function setup(viewId, groups, intros, introId){
+        var view=document.getElementById(viewId); if(!view) return;
+        var nav=view.querySelector('[data-tabs]'); if(!nav) return;
+        var btns=Array.prototype.slice.call(nav.querySelectorAll('.tab-btn'));
+        var intro=document.getElementById(introId);
+        function activate(name){
+          btns.forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-tab')===name?'true':'false'); });
+          Object.keys(groups).forEach(function(key){
+            groups[key].forEach(function(elm){ if(elm) elm.hidden = (key!==name); });
+          });
+          if(intro && intros[name]) intro.textContent = intros[name];
+          // keep sticky nav visible without jumping page
+        }
+        btns.forEach(function(b){ b.addEventListener('click', function(){ activate(b.getAttribute('data-tab')); }); });
+        activate('overview');
+      }
+      var exView=document.getElementById('view-exercicios');
+      if(exView){
+        setup('view-exercicios', {
+          overview: [exView.querySelector('.totals'), exView.querySelector('.type-cards'), document.getElementById('exSourceNote'), byLabel(exView,'Gráfico de distância mês a mês e pace médio'), byLabel(exView,'Comparação ano a ano de corrida'), byLabel(exView,'Tabela mês a mês')],
+          heatmap: [byLabel(exView,'Mapa de calor de atividade')],
+          records: [byLabel(exView,'Recordes e destaques'), byLabel(exView,'Melhores tempos por distância'), byLabel(exView,'Evolução do pace por ano e recordes por ano')],
+          goals: [byLabel(exView,'Metas e projeção de corrida em 2026')],
+          load: [byLabel(exView,'Monitor de carga semanal em 2026')],
+          trails: [byLabel(exView,'Ranking das travessias')]
+        }, {
+          overview:'Cartões, gráfico de distância e pace, comparação por ano e a tabela mês a mês.',
+          heatmap:'Mapa de calor dia a dia — quadradinhos de 12 px, com ano selecionável.',
+          records:'Melhores tempos por distância, evolução do pace por ano e recordes por ano.',
+          goals:'Metas e projeção de corrida em 2026.',
+          load:'Monitor de carga semanal de 2026, com semanas de salto acima de 20% marcadas.',
+          trails:'Ranking das travessias por distância e por elevação.'
+        }, 'exTabIntro');
+      }
+      var hView=document.getElementById('view-saude');
+      if(hView){
+        setup('view-saude', {
+          overview: [hView.querySelector('.health-cards'), byLabel(hView,'Passos mês a mês'), byLabel(hView,'O que não existe nos dados')],
+          sono: [byLabel(hView,'Duração do sono mês a mês'), byLabel(hView,'Estágios do sono'), byLabel(hView,'Sono versus performance em 2026')],
+          coracao: [byLabel(hView,'FC de repouso mês a mês'), byLabel(hView,'VO2 máximo'), byLabel(hView,'FC de repouso versus pace mensal de corrida em 2026')],
+          peso: [byLabel(hView,'Peso')],
+          cobertura: [byLabel(hView,'Uso do relógio e cobertura dos dados')]
+        }, {
+          overview:'Cartões de resumo, passos e o que não existe nos dados.',
+          sono:'Duração do sono, estágios (profundo e REM) e sono × performance.',
+          coracao:'FC de repouso, VO2 máx e FC × pace mensal em 2026.',
+          peso:'Peso × pace — fonte: planilha Controle, aba 2024.',
+          cobertura:'Cobertura do relógio: dias com FC e noites com sono registrados.'
+        }, 'healthTabIntro');
+      }
+    })();
+    </script>
   </body>
+
 </html>
