@@ -543,6 +543,33 @@
       table.ex-table td.num,table.ex-table th.num{font-family:"IBM Plex Mono",monospace;white-space:nowrap;text-align:right}
       @media(max-width:560px){table.ex-table{font-size:.78rem}table.ex-table th,table.ex-table td{padding:6px 5px}}
 
+      /* ---------- saúde ---------- */
+      .health-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+      @media(max-width:820px){.health-cards{grid-template-columns:1fr 1fr}}
+      @media(max-width:480px){.health-cards{grid-template-columns:1fr}}
+      .h-chart{width:100%;height:auto;display:block}
+      .h-chart text{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--muted);font-weight:600}
+      .h-chart .val{fill:var(--ink);font-weight:700}
+      .warn-box{background:var(--amber-soft);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;font-size:.9rem;line-height:1.55;margin-top:12px}
+      .warn-box b{color:var(--ink)}
+      .info-box{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.9rem;line-height:1.55;margin-top:12px;color:var(--muted)}
+      .info-box b{color:var(--ink)}
+      .missing-box{background:var(--red-soft);border:1px solid var(--red);border-radius:14px;padding:16px 18px;margin-top:16px}
+      .missing-box h2{color:var(--red)}
+      .missing-box p,.missing-box li{font-size:.92rem;line-height:1.55}
+      .missing-box ul{margin:8px 0 0;padding-left:18px}
+      .cov-low td{background:var(--amber-soft);font-weight:700}
+      .h-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:.85rem;color:var(--muted)}
+      .h-legend i{width:22px;height:0;border-top:3px solid var(--green);display:inline-block;vertical-align:middle;margin-right:6px}
+      .h-legend i.amber{border-color:var(--amber)}
+      .h-legend i.dash{border-top-style:dashed}
+      .year-table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}
+      .year-table th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:7px 8px;border-bottom:1px solid var(--line)}
+      .year-table td{padding:7px 8px;border-bottom:1px solid var(--line)}
+      .year-table td.num,.year-table th.num{font-family:"IBM Plex Mono",monospace;text-align:right;white-space:nowrap}
+      .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+      @media(max-width:640px){.table-scroll table{min-width:520px}}
+
     </style>
   </head>
   <body>
@@ -561,6 +588,10 @@
         <button type="button" class="nav-btn" data-view-btn="exercicios" aria-current="false">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg>
           <span>Controle de Exercícios<small>Corridas, caminhadas e trilhas</small></span>
+        </button>
+        <button type="button" class="nav-btn" data-view-btn="saude" aria-current="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>
+          <span>Saúde<small>Sono, coração, VO2, passos e peso</small></span>
         </button>
       </nav>
       <div class="side-foot">Exercícios: dados do Strava, 23/04/2020 a 04/12/2026 — 931 atividades.</div>
@@ -913,6 +944,156 @@
           </table></div>
         </section>
       </div><!-- /view-exercicios -->
+
+      <!-- ============ SAÚDE ============ -->
+      <div id="view-saude" hidden>
+        <div class="ex-head">
+          <h1>Saúde</h1>
+          <p>Dados reais do <b>Apple Health</b> (sono, coração, VO2 máx, passos e peso) cruzados com o pace mensal do <b>Strava</b> só no gráfico FC × pace. Nada aqui é interpolado: mês sem dado fica sem ponto. Fonte: <b>health_aggregates.json</b>, calculado em 07/12/2026.</p>
+        </div>
+
+        <div class="health-cards" aria-label="Resumo de saúde">
+          <div class="total-card"><div class="k">Sono mediano — na cama</div><div class="v">7h05</div><div class="d">2.610 noites válidas · deitar mediano 22:32 · acordar 05:50</div></div>
+          <div class="total-card"><div class="k">Eficiência do sono — mediana</div><div class="v">93,9<small>%</small></div><div class="d">Calculada nas noites com dado de eficiência (1.186 noites).</div></div>
+          <div class="total-card"><div class="k">FC de repouso — mediana geral</div><div class="v">45<small> bpm</small></div><div class="d">Proxy: mediana do mínimo de FC de cada dia (1.911 dias com FC).</div></div>
+          <div class="total-card"><div class="k">VO2 máx atual</div><div class="v">38</div><div class="d">04/12/2026 · pico 45 em 20/10/2026 · só 15 medições (out–dez/2026)</div></div>
+          <div class="total-card"><div class="k">Passos medianos em 2026</div><div class="v">5.813<small>/dia</small></div><div class="d">Média 2026: 7.339/dia · maior dia: 52.323 em 20/11/2020</div></div>
+          <div class="total-card"><div class="k">Peso mais recente</div><div class="v">102,5<small> kg</small></div><div class="d">16/06/2026 · só 41 pesagens no total, sem interpolar</div></div>
+        </div>
+
+        <section class="panel ex-panel" aria-label="Filtro de anos da saúde">
+          <h2>Anos — selecione um ou vários</h2>
+          <div class="pill-row" id="healthYearPills">
+            <button type="button" class="pill" data-hyear-all="1" aria-pressed="true">Todos</button>
+            <button type="button" class="pill" data-hyear="2020" aria-pressed="true">2020</button>
+            <button type="button" class="pill" data-hyear="2021" aria-pressed="true">2021</button>
+            <button type="button" class="pill" data-hyear="2022" aria-pressed="true">2022</button>
+            <button type="button" class="pill" data-hyear="2023" aria-pressed="true">2023</button>
+            <button type="button" class="pill" data-hyear="2024" aria-pressed="true">2024</button>
+            <button type="button" class="pill" data-hyear="2025" aria-pressed="true">2025</button>
+            <button type="button" class="pill" data-hyear="2026" aria-pressed="true">2026</button>
+          </div>
+          <p style="color:var(--muted);font-size:.88rem;line-height:1.5;margin:10px 0 0">O filtro vale para sono, estágios, FC de repouso, passos, peso e cobertura. VO2 máx e FC × pace são só de 2026 e ficam sempre visíveis.</p>
+        </section>
+
+        <section class="panel ex-panel" aria-label="Duração do sono mês a mês">
+          <h2>Sono — duração mês a mês (mediana de horas na cama)</h2>
+          <svg class="h-chart" id="sleepChart" viewBox="0 0 960 320" role="img" aria-label="Gráfico de duração mediana do sono por mês, de setembro de 2020 a dezembro de 2026"></svg>
+          <div class="h-legend"><span><i></i>Mês normal</span><span><i class="amber dash"></i>Out–dez/2026 fragmentado — não comparável</span></div>
+          <div class="warn-box"><b>Avisos:</b> sem registros de sono de <b>jul a set/2026</b> (por isso não há ponto nesses meses). De <b>out a dez/2026</b> os registros vêm fragmentados — sonecas diurnas misturadas e noites divididas — então a mediana de ~4 h nesses meses <b>não é comparável</b> com os meses anteriores; eles aparecem em âmbar. Foram <b>excluídos 345 registros</b> sem duração válida: 340 com mais de 16 h na cama (ex.: 12/02/2021 com 53 h) e 5 sem duração. Restaram 2.610 noites válidas.</div>
+          <div class="table-scroll"><table class="year-table" aria-label="Sono por ano"><thead><tr><th>Ano</th><th class="num">Horas medianas</th><th class="num">Deitar mediano</th><th class="num">Eficiência mediana</th></tr></thead><tbody>
+            <tr><td>2020</td><td class="num">6,48 h</td><td class="num">23:17</td><td class="num">—</td></tr>
+            <tr><td>2021</td><td class="num">6,94 h</td><td class="num">22:53</td><td class="num">79,8% (só 21 noites)</td></tr>
+            <tr><td>2022</td><td class="num">6,05 h</td><td class="num">23:54</td><td class="num">91,5%</td></tr>
+            <tr><td>2023</td><td class="num">6,67 h</td><td class="num">23:03</td><td class="num">94,0%</td></tr>
+            <tr><td>2024</td><td class="num">7,20 h</td><td class="num">22:28</td><td class="num">93,7%</td></tr>
+            <tr><td>2025</td><td class="num">7,60 h</td><td class="num">22:01</td><td class="num">94,4%</td></tr>
+            <tr><td>2026</td><td class="num">7,60 h</td><td class="num">22:00</td><td class="num">94,7%</td></tr>
+          </tbody></table></div>
+        </section>
+
+        <section class="panel ex-panel" aria-label="Estágios do sono">
+          <h2>Estágios do sono — profundo e REM medianos (horas)</h2>
+          <svg class="h-chart" id="stagesChart" viewBox="0 0 960 300" role="img" aria-label="Gráfico de sono profundo e REM medianos por mês, de abril de 2023 a junho de 2026"></svg>
+          <div class="h-legend"><span><i></i>Profundo</span><span><i class="amber"></i>REM</span></div>
+          <p class="intro" style="margin-top:10px">Só há estágios a partir de <b style="color:var(--ink)">abr/2023</b> — antes disso o gráfico fica vazio, sem inventar dado. Por ano: profundo 1,45 h (2023), 1,50 h (2024), 1,67 h (2025), 1,60 h (2026); REM 1,11 h (2023), 1,21 h (2024), 1,18 h (2025), 1,25 h (2026).</p>
+        </section>
+
+        <section class="panel ex-panel" aria-label="FC de repouso mês a mês">
+          <h2>FC de repouso — mês a mês (mediana do mínimo do dia)</h2>
+          <svg class="h-chart" id="hrChart" viewBox="0 0 960 320" role="img" aria-label="Gráfico de frequência cardíaca de repouso mediana por mês, de fevereiro de 2021 a dezembro de 2026"></svg>
+          <div class="h-legend"><span><i></i>Mês com boa cobertura</span><span><i class="amber"></i>Poucos dias — não ler como tendência</span></div>
+          <div class="warn-box"><b>Avisos:</b> não há batimento em <b>2020</b> — os dados começam em 12/02/2021. <b>Mai/2026</b> não tem nenhum dia com FC (sem ponto). <b>Jul/2026 (5 dias, 58 bpm), ago/2026 (2 dias, 57 bpm) e set/2026 (3 dias, 53 bpm)</b> têm pouquíssimos dias: esses valores <b>não são uma subida real</b>, são poucos dados — aparecem em âmbar.</div>
+          <div class="table-scroll"><table class="year-table" aria-label="Coração por ano"><thead><tr><th>Ano</th><th class="num">FC mínima mediana</th><th class="num">FC média mediana</th></tr></thead><tbody>
+            <tr><td>2021</td><td class="num">41 bpm</td><td class="num">65,8 bpm</td></tr>
+            <tr><td>2022</td><td class="num">44 bpm</td><td class="num">69,0 bpm</td></tr>
+            <tr><td>2023</td><td class="num">47 bpm</td><td class="num">68,8 bpm</td></tr>
+            <tr><td>2024</td><td class="num">47 bpm</td><td class="num">66,5 bpm</td></tr>
+            <tr><td>2025</td><td class="num">45 bpm</td><td class="num">66,8 bpm</td></tr>
+            <tr><td>2026</td><td class="num">46 bpm</td><td class="num">65,2 bpm</td></tr>
+          </tbody></table></div>
+        </section>
+
+        <section class="panel ex-panel" aria-label="VO2 máximo">
+          <h2>VO2 máx — só 15 medições (17/10 a 04/12/2026)</h2>
+          <svg class="h-chart" id="vo2Chart" viewBox="0 0 960 280" role="img" aria-label="Gráfico das 15 medições de VO2 máximo entre outubro e dezembro de 2026, entre 36 e 45"></svg>
+          <p class="intro" style="margin-top:10px">Mínimo <b style="color:var(--ink)">36</b> · mediana <b style="color:var(--ink)">40</b> (pelo arquivo health_aggregates.json) · máximo <b style="color:var(--ink)">45</b> em 20/10/2026 · atual <b style="color:var(--ink)">38</b> em 04/12/2026.</p>
+          <div class="warn-box"><b>Aviso:</b> só há 15 medições, todas em out–dez/2026. Não dá para ver tendência de longo prazo.</div>
+        </section>
+
+        <section class="panel ex-panel" aria-label="Passos mês a mês">
+          <h2>Passos — mediana diária por mês</h2>
+          <svg class="h-chart" id="stepsChart" viewBox="0 0 960 320" role="img" aria-label="Gráfico de passos medianos diários por mês, de janeiro de 2020 a dezembro de 2026"></svg>
+          <div class="table-scroll"><table class="year-table" aria-label="Passos por ano"><thead><tr><th>Ano</th><th class="num">Mediana/dia</th><th class="num">Média/dia</th></tr></thead><tbody>
+            <tr><td>2020</td><td class="num">2.014</td><td class="num">3.774</td></tr>
+            <tr><td>2021</td><td class="num">3.518</td><td class="num">6.059</td></tr>
+            <tr><td>2022</td><td class="num">3.806</td><td class="num">5.876</td></tr>
+            <tr><td>2023</td><td class="num">3.588</td><td class="num">5.149</td></tr>
+            <tr><td>2024</td><td class="num">3.871</td><td class="num">6.291</td></tr>
+            <tr><td>2025</td><td class="num">5.156</td><td class="num">6.884</td></tr>
+            <tr><td>2026</td><td class="num">5.813</td><td class="num">7.339</td></tr>
+          </tbody></table></div>
+          <p class="intro" style="margin-top:10px">Maior dia: <b style="color:var(--ink)">52.323 passos em 20/11/2020</b>. Dez/2026 é mês parcial (dados até 04/12).</p>
+        </section>
+
+        <section class="panel ex-panel" aria-label="Peso">
+          <h2>Peso — só os 41 registros reais (pontos, sem ligar meses sem dado)</h2>
+          <svg class="h-chart" id="weightChart" viewBox="0 0 960 300" role="img" aria-label="Gráfico de pontos com as 41 pesagens reais entre janeiro de 2020 e junho de 2026, de 122 kg até 102,5 kg"></svg>
+          <p class="intro" style="margin-top:10px">De <b style="color:var(--ink)">122 kg em 04/01/2020</b> até <b style="color:var(--ink)">94 kg em 28/04/2021</b>, depois oscilando em torno de 100 kg: 94,5 kg em 20/09/2022, 104,2 kg em 02/09/2024 e <b style="color:var(--ink)">102,5 kg em 16/06/2026</b> (mais recente). Os vazios no gráfico são meses/anos sem pesagem — não foram preenchidos.</p>
+        </section>
+
+        <section class="panel ex-panel" aria-label="FC de repouso versus pace mensal de corrida em 2026">
+          <h2>FC de repouso × pace mensal de corrida — 2026</h2>
+          <svg class="h-chart" id="paceChart" viewBox="0 0 960 340" role="img" aria-label="Gráfico de eixo duplo com pace médio mensal de corrida e FC de repouso mediana em 2026"></svg>
+          <div class="h-legend"><span><i></i>FC de repouso (bpm, eixo esquerdo)</span><span><i class="amber dash"></i>Pace de corrida (min/km, eixo direito)</span><span>○ = poucos dias de FC (&lt;5) ou sem dado</span></div>
+          <div class="info-box"><b>Como ler:</b> isto é uma comparação <b>mensal</b>, não por corrida — não existe batimento por corrida individual em nenhuma fonte (nem o Strava nem o Apple Health têm FC por treino). Em mai/2026 não há FC (0 dias), então só aparece o pace. Jul (5 dias), ago (2), set (3) e dez (3) têm poucos dias de FC e aparecem marcados, nunca como tendência.<br><br><b>Leitura honesta:</b> nos meses com boa cobertura (jan–abr e out–nov) a FC de repouso ficou entre 44 e 47 bpm enquanto o pace variou de 6:59 a 7:49/km — <b>não há queda visível da FC acompanhando melhora de pace em 2026</b>.</div>
+          <div class="table-scroll"><table class="year-table" aria-label="FC versus pace 2026"><thead><tr><th>Mês</th><th class="num">Pace médio</th><th class="num">FC repouso</th><th class="num">Dias com FC</th></tr></thead><tbody>
+            <tr><td>jan/2026</td><td class="num">6:59</td><td class="num">46</td><td class="num">31</td></tr>
+            <tr><td>fev/2026</td><td class="num">7:22</td><td class="num">46</td><td class="num">28</td></tr>
+            <tr><td>mar/2026</td><td class="num">7:23</td><td class="num">47</td><td class="num">31</td></tr>
+            <tr><td>abr/2026</td><td class="num">7:49</td><td class="num">45,5</td><td class="num">10</td></tr>
+            <tr class="cov-low"><td>mai/2026</td><td class="num">7:37</td><td class="num">sem dado</td><td class="num">0</td></tr>
+            <tr><td>jun/2026</td><td class="num">7:54</td><td class="num">46</td><td class="num">13</td></tr>
+            <tr class="cov-low"><td>jul/2026</td><td class="num">7:26</td><td class="num">58</td><td class="num">5</td></tr>
+            <tr class="cov-low"><td>ago/2026</td><td class="num">8:16</td><td class="num">57</td><td class="num">2</td></tr>
+            <tr class="cov-low"><td>set/2026</td><td class="num">8:06</td><td class="num">53</td><td class="num">3</td></tr>
+            <tr><td>out/2026</td><td class="num">7:25</td><td class="num">44</td><td class="num">14</td></tr>
+            <tr><td>nov/2026</td><td class="num">7:44</td><td class="num">46</td><td class="num">20</td></tr>
+            <tr class="cov-low"><td>dez/2026</td><td class="num">7:16</td><td class="num">45</td><td class="num">3</td></tr>
+          </tbody></table></div>
+        </section>
+
+        <section class="panel ex-panel" aria-label="Uso do relógio e cobertura dos dados">
+          <h2>Uso do relógio / cobertura dos dados</h2>
+          <p class="intro">Quanto do tempo há registro de verdade: % de dias com FC e % de noites com sono. Cobertura baixa explica os buracos nos gráficos acima — não é dado sumido, é período sem registro.</p>
+          <svg class="h-chart" id="covChart" viewBox="0 0 960 300" role="img" aria-label="Gráfico de cobertura mensal: porcentagem de dias com FC e noites com sono"></svg>
+          <div class="h-legend"><span><i></i>% dias com FC</span><span><i class="amber"></i>% noites com sono</span></div>
+          <div class="table-scroll"><table class="year-table" aria-label="Cobertura por ano"><thead><tr><th>Ano</th><th class="num">FC — % dias</th><th class="num">Sono — % noites</th></tr></thead><tbody>
+            <tr class="cov-low"><td>2020</td><td class="num">0% (0/366)</td><td class="num">17,8% (65/366)</td></tr>
+            <tr><td>2021</td><td class="num">83,0% (303/365)</td><td class="num">64,4% (235/365)</td></tr>
+            <tr><td>2022</td><td class="num">100% (365/365)</td><td class="num">76,2% (278/365)</td></tr>
+            <tr><td>2023</td><td class="num">98,6% (360/365)</td><td class="num">77,5% (283/365)</td></tr>
+            <tr><td>2024</td><td class="num">97,8% (358/366)</td><td class="num">86,1% (315/366)</td></tr>
+            <tr><td>2025</td><td class="num">100% (365/365)</td><td class="num">95,3% (348/365)</td></tr>
+            <tr class="cov-low"><td>2026</td><td class="num">43,8% (160/365)</td><td class="num">57,0% (208/365)</td></tr>
+          </tbody></table></div>
+          <div class="info-box"><b>Maiores intervalos sem batimento:</b> 01/01/2020 a 11/02/2021 (408 dias — antes só havia passos, provavelmente só o celular); 11/04 a 17/06/2026 (68 dias); 08/07 a 22/08/2026 (46 dias); 05/12 a 31/12/2026 (27 dias — os dados terminam em 04/12/2026); 30/09 a 16/10/2026 (17 dias).<br><br><b>Em 2026, mês a mês:</b> FC — jan–mar 100%, abr 33,3%, mai 0%, jun 43,3%, jul 16,1%, ago 6,5%, set 10,0%, out 45,2%, nov 66,7%, dez 9,7% (parcial). Sono — jan 100%, fev 96,4%, mar 93,5%, abr 96,7%, mai 93,5%, jun 83,3%, jul–set 0%, out 51,6%, nov 63,3%, dez 9,7% (parcial).<br><br><b>Nota:</b> “sem registro” significa só que não há dado de FC/sono naquele dia — o motivo (sem relógio, dormiu sem ele, etc.) não está nos dados. Dias com passos mas sem FC são dias em que o celular contou passos sem o batimento do relógio: 179 dias assim em 2026 e 351 em 2020.</div>
+        </section>
+
+        <section class="missing-box" aria-label="O que não existe nos dados">
+          <h2>O que não existe nos dados</h2>
+          <p>Para não inventar número, esta seção <b>não</b> mostra:</p>
+          <ul>
+            <li><b>Batimento por corrida individual</b> — nenhuma fonte traz FC por treino.</li>
+            <li><b>FC durante o treino</b> — só há o mínimo/média/máxima do dia inteiro.</li>
+            <li><b>HRV</b> (variabilidade da frequência cardíaca) — não está nos agregados.</li>
+            <li><b>Calorias por treino</b> além do que já aparece na Gestão de Exercícios.</li>
+          </ul>
+          <p>Sem essas fontes, não há como mostrar isso sem inventar.</p>
+        </section>
+
+        <p class="foot-note"><b>Fonte:</b> health_aggregates.json — Apple Health (2.517 dias; sono com 2.955 registros, 2.610 válidos) + pace mensal do Strava. Medianas calculadas só sobre dados presentes; nada interpolado.</p>
+      </div><!-- /view-saude -->
     </main>
     </div><!-- /layout -->
 
@@ -1070,7 +1251,8 @@
         var viewBtns = document.querySelectorAll("[data-view-btn]");
         var views = {
           velocimetro: document.getElementById("view-velocimetro"),
-          exercicios: document.getElementById("view-exercicios")
+          exercicios: document.getElementById("view-exercicios"),
+          saude: document.getElementById("view-saude")
         };
         function showView(name) {
           for (var key in views) {
@@ -1207,5 +1389,123 @@
     })();
     </script>
 
+    <script>
+    (function(){
+      var NS="http://www.w3.org/2000/svg";
+      var MN=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+      function el(tag,attrs,txt){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;return e;}
+      function ymIdx(ym){return (+ym.slice(0,4))*12+(+ym.slice(5,7)-1);}
+      function fmtBR(n,d){return n.toFixed(d==null?1:d).replace(".",",");}
+      function paceStr(sec){var m=Math.floor(sec/60),s=Math.round(sec%60);if(s===60){m++;s=0;}return m+":"+(s<10?"0":"")+s;}
+
+      var SLEEP=[["2020-09",6.99],["2020-10",6.82],["2020-11",6.49],["2020-12",5.85],["2021-01",6.45],["2021-02",6.97],["2021-03",7.10],["2021-04",6.88],["2021-05",7.02],["2021-06",6.91],["2021-07",6.97],["2021-08",6.92],["2021-09",7.42],["2021-10",7.05],["2021-11",6.92],["2021-12",6.78],["2022-01",5.32],["2022-02",4.45],["2022-03",4.99],["2022-04",4.11],["2022-05",4.89],["2022-06",6.50],["2022-07",6.75],["2022-08",7.14],["2022-09",5.89],["2022-10",5.52],["2022-11",5.02],["2022-12",6.25],["2023-01",5.86],["2023-02",2.47],["2023-03",2.66],["2023-04",5.35],["2023-05",6.77],["2023-06",7.12],["2023-07",6.78],["2023-08",6.99],["2023-09",6.67],["2023-10",6.87],["2023-11",7.00],["2023-12",6.98],["2024-01",7.19],["2024-02",6.90],["2024-03",7.08],["2024-04",6.82],["2024-05",7.43],["2024-06",7.24],["2024-07",7.38],["2024-08",7.51],["2024-09",7.09],["2024-10",7.32],["2024-11",7.36],["2024-12",6.82],["2025-01",7.08],["2025-02",7.07],["2025-03",7.78],["2025-04",7.50],["2025-05",7.83],["2025-06",7.77],["2025-07",7.62],["2025-08",7.92],["2025-09",7.65],["2025-10",7.49],["2025-11",7.65],["2025-12",7.59],["2026-01",7.40],["2026-02",7.72],["2026-03",8.15],["2026-04",7.77],["2026-05",7.88],["2026-06",8.25],["2026-10",3.92],["2026-11",4.07],["2026-12",3.48]];
+      var FRAG={"2026-10":1,"2026-11":1,"2026-12":1};
+      var DEEP=[["2023-04",0.95],["2023-05",1.27],["2023-06",1.56],["2023-07",1.33],["2023-08",1.47],["2023-09",1.27],["2023-10",1.52],["2023-11",1.52],["2023-12",1.39],["2024-01",1.54],["2024-02",1.48],["2024-03",1.43],["2024-04",1.43],["2024-05",1.45],["2024-06",1.38],["2024-07",1.50],["2024-08",1.58],["2024-09",1.35],["2024-10",1.55],["2024-11",1.72],["2024-12",1.42],["2025-01",1.48],["2025-02",1.64],["2025-03",1.67],["2025-04",1.78],["2025-05",1.72],["2025-06",1.63],["2025-07",1.53],["2025-08",1.83],["2025-09",1.67],["2025-10",1.65],["2025-11",1.62],["2025-12",1.72],["2026-01",1.60],["2026-02",1.58],["2026-03",1.78],["2026-04",1.50],["2026-05",1.60],["2026-06",1.51]];
+      var REM=[["2023-04",0.83],["2023-05",1.41],["2023-06",1.26],["2023-07",0.81],["2023-08",1.61],["2023-09",0.96],["2023-10",1.11],["2023-11",1.07],["2023-12",1.00],["2024-01",1.26],["2024-02",1.41],["2024-03",1.03],["2024-04",1.31],["2024-05",1.19],["2024-06",0.79],["2024-07",1.05],["2024-08",1.45],["2024-09",1.22],["2024-10",1.23],["2024-11",1.54],["2024-12",1.18],["2025-01",1.01],["2025-02",0.91],["2025-03",1.17],["2025-04",1.52],["2025-05",1.20],["2025-06",1.33],["2025-07",1.16],["2025-08",1.62],["2025-09",1.27],["2025-10",1.02],["2025-11",1.36],["2025-12",1.12],["2026-01",0.96],["2026-02",1.31],["2026-03",1.20],["2026-04",1.46],["2026-05",1.33],["2026-06",1.21]];
+      var HR=[["2021-02",44],["2021-03",42],["2021-04",40],["2021-05",41.5],["2021-06",42],["2021-07",40],["2021-08",44],["2021-09",40],["2021-10",40],["2021-11",43.5],["2021-12",40],["2022-01",41],["2022-02",44],["2022-03",44],["2022-04",44],["2022-05",40],["2022-06",40.5],["2022-07",44],["2022-08",46],["2022-09",45],["2022-10",46],["2022-11",43],["2022-12",44],["2023-01",47],["2023-02",48],["2023-03",53.5],["2023-04",51],["2023-05",45],["2023-06",44.5],["2023-07",47],["2023-08",48],["2023-09",46],["2023-10",44],["2023-11",48],["2023-12",45],["2024-01",47],["2024-02",47],["2024-03",47],["2024-04",48],["2024-05",47],["2024-06",50],["2024-07",49],["2024-08",48],["2024-09",47],["2024-10",45],["2024-11",45],["2024-12",45],["2025-01",43],["2025-02",45],["2025-03",44],["2025-04",46],["2025-05",44],["2025-06",44],["2025-07",46],["2025-08",47],["2025-09",46],["2025-10",45],["2025-11",46.5],["2025-12",48],["2026-01",46],["2026-02",46],["2026-03",47],["2026-04",45.5],["2026-06",46],["2026-07",58],["2026-08",57],["2026-09",53],["2026-10",44],["2026-11",46],["2026-12",45]];
+      var HR_WARN={"2026-07":1,"2026-08":1,"2026-09":1};
+      var STEPS=[["2020-01",1767],["2020-02",1773],["2020-03",1439],["2020-04",2896],["2020-05",5499],["2020-06",2163],["2020-07",2452],["2020-08",2407],["2020-09",2975],["2020-10",1155],["2020-11",2060],["2020-12",4704],["2021-01",3812],["2021-02",3781],["2021-03",6793],["2021-04",6779],["2021-05",3203],["2021-06",3189],["2021-07",2310],["2021-08",4836],["2021-09",6032],["2021-10",2956],["2021-11",3095],["2021-12",4228],["2022-01",2766],["2022-02",3800],["2022-03",4388],["2022-04",3594],["2022-05",3587],["2022-06",3218],["2022-07",4120],["2022-08",5022],["2022-09",3227],["2022-10",4340],["2022-11",3991],["2022-12",4059],["2023-01",2983],["2023-02",4303],["2023-03",4269],["2023-04",4542],["2023-05",2495],["2023-06",2832],["2023-07",4233],["2023-08",6011],["2023-09",3268],["2023-10",3692],["2023-11",3692],["2023-12",4556],["2024-01",4614],["2024-02",3424],["2024-03",3381],["2024-04",3933],["2024-05",4115],["2024-06",3186],["2024-07",4630],["2024-08",4170],["2024-09",3855],["2024-10",8317],["2024-11",3635],["2024-12",3927],["2025-01",4789],["2025-02",4905],["2025-03",11121],["2025-04",4226],["2025-05",4761],["2025-06",4090],["2025-07",3971],["2025-08",2455],["2025-09",4568],["2025-10",5558],["2025-11",6453],["2025-12",6099],["2026-01",6010],["2026-02",5826],["2026-03",8802],["2026-04",8685],["2026-05",6205],["2026-06",5780],["2026-07",4989],["2026-08",4851],["2026-09",3389],["2026-10",4231],["2026-11",5319],["2026-12",3408]];
+      var WEIGHT=[["2020-01-04",122],["2020-02-01",120],["2020-04-08",119],["2020-04-13",118],["2020-04-18",117],["2020-04-26",116],["2020-05-09",115],["2020-05-13",114],["2020-05-24",113],["2020-05-26",112],["2020-06-24",111],["2020-07-01",110],["2020-07-07",109],["2020-07-15",108],["2020-07-18",107],["2020-07-22",106],["2020-08-25",105],["2020-09-04",104],["2020-09-23",103],["2020-09-25",102],["2020-10-08",101],["2020-10-18",100],["2020-11-12",99],["2021-01-22",99],["2021-03-12",98],["2021-03-17",97],["2021-04-15",95.5],["2021-04-28",94],["2022-05-15",99],["2022-06-11",98],["2022-09-20",94.5],["2024-01-22",101.5],["2024-01-24",99.6],["2024-09-02",104.2],["2024-12-16",103.1],["2024-12-26",102.6],["2025-01-13",101.6],["2025-02-15",100.2],["2026-02-07",102],["2026-03-01",99.7],["2026-06-16",102.5]];
+      var VO2=[["2026-10-17",41],["2026-10-20",45],["2026-10-22",42],["2026-10-24",38],["2026-10-26",42],["2026-11-01",38],["2026-11-03",42],["2026-11-05",40],["2026-11-07",37],["2026-11-10",41],["2026-11-12",37],["2026-11-14",41],["2026-11-29",36],["2026-12-02",38],["2026-12-04",38]];
+      var COV=[["2020-01",0,0],["2020-02",0,0],["2020-03",0,0],["2020-04",0,0],["2020-05",0,0],["2020-06",0,0],["2020-07",0,0],["2020-08",0,0],["2020-09",0,30],["2020-10",0,61.3],["2020-11",0,60],["2020-12",0,61.3],["2021-01",0,54.8],["2021-02",60.7,64.3],["2021-03",96.8,61.3],["2021-04",100,66.7],["2021-05",96.8,58.1],["2021-06",100,70],["2021-07",77.4,64.5],["2021-08",64.5,80.6],["2021-09",100,70],["2021-10",100,51.6],["2021-11",100,63.3],["2021-12",100,67.7],["2022-01",100,58.1],["2022-02",100,71.4],["2022-03",100,64.5],["2022-04",100,56.7],["2022-05",100,61.3],["2022-06",100,86.7],["2022-07",100,87.1],["2022-08",100,80.6],["2022-09",100,80],["2022-10",100,90.3],["2022-11",100,93.3],["2022-12",100,83.9],["2023-01",100,71],["2023-02",96.4,64.3],["2023-03",96.8,64.5],["2023-04",96.7,53.3],["2023-05",100,83.9],["2023-06",100,90],["2023-07",96.8,83.9],["2023-08",100,83.9],["2023-09",100,80],["2023-10",100,87.1],["2023-11",100,90],["2023-12",96.8,77.4],["2024-01",100,80.6],["2024-02",86.2,75.9],["2024-03",96.8,87.1],["2024-04",93.3,80],["2024-05",100,90.3],["2024-06",100,80],["2024-07",100,80.6],["2024-08",96.8,83.9],["2024-09",100,96.7],["2024-10",100,100],["2024-11",100,90],["2024-12",100,87.1],["2025-01",100,96.8],["2025-02",100,85.7],["2025-03",100,96.8],["2025-04",100,100],["2025-05",100,96.8],["2025-06",100,93.3],["2025-07",100,96.8],["2025-08",100,90.3],["2025-09",100,100],["2025-10",100,93.5],["2025-11",100,100],["2025-12",100,93.5],["2026-01",100,100],["2026-02",100,96.4],["2026-03",100,93.5],["2026-04",33.3,96.7],["2026-05",0,93.5],["2026-06",43.3,83.3],["2026-07",16.1,0],["2026-08",6.5,0],["2026-09",10,0],["2026-10",45.2,51.6],["2026-11",66.7,63.3],["2026-12",9.7,9.7]];
+      var PACE26=[["2026-01",419,46,31],["2026-02",442,46,28],["2026-03",443,47,31],["2026-04",469,45.5,10],["2026-05",457,null,0],["2026-06",474,46,13],["2026-07",446,58,5],["2026-08",496,57,2],["2026-09",486,53,3],["2026-10",445,44,14],["2026-11",464,46,20],["2026-12",436,45,3]];
+
+      var hSel={2020:true,2021:true,2022:true,2023:true,2024:true,2025:true,2026:true};
+      var HY=[2020,2021,2022,2023,2024,2025,2026];
+      function filt(data){return data.filter(function(r){return hSel[+r[0].slice(0,4)];});}
+
+      function monthlyChart(id,series,yMin,yMax,yFmt){
+        var svg=document.getElementById(id); if(!svg) return;
+        while(svg.firstChild) svg.removeChild(svg.firstChild);
+        var W=960,H=+svg.getAttribute("viewBox").split(" ")[3],L=52,R=16,T=16,B=36,cw=W-L-R,ch=H-T-B;
+        var all=[]; series.forEach(function(s){all=all.concat(s.data);});
+        if(!all.length){svg.appendChild(el("text",{x:W/2,y:H/2,"text-anchor":"middle","font-size":14},"Sem dados nos anos selecionados."));return;}
+        var minI=Math.min.apply(null,all.map(function(r){return ymIdx(r[0]);})), maxI=Math.max.apply(null,all.map(function(r){return ymIdx(r[0]);}));
+        if(maxI===minI){maxI=minI+1;}
+        function X(ym){return L+(ymIdx(ym)-minI)/(maxI-minI)*cw;}
+        function Y(v){return T+ch-(v-yMin)/(yMax-yMin)*ch;}
+        for(var g=0;g<=4;g++){var v=yMin+(yMax-yMin)*g/4,y=Y(v);svg.appendChild(el("line",{x1:L,y1:y,x2:W-R,y2:y,stroke:"var(--line)","stroke-width":1}));svg.appendChild(el("text",{x:L-8,y:y+4,"text-anchor":"end"},yFmt(v)));}
+        // x labels: jan of each year in range, or month labels if span <=14 months
+        var span=maxI-minI;
+        for(var i=minI;i<=maxI;i++){var yr=Math.floor(i/12),mo=i%12;var ym=yr+"-"+(mo+1<10?"0":"")+(mo+1);
+          if(span<=14){svg.appendChild(el("text",{x:X(ym),y:H-20,"text-anchor":"middle"},MN[mo]));svg.appendChild(el("text",{x:X(ym),y:H-7,"text-anchor":"middle"},String(yr).slice(2)));}
+          else if(mo===0){svg.appendChild(el("text",{x:X(ym),y:H-14,"text-anchor":"middle"},String(yr)));}
+        }
+        series.forEach(function(s){
+          // contiguous runs (gap <=1 month)
+          var runs=[],cur=[];
+          s.data.forEach(function(r){if(cur.length&&ymIdx(r[0])-ymIdx(cur[cur.length-1][0])>1){runs.push(cur);cur=[];}cur.push(r);});
+          if(cur.length)runs.push(cur);
+          runs.forEach(function(run){
+            var isFrag=s.frag&&run.some(function(r){return s.frag[r[0]];});
+            if(run.length>1){var pts=run.map(function(r){return X(r[0])+","+Y(r[1]);}).join(" ");svg.appendChild(el("polyline",{points:pts,fill:"none",stroke:isFrag?"var(--amber)":s.color,"stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":isFrag?"7 5":"none"}));}
+            run.forEach(function(r){var warn=(s.warn&&s.warn[r[0]])||(s.frag&&s.frag[r[0]]);var c=el("circle",{cx:X(r[0]),cy:Y(r[1]),r:warn?4.5:3,fill:warn?"var(--surface)":s.color,stroke:warn?"var(--amber)":s.color,"stroke-width":2});var t=el("title",{},r[0]+" · "+yFmt(r[1]));c.appendChild(t);svg.appendChild(c);});
+          });
+        });
+      }
+
+      function dateChart(id,data,yMin,yMax,opts){
+        var svg=document.getElementById(id); if(!svg) return;
+        while(svg.firstChild) svg.removeChild(svg.firstChild);
+        var W=960,H=+svg.getAttribute("viewBox").split(" ")[3],L=52,R=16,T=22,B=36,cw=W-L-R,ch=H-T-B;
+        if(!data.length){svg.appendChild(el("text",{x:W/2,y:H/2,"text-anchor":"middle","font-size":14},"Sem dados nos anos selecionados."));return;}
+        function D(d){return Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/86400000;}
+        var minD=Math.min.apply(null,data.map(function(r){return D(r[0]);})), maxD=Math.max.apply(null,data.map(function(r){return D(r[0]);}));
+        if(maxD===minD){maxD=minD+1;}
+        function X(d){return L+(D(d)-minD)/(maxD-minD)*cw;}
+        function Y(v){return T+ch-(v-yMin)/(yMax-yMin)*ch;}
+        for(var g=0;g<=4;g++){var v=yMin+(yMax-yMin)*g/4,y=Y(v);svg.appendChild(el("line",{x1:L,y1:y,x2:W-R,y2:y,stroke:"var(--line)","stroke-width":1}));svg.appendChild(el("text",{x:L-8,y:y+4,"text-anchor":"end"},opts.yFmt(v)));}
+        var y0=+data[0][0].slice(0,4), y1=+data[data.length-1][0].slice(0,4);
+        for(var yr=y0;yr<=y1;yr++){var dx=X(yr+"-01-01");if(dx>=L&&dx<=W-R)svg.appendChild(el("text",{x:dx,y:H-14,"text-anchor":"middle"},String(yr)));}
+        if(opts.line){var pts=data.map(function(r){return X(r[0])+","+Y(r[1]);}).join(" ");svg.appendChild(el("polyline",{points:pts,fill:"none",stroke:"var(--green)","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));}
+        data.forEach(function(r){var c=el("circle",{cx:X(r[0]),cy:Y(r[1]),r:4,fill:"var(--green)",stroke:"var(--surface)","stroke-width":1.5});var t=el("title",{},r[0]+" · "+opts.yFmt(r[1]));c.appendChild(t);svg.appendChild(c);
+          if(opts.labelAll)svg.appendChild(el("text",{x:X(r[0]),y:Y(r[1])-10,"text-anchor":"middle","class":"val","font-size":11},String(Math.round(r[1]))));});
+        if(opts.annotate){opts.annotate.forEach(function(a){var r=data[a.idx];if(r)svg.appendChild(el("text",{x:X(r[0]),y:Y(r[1])+a.dy,"text-anchor":a.anchor||"middle","class":"val"},a.txt));});}
+      }
+
+      function paceChart(){
+        var svg=document.getElementById("paceChart"); if(!svg) return;
+        while(svg.firstChild) svg.removeChild(svg.firstChild);
+        var W=960,H=340,L=52,R=58,T=16,B=40,cw=W-L-R,ch=H-T-B;
+        function X(i){return L+cw*(PACE26.length===1?0.5:i/(PACE26.length-1));}
+        function Yfc(v){return T+ch-(v-38)/(62-38)*ch;}
+        function Ypace(s){return T+(s-400)/(520-400)*ch;} // lower pace (faster) at top
+        for(var g=0;g<=4;g++){var v=38+24*g/4,y=Yfc(v);svg.appendChild(el("line",{x1:L,y1:y,x2:W-R,y2:y,stroke:"var(--line)","stroke-width":1}));svg.appendChild(el("text",{x:L-8,y:y+4,"text-anchor":"end"},String(Math.round(v))));svg.appendChild(el("text",{x:W-R+8,y:y+4},paceStr(400+120*g/4)));}
+        svg.appendChild(el("text",{x:L-38,y:T-4,"font-size":10,"font-weight":700},"FC"));
+        svg.appendChild(el("text",{x:W-R+8,y:T-4,"font-size":10,"font-weight":700},"PACE"));
+        var pacePts=[],fcPts=[];
+        PACE26.forEach(function(r,i){pacePts.push(X(i)+","+Ypace(r[1]));if(r[2]!=null)fcPts.push(X(i)+","+Yfc(r[2]));svg.appendChild(el("text",{x:X(i),y:H-22,"text-anchor":"middle"},MN[i]));svg.appendChild(el("text",{x:X(i),y:H-8,"text-anchor":"middle"},"26"));});
+        svg.appendChild(el("polyline",{points:pacePts.join(" "),fill:"none",stroke:"var(--amber)","stroke-width":2.5,"stroke-dasharray":"7 5","stroke-linejoin":"round","stroke-linecap":"round"}));
+        // FC line only through months with data, breaking at mai (null)
+        var seg=[];
+        function flush(){if(seg.length>1)svg.appendChild(el("polyline",{points:seg.join(" "),fill:"none",stroke:"var(--green)","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));seg=[];}
+        PACE26.forEach(function(r,i){if(r[2]==null){flush();}else{seg.push(X(i)+","+Yfc(r[2]));}});
+        flush();
+        PACE26.forEach(function(r,i){
+          var pc=el("circle",{cx:X(i),cy:Ypace(r[1]),r:3.5,fill:"var(--amber)"});pc.appendChild(el("title",{},r[0]+" pace "+paceStr(r[1])));svg.appendChild(pc);
+          if(r[2]!=null){var low=r[3]<6;var c=el("circle",{cx:X(i),cy:Yfc(r[2]),r:low?5:4,fill:low?"var(--surface)":"var(--green)",stroke:low?"var(--amber)":"var(--green)","stroke-width":2});c.appendChild(el("title",{},r[0]+" FC "+String(r[2]).replace(".",",")+" bpm · "+r[3]+" dias"));svg.appendChild(c);
+            svg.appendChild(el("text",{x:X(i),y:Yfc(r[2])-11,"text-anchor":"middle","class":"val"},String(r[2]).replace(".",",")));}
+          else{svg.appendChild(el("text",{x:X(i),y:Yfc(40),"text-anchor":"middle","font-size":10},"sem FC"));}
+        });
+      }
+
+      function renderHealth(){
+        document.querySelectorAll("[data-hyear]").forEach(function(b){b.setAttribute("aria-pressed",hSel[b.getAttribute("data-hyear")]?"true":"false");});
+        var all=HY.every(function(y){return hSel[y];});
+        document.querySelector("[data-hyear-all]").setAttribute("aria-pressed",all?"true":"false");
+        monthlyChart("sleepChart",[{data:filt(SLEEP),color:"var(--green)",frag:FRAG}],0,9,function(v){return fmtBR(v,0)+"h";});
+        monthlyChart("stagesChart",[{data:filt(DEEP),color:"var(--green)"},{data:filt(REM),color:"var(--amber)"}],0,2,function(v){return fmtBR(v,1)+"h";});
+        monthlyChart("hrChart",[{data:filt(HR),color:"var(--green)",warn:HR_WARN}],36,62,function(v){return String(Math.round(v));});
+        monthlyChart("stepsChart",[{data:filt(STEPS),color:"var(--green)"}],0,12000,function(v){return String(Math.round(v/1000))+"k";});
+        monthlyChart("covChart",[{data:filt(COV).map(function(r){return [r[0],r[1]];}),color:"var(--green)"},{data:filt(COV).map(function(r){return [r[0],r[2]];}),color:"var(--amber)"}],0,100,function(v){return String(Math.round(v))+"%";});
+        dateChart("weightChart",filt(WEIGHT),90,126,{line:false,yFmt:function(v){return fmtBR(v,0)+"kg";},annotate:[{idx:0,txt:"122 kg · jan/2020",dy:-12,anchor:"start"},{idx:27,txt:"94 kg · abr/2021",dy:22},{idx:40,txt:"102,5 kg · jun/2026",dy:-12,anchor:"end"}]});
+        dateChart("vo2Chart",VO2,34,47,{line:true,labelAll:true,yFmt:function(v){return String(Math.round(v));}});
+        paceChart();
+      }
+      document.querySelectorAll("[data-hyear]").forEach(function(b){b.addEventListener("click",function(){var y=b.getAttribute("data-hyear");hSel[y]=!hSel[y];renderHealth();});});
+      document.querySelector("[data-hyear-all]").addEventListener("click",function(){var all=HY.every(function(y){return hSel[y];});HY.forEach(function(y){hSel[y]=!all;});renderHealth();});
+      renderHealth();
+    })();
+    </script>
   </body>
 </html>
