@@ -20,10 +20,7 @@
     })();
     </script>
     <script>
-      // Tema inicial: segue a preferência do sistema (escuro -> Tema Escuro, senão Tema Claro).
-      document.documentElement.dataset.theme =
-        window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
-    </script>
+      // Tema inicial: usa o tema salvo antes; senao segue a preferencia do sistema. var savedTheme=null; try{savedTheme=localStorage.getItem('spms-theme');}catch(e){} document.documentElement.dataset.theme = (savedTheme==='claro'||savedTheme==='escuro'||savedTheme==='midnight'||savedTheme==='navy') ? savedTheme : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro");     </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
@@ -656,8 +653,8 @@
 <div class="db-toolbar" id="dbToolbar" style="display:none">
   <span class="db-state" id="dbStateLabel">Fonte: banco de dados</span>
   <button type="button" id="dbModeButton" aria-pressed="true">Usar reserva embutida</button>
-  <button type="button" id="dbLogoutButton" style="display:none">Sair</button>
-</div>
+  <button type="button" id="dbLogoutButton" style="display:none">Sair</button><button type="button" id="dbAccountButton" style="display:none">Conta</button>
+</div><div id="dbAccountMenu" hidden><div class="acct-head"><span id="dbAccountEmail"></span><button type="button" id="dbAccountClose" aria-label="Fechar">×</button></div><div class="acct-section"><span class="acct-lbl">Tema</span><div class="acct-themes"><button type="button" class="theme-btn" data-set-theme="claro" aria-pressed="false"><span class="sw sw-claro" aria-hidden="true"></span>Claro</button><button type="button" class="theme-btn" data-set-theme="escuro" aria-pressed="false"><span class="sw sw-escuro" aria-hidden="true"></span>Escuro</button><button type="button" class="theme-btn" data-set-theme="midnight" aria-pressed="false"><span class="sw sw-midnight" aria-hidden="true"></span>Midnight</button><button type="button" class="theme-btn" data-set-theme="navy" aria-pressed="false"><span class="sw sw-navy" aria-hidden="true"></span>Navy</button></div></div><div class="acct-section"><span class="acct-lbl">Alterar senha</span><form id="dbPasswordForm"><label for="dbCurrentPassword">Senha atual</label><input id="dbCurrentPassword" type="password" autocomplete="current-password" required><label for="dbNewPassword">Nova senha</label><input id="dbNewPassword" type="password" autocomplete="new-password" required minlength="6"><label for="dbConfirmPassword">Confirmar nova senha</label><input id="dbConfirmPassword" type="password" autocomplete="new-password" required minlength="6"><button class="primary" type="submit">Alterar senha</button></form><div id="dbPasswordStatus" role="status"></div></div><button type="button" id="dbAccountLogout" class="acct-logout">Sair</button></div>
 
       <!-- Theme picker -->
       <div class="theme-bar">
@@ -1475,7 +1472,7 @@
         }
         for (var j = 0; j < themeBtns.length; j++) {
           themeBtns[j].addEventListener("click", function () {
-            document.documentElement.dataset.theme = this.getAttribute("data-set-theme");
+            document.documentElement.dataset.theme = this.getAttribute("data-set-theme"); try{localStorage.setItem('spms-theme',this.getAttribute("data-set-theme"));}catch(e){}
             syncThemeBtns();
           });
         }
@@ -1937,12 +1934,12 @@
 .db-toolbar{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:0 0 14px}.db-toolbar .db-state{font-size:.82rem;color:var(--muted);margin-right:auto}.db-toolbar button[aria-pressed=true]{outline:2px solid var(--green)}
 #freeLimitsTable tr.limit-warn{background:var(--amber-soft)}#freeLimitsTable tr.limit-danger{background:var(--red-soft)}#freeLimitsTable tr td:last-child{color:var(--muted);font-size:.85em}
 #freeLimitsStatus{margin:10px 0}
-.spms-brand{text-align:center;margin-bottom:16px}.spms-mark{display:inline-block;font-size:1.7rem;font-weight:800;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:12px;padding:10px 18px;box-shadow:0 6px 20px #16a34a55}.spms-name{margin-top:8px;font-size:.85rem;color:var(--muted);letter-spacing:.02em}#dbAccessLayer .db-card{padding:28px}#dbAccessLayer h2{text-align:center}#dbAccessLayer p{text-align:center}#dbAccessLayer form{text-align:left}#dbAccessLayer button.primary{width:100%;padding:12px;font-size:1rem;font-weight:700}
+#dbAccountMenu{position:fixed;top:64px;right:16px;z-index:9999;width:min(340px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 16px 50px #0008}.acct-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:12px;overflow:hidden}.acct-head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct-head button{border:0;background:transparent;font-size:1.4rem;line-height:1;cursor:pointer;color:var(--ink)}.acct-lbl{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;margin-bottom:8px}.acct-section{margin-bottom:14px}.acct-themes{display:flex;flex-wrap:wrap;gap:8px}#dbAccountMenu label{display:block;font-size:.85rem;margin:8px 0 4px}#dbAccountMenu input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}#dbAccountMenu .primary{width:100%;margin-top:10px;padding:10px;font-weight:700}#dbPasswordStatus{min-height:1.3em;font-size:.88rem;margin-top:8px}.acct-logout{width:100%;color:var(--red);border:1px solid var(--line);background:transparent;border-radius:9px;padding:9px;cursor:pointer}.spms-brand{text-align:center;margin-bottom:16px}.spms-mark{display:inline-block;font-size:1.7rem;font-weight:800;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:12px;padding:10px 18px;box-shadow:0 6px 20px #16a34a55}.spms-name{margin-top:8px;font-size:.85rem;color:var(--muted);letter-spacing:.02em}#dbAccessLayer .db-card{padding:28px}#dbAccessLayer h2{text-align:center}#dbAccessLayer p{text-align:center}#dbAccessLayer form{text-align:left}#dbAccessLayer button.primary{width:100%;padding:12px;font-size:1rem;font-weight:700}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <div id="dbAccessLayer" role="dialog" aria-modal="true" aria-labelledby="dbAccessTitle">
   <div class="db-card"><div class="spms-brand"><div class="spms-mark">SPMS</div><div class="spms-name">Sistema Pessoal Marcelo Souza</div></div><h2 id="dbAccessTitle">Entrar no seu painel</h2><p>Use seu e-mail e senha para ver seus dados de treino, saúde e uso. Sua senha não fica gravada nesta página.</p>
-    <form id="dbLoginForm"><label for="dbEmail">E-mail</label><input id="dbEmail" type="email" autocomplete="username" required><label for="dbPassword">Senha</label><input id="dbPassword" type="password" autocomplete="current-password" required><button class="primary" type="submit">Entrar</button></form><div id="dbAccessError" role="status"></div><button type="button" id="dbUseReserve" style="width:100%;margin-top:8px">Ver versão salva</button>
+    <form id="dbLoginForm"><label for="dbEmail">E-mail</label><input id="dbEmail" type="email" autocomplete="username" required><label for="dbPassword">Senha</label><input id="dbPassword" type="password" autocomplete="current-password" required><label style="display:flex;align-items:center;gap:8px;font-size:.9rem;margin:2px 0 12px"><input id="dbRemember" type="checkbox" checked style="width:auto;margin:0">Manter conectado neste aparelho</label><button class="primary" type="submit">Entrar</button></form><div id="dbAccessError" role="status"></div><button type="button" id="dbUseReserve" style="width:100%;margin-top:8px">Ver versão salva</button>
     <p style="font-size:.82rem">Sem entrar, dá para ver a versão salva: use o seletor de fonte no topo da página.</p>
   </div>
 </div>
@@ -1953,7 +1950,7 @@
   var SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllZmV0b3hmc2NveXJ0a3Rvbm5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTg1MTksImV4cCI6MjExMjIzNDUxOX0.MvirEXjm5YBKBj2YiUZcv7hZm7DEYmRsVWxAKzC03ps';
   // Chave anon é pública por desenho. Nenhuma service_role está presente.
   var params=new URLSearchParams(location.search), reserve=params.get('data_source')==='reserve';
-  var toolbar=document.getElementById('dbToolbar'),layer=document.getElementById('dbAccessLayer'),form=document.getElementById('dbLoginForm'),error=document.getElementById('dbAccessError'),modeBtn=document.getElementById('dbModeButton'),logoutBtn=document.getElementById('dbLogoutButton'),state=document.getElementById('dbStateLabel');
+  var toolbar=document.getElementById('dbToolbar'),layer=document.getElementById('dbAccessLayer'),form=document.getElementById('dbLoginForm'),error=document.getElementById('dbAccessError'),modeBtn=document.getElementById('dbModeButton'),logoutBtn=document.getElementById('dbLogoutButton'),state=document.getElementById('dbStateLabel'),accountBtn=document.getElementById('dbAccountButton');
   var client=null;
   function setMode(isReserve){var u=new URL(location.href);if(isReserve)u.searchParams.set('data_source','reserve');else u.searchParams.delete('data_source');location.replace(u.toString());}
   function setStatus(msg){var el=document.getElementById('freeLimitsStatus');if(el)el.textContent=msg;}
@@ -1994,7 +1991,7 @@
     var apple=data.activities.filter(function(r){return r.source==='apple_health';});
     state.textContent='Fonte: banco de dados · '+strava.length+' atividades Strava · '+apple.length+' treinos Apple Health';
     document.querySelectorAll('.db-only-note').forEach(function(n){n.hidden=false;});
-    toolbar.style.display='flex';logoutBtn.style.display='inline-block';layer.style.display='none';
+    toolbar.style.display='flex';logoutBtn.style.display='inline-block';accountBtn.style.display='inline-block';layer.style.display='none';client.auth.getUser().then(function(r){if(r.data&&r.data.user){var em=document.getElementById('dbAccountEmail');if(em)em.textContent=r.data.user.email;}});
   }
   async function init(){
     toolbar.style.display='flex';modeBtn.textContent='Usar reserva embutida';modeBtn.setAttribute('aria-pressed','false');
@@ -2002,13 +1999,13 @@
     var reserveBtn=document.getElementById('dbUseReserve');if(reserveBtn)reserveBtn.addEventListener('click',function(){setMode(true);});
     if(reserve){state.textContent='Fonte: reserva embutida (modo offline)';modeBtn.textContent='Usar banco de dados';modeBtn.setAttribute('aria-pressed','true');document.querySelectorAll('.db-only-note').forEach(function(n){n.hidden=true;});layer.style.display='none';return;}
     if(!window.supabase){layer.style.display='flex';error.textContent='Não foi possível carregar a conexão. Verifique a internet e recarregue.';return;}
-    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-    logoutBtn.addEventListener('click',async function(){await client.auth.signOut();layer.style.display='flex';toolbar.style.display='none';});
+    var rememberFlag=null;try{rememberFlag=localStorage.getItem('spms-remember');}catch(e){}var authOpts={persistSession:true,autoRefreshToken:true,detectSessionInUrl:true};if(rememberFlag==='0'){authOpts.storage=window.sessionStorage;}client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:authOpts});
+    logoutBtn.addEventListener('click',async function(){await client.auth.signOut();hideAccountMenu();layer.style.display='flex';toolbar.style.display='none';accountBtn.style.display='none';logoutBtn.style.display='none';});function hideAccountMenu(){var m=document.getElementById('dbAccountMenu');if(m)m.hidden=true;}accountBtn.addEventListener('click',function(){var m=document.getElementById('dbAccountMenu');if(m)m.hidden=!m.hidden;});document.getElementById('dbAccountClose').addEventListener('click',hideAccountMenu);document.addEventListener('click',function(ev){var m=document.getElementById('dbAccountMenu');if(m&&!m.hidden&&!m.contains(ev.target)&&ev.target!==accountBtn&&!accountBtn.contains(ev.target))hideAccountMenu();});document.addEventListener('keydown',function(ev){if(ev.key==='Escape')hideAccountMenu();});document.getElementById('dbAccountLogout').addEventListener('click',async function(){await client.auth.signOut();hideAccountMenu();layer.style.display='flex';toolbar.style.display='none';accountBtn.style.display='none';logoutBtn.style.display='none';});document.getElementById('dbPasswordForm').addEventListener('submit',async function(ev){ev.preventDefault();var st=document.getElementById('dbPasswordStatus');var cur=document.getElementById('dbCurrentPassword').value;var nw=document.getElementById('dbNewPassword').value;var cf=document.getElementById('dbConfirmPassword').value;if(nw!==cf){st.textContent='A nova senha e a confirmação não são iguais.';return;}if(nw.length<6){st.textContent='A nova senha precisa ter pelo menos 6 caracteres.';return;}st.textContent='Alterando…';var sess=await client.auth.getSession();var email=sess.data&&sess.data.session&&sess.data.session.user?sess.data.session.user.email:document.getElementById('dbEmail').value.trim();var re=await client.auth.signInWithPassword({email:email,password:cur});if(re.error){st.textContent='Senha atual incorreta.';return;}var up=await client.auth.updateUser({password:nw});if(up.error){st.textContent='Não foi possível alterar: '+up.error.message;return;}st.textContent='Senha alterada com sucesso.';document.getElementById('dbPasswordForm').reset();});
     var sessionResult=await client.auth.getSession();
     if(sessionResult.error){layer.style.display='flex';error.textContent=sessionResult.error.message;return;}
     if(sessionResult.data.session){try{await loadFromDatabase();}catch(e){layer.style.display='flex';error.textContent='Falha ao consultar dados: '+(e.message||e);}}
     else layer.style.display='flex';
-    form.addEventListener('submit',async function(ev){ev.preventDefault();error.textContent='Autenticando…';var res=await client.auth.signInWithPassword({email:document.getElementById('dbEmail').value.trim(),password:document.getElementById('dbPassword').value});if(res.error){error.textContent='Não foi possível entrar: '+res.error.message;return;}error.textContent='';try{await loadFromDatabase();}catch(e){error.textContent='Login realizado, mas a consulta falhou: '+(e.message||e);}});
+    form.addEventListener('submit',async function(ev){ev.preventDefault();var remember=document.getElementById('dbRemember').checked;try{localStorage.setItem('spms-remember',remember?'1':'0');}catch(e){}if(!remember){client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.sessionStorage}});}error.textContent='Autenticando…';var res=await client.auth.signInWithPassword({email:document.getElementById('dbEmail').value.trim(),password:document.getElementById('dbPassword').value});if(res.error){error.textContent='Não foi possível entrar: '+res.error.message;return;}error.textContent='';try{await loadFromDatabase();}catch(e){error.textContent='Login realizado, mas a consulta falhou: '+(e.message||e);}});
   }
   init().catch(function(e){layer.style.display='flex';error.textContent='Erro ao iniciar: '+(e.message||e);});
 })();
