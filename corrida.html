@@ -54,6 +54,12 @@
       .badge { display: inline-block; background: var(--green); color: #fff; border-radius: 8px; padding: 2px 10px; font-weight: 800; font-size: .85rem; }
       svg.chart { width: 100%; height: auto; display: block; }
       .chart-lbl { font-size: 11px; fill: var(--muted); font-family: "IBM Plex Mono", monospace; }
+      .route-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .route-head h2 { margin: 0; }
+      .route-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .route-controls label { font-size: .82rem; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+      .route-controls select { font: inherit; font-size: .9rem; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); cursor: pointer; max-width: 150px; }
+      .mini-h { font-size: .85rem; margin: 18px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
     </style>
   </head>
   <body>
@@ -88,8 +94,10 @@
         });
       }
 
-      function lineChart(points, currentId){
+      function lineChart(points, currentId, lb){
         // points: [{x: Date, y: pace s/km, id, label}] — y invertido: pace menor (mais rápido) fica em cima
+        // lb: rótulo do tipo exibido ({sing, plural}), ex. corrida/corridas
+        lb = lb || TYPE_LABEL.run;
         var W=780, H=260, PL=52, PR=14, PT=14, PB=30;
         var xs = points.map(function(p){ return p.x.getTime(); });
         var ys = points.map(function(p){ return p.y; });
@@ -113,9 +121,112 @@
           xTicks = '<text class="chart-lbl" x="'+X(first.x.getTime())+'" y="'+(H-8)+'" text-anchor="start">'+first.x.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})+'</text>'
             + '<text class="chart-lbl" x="'+X(last.x.getTime())+'" y="'+(H-8)+'" text-anchor="end">'+last.x.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})+'</text>';
         }
-        return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução do pace nas corridas da mesma rota">'
+        return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução do pace nas '+lb.plural+' da mesma rota">'
           + yTicks + '<path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' + dots + xTicks + '</svg>'
-          + '<p class="note">Pace médio por corrida (min/km). Mais rápido fica mais alto no gráfico. O ponto laranja é esta corrida.</p>';
+          + '<p class="note">Pace médio por '+lb.sing+' (min/km). Mais rápido fica mais alto no gráfico. O ponto laranja é esta '+lb.sing+'.</p>';
+      }
+
+      function elevChart(splits){
+        // Perfil de elevação acumulada por km, a partir de elev_delta_m das
+        // parciais que a página já carrega (sem recalcular nada no banco).
+        var pts = [], cum = 0;
+        splits.forEach(function(sp2){
+          cum += (sp2.elev_delta_m==null) ? 0 : Number(sp2.elev_delta_m);
+          pts.push({ km: Number(sp2.km_index), y: cum });
+        });
+        if(pts.length < 2) return '';
+        var W=780, H=220, PL=52, PR=14, PT=14, PB=30;
+        var xs = pts.map(function(p){ return p.km; });
+        var ys = pts.map(function(p){ return p.y; });
+        var x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs);
+        var y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys);
+        if(x1===x0) x1=x0+1;
+        var pad=(y1-y0)*0.15||10; y0-=pad; y1+=pad;
+        function X(km){ return PL + (km-x0)/(x1-x0)*(W-PL-PR); }
+        function Y(v){ return PT + (1-(v-y0)/(y1-y0))*(H-PT-PB); }
+        var d = pts.map(function(p,i){ return (i?'L':'M') + X(p.km).toFixed(1) + ' ' + Y(p.y).toFixed(1); }).join(' ');
+        var base = H-PB;
+        var area = d + ' L' + X(pts[pts.length-1].km).toFixed(1) + ' ' + base + ' L' + X(pts[0].km).toFixed(1) + ' ' + base + ' Z';
+        var dots = pts.map(function(p){
+          return '<circle cx="'+X(p.km).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"><title>Km '+p.km+' · '+fmtElev(p.y)+' acumulados</title></circle>';
+        }).join('');
+        var yTicks = [y0+(y1-y0)*0.25, y0+(y1-y0)*0.5, y0+(y1-y0)*0.75].map(function(v){
+          return '<line x1="'+PL+'" y1="'+Y(v)+'" x2="'+(W-PR)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/><text class="chart-lbl" x="'+(PL-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+Math.round(v)+' m</text>';
+        }).join('');
+        var zero = (y0 < 0 && y1 > 0) ? '<line x1="'+PL+'" y1="'+Y(0)+'" x2="'+(W-PR)+'" y2="'+Y(0)+'" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>' : '';
+        var xTicks = '<text class="chart-lbl" x="'+X(pts[0].km)+'" y="'+(H-8)+'" text-anchor="start">'+pts[0].km+' km</text>'
+          + '<text class="chart-lbl" x="'+X(pts[pts.length-1].km)+'" y="'+(H-8)+'" text-anchor="end">'+pts[pts.length-1].km+' km</text>';
+        return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Perfil de elevação acumulada por quilômetro">'
+          + yTicks + zero + '<path d="'+area+'" fill="var(--accent)" opacity="0.15" stroke="none"/>'
+          + '<path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' + dots + xTicks + '</svg>'
+          + '<p class="note">Elevação acumulada por km (m). A elevação do GPS tem ruído: o perfil serve para ver onde a ladeira aperta, não para decidir carga no dia.</p>';
+      }
+
+      // Rótulos dos tipos de atividade do cartão "Desempenho nesta rota".
+      var TYPE_LABEL = {
+        run:  { sing: 'corrida',   plural: 'corridas',   menu: 'Corrida' },
+        walk: { sing: 'caminhada', plural: 'caminhadas', menu: 'Caminhada' },
+        hike: { sing: 'trilha',    plural: 'trilhas',    menu: 'Trilha' },
+        all:  { sing: 'atividade', plural: 'atividades', menu: 'Todas' }
+      };
+
+      // Estado do cartão de rota: tipo exibido, quantidade exibida e a
+      // lista completa já buscada do banco (ordenada por started_at).
+      var routeState = { key: null, currentId: null, type: 'run', limit: 5, all: [] };
+
+      function renderRoute(){
+        var body = document.getElementById('routeBody');
+        if(!body) return;
+        var lb = TYPE_LABEL[routeState.type] || TYPE_LABEL.all;
+        var all = routeState.all;
+        var total = all.length;
+        if(total === 0){
+          body.innerHTML = '<p class="note">Nenhuma ' + lb.sing + ' registrada nesta rota.</p>';
+          return;
+        }
+        if(total === 1){
+          body.innerHTML = '<p class="note">Esta é a primeira ' + lb.sing + ' registrada nesta rota.</p>';
+          return;
+        }
+        var shown = (routeState.limit === 'all') ? all.slice() : all.slice(-routeState.limit);
+        var intro = (shown.length < total)
+          ? 'Mostrando as ' + shown.length + ' mais recentes de ' + total + ' ' + lb.plural + ' registradas nesta rota.'
+          : total + ' ' + lb.plural + ' registradas nesta rota (todo o histórico, não só este mês).';
+        var pts = shown.map(function(r){ return { x:new Date(r.started_at), y:Number(r.avg_pace_s_per_km), id:String(r.source_activity_id), label: fmtDate(r.started_at)+' · '+fmtPace(r.avg_pace_s_per_km)+'/km' }; });
+        var showType = routeState.type === 'all';
+        var rowsHtml = shown.map(function(r){
+          var cur = String(r.source_activity_id)===String(routeState.currentId);
+          return '<tr'+(cur?' class="cur"':'')+'><td><a href="corrida.html?id='+encodeURIComponent(r.source_activity_id)+'">'+fmtDate(r.started_at)+'</a></td>'
+            + (showType ? '<td>'+esc((TYPE_LABEL[r.activity_type]||TYPE_LABEL.all).menu)+'</td>' : '')
+            + '<td class="num">'+fmtKm(r.distance_m)+'</td><td class="num">'+fmtTime(r.moving_seconds)+'</td><td class="num">'+fmtPace(Number(r.avg_pace_s_per_km))+'</td></tr>';
+        }).join('');
+        var extra = '';
+        var curInShown = shown.some(function(r){ return String(r.source_activity_id)===String(routeState.currentId); });
+        if(!curInShown){
+          extra = '<p class="note">Esta atividade não está entre as ' + shown.length + ' mais recentes exibidas.</p>';
+        }
+        body.innerHTML = '<p class="intro">' + intro + '</p>'
+          + lineChart(pts, String(routeState.currentId), lb)
+          + '<div style="overflow-x:auto"><table><thead><tr><th>Data</th>' + (showType ? '<th>Tipo</th>' : '') + '<th class="num">Km</th><th class="num">Tempo</th><th class="num">Pace médio</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'
+          + extra;
+      }
+
+      async function fetchRoute(){
+        var body = document.getElementById('routeBody');
+        if(body) body.innerHTML = '<p class="note">Carregando…</p>';
+        var q = client.from('activities').select('source_activity_id,started_at,distance_m,moving_seconds,avg_pace_s_per_km,activity_type,name').eq('source','strava').eq('route_key', routeState.key).order('started_at');
+        if(routeState.type !== 'all') q = q.eq('activity_type', routeState.type);
+        var hist = await q;
+        routeState.all = (hist.data||[]).filter(function(r){ return r.avg_pace_s_per_km!=null; });
+        renderRoute();
+      }
+
+      function initRouteCard(){
+        var typeSel = document.getElementById('routeType');
+        var limitSel = document.getElementById('routeLimit');
+        if(typeSel) typeSel.addEventListener('change', function(){ routeState.type = typeSel.value; fetchRoute(); });
+        if(limitSel) limitSel.addEventListener('change', function(){ routeState.limit = limitSel.value === 'all' ? 'all' : parseInt(limitSel.value, 10); renderRoute(); });
+        fetchRoute();
       }
 
       async function load(){
@@ -132,22 +243,23 @@
         var splits = sp.data || [];
         var routeHtml = '';
         if(a.route_key){
-          var hist = await client.from('activities').select('source_activity_id,started_at,distance_m,moving_seconds,avg_pace_s_per_km,name').eq('source','strava').eq('activity_type','run').eq('route_key', a.route_key).order('started_at');
-          var runs = (hist.data||[]).filter(function(r){ return r.avg_pace_s_per_km!=null; });
-          if(runs.length > 1){
-            var pts = runs.map(function(r){ return { x:new Date(r.started_at), y:Number(r.avg_pace_s_per_km), id:String(r.source_activity_id), label: fmtDate(r.started_at)+' · '+fmtPace(r.avg_pace_s_per_km)+'/km' }; });
-            var rowsHtml = runs.map(function(r){
-              var cur = String(r.source_activity_id)===String(id);
-              return '<tr'+(cur?' class="cur"':'')+'><td><a href="corrida.html?id='+encodeURIComponent(r.source_activity_id)+'">'+fmtDate(r.started_at)+'</a></td><td class="num">'+fmtKm(r.distance_m)+'</td><td class="num">'+fmtTime(r.moving_seconds)+'</td><td class="num">'+fmtPace(Number(r.avg_pace_s_per_km))+'</td></tr>';
-            }).join('');
-            routeHtml = '<section><h2>Desempenho nesta rota ao longo do tempo</h2><p class="intro">'+runs.length+' corridas registradas nesta rota (todo o histórico, não só este mês).</p>'
-              + lineChart(pts, String(id))
-              + '<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th class="num">Km</th><th class="num">Tempo</th><th class="num">Pace médio</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div></section>';
-          } else {
-            routeHtml = '<section><h2>Desempenho nesta rota ao longo do tempo</h2><p class="note">Esta é a primeira corrida registrada nesta rota.</p></section>';
-          }
+          routeState.key = a.route_key;
+          routeState.currentId = String(id);
+          routeState.type = (a.activity_type === 'run' || a.activity_type === 'walk' || a.activity_type === 'hike') ? a.activity_type : 'all';
+          routeState.limit = 5;
+          routeState.all = [];
+          var typeOpts = ['run','walk','hike','all'].map(function(t){
+            return '<option value="'+t+'"'+(t===routeState.type?' selected':'')+'>'+TYPE_LABEL[t].menu+'</option>';
+          }).join('');
+          var limitOpts = [['5','Últimas 5'],['10','Últimas 10'],['20','Últimas 20'],['all','Todas']].map(function(o){
+            return '<option value="'+o[0]+'"'+(o[0]==='5'?' selected':'')+'>'+o[1]+'</option>';
+          }).join('');
+          routeHtml = '<section><div class="route-head"><h2>Desempenho nesta rota ao longo do tempo</h2>'
+            + '<div class="route-controls"><label>Mostrar <select id="routeLimit" aria-label="Quantidade de atividades exibidas">'+limitOpts+'</select></label>'
+            + '<label>Tipo <select id="routeType" aria-label="Tipo de atividade">'+typeOpts+'</select></label></div></div>'
+            + '<div id="routeBody"><p class="note">Carregando…</p></div></section>';
         } else {
-          routeHtml = '<section><h2>Desempenho nesta rota ao longo do tempo</h2><p class="note">Esta corrida ainda não tem rota identificada.</p></section>';
+          routeHtml = '<section><h2>Desempenho nesta rota ao longo do tempo</h2><p class="note">Esta atividade ainda não tem rota identificada.</p></section>';
         }
         var splitsHtml;
         if(splits.length){
@@ -155,9 +267,14 @@
             var kmLabel = sp2.distance_m >= 999 ? String(sp2.km_index) : fmtKm(sp2.distance_m);
             return '<tr><td>'+kmLabel+'</td><td class="num">'+fmtPace(Number(sp2.pace_s_per_km))+' /km</td><td class="num">'+fmtElev(sp2.elev_delta_m)+'</td></tr>';
           }).join('');
-          splitsHtml = '<section><h2>Parciais</h2><p class="intro">Ritmo e elevação a cada quilômetro (tempo decorrido).</p><table><thead><tr><th>Km</th><th class="num">Ritmo</th><th class="num">Elev.</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+          var elevHtml = '';
+          var hasElev = splits.some(function(sp2){ return sp2.elev_delta_m != null; });
+          if(hasElev){ elevHtml = elevChart(splits); }
+          splitsHtml = '<section><h2>Parciais</h2><p class="intro">Ritmo e elevação a cada quilômetro (tempo decorrido).</p>'
+            + (elevHtml ? '<h3 class="mini-h">Perfil de elevação por km</h3>' + elevHtml : '')
+            + '<table><thead><tr><th>Km</th><th class="num">Ritmo</th><th class="num">Elev.</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
         } else {
-          splitsHtml = '<section><h2>Parciais</h2><p class="note">Sem dados de GPS para esta corrida, então não há parciais por km.</p></section>';
+          splitsHtml = '<section><h2>Parciais</h2><p class="note">Não há parciais por km para esta atividade.</p></section>';
         }
         content.innerHTML =
           '<h1>'+esc(a.name||'Corrida')+'</h1><p class="sub">'+fmtDate(a.started_at)+'</p>'
@@ -169,6 +286,7 @@
           + '</div>'
           + splitsHtml + routeHtml;
         document.title = (a.name||'Corrida') + ' — SPMS';
+        if(a.route_key){ initRouteCard(); }
       }
       load();
     </script>
