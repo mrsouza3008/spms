@@ -307,6 +307,13 @@
         background: var(--amber);
         box-shadow: 0 0 0 5px color-mix(in srgb, var(--amber) 22%, transparent);
       }
+
+      .verdict.bad { background: var(--red-soft); border-color: var(--red); }
+
+      .verdict.bad .dot {
+        background: var(--red);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--red) 22%, transparent);
+      }
       .verdict h1 { font-size: 1.28rem; line-height: 1.2; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
       .verdict p { margin: 3px 0 0; color: var(--ink); opacity: .82; font-size: .95rem; line-height: 1.45; }
       .verdict .when { margin-left: auto; text-align: right; flex: 0 0 auto; }
@@ -373,7 +380,7 @@
       .dial-foot .cell .k { font-size: .7rem; text-transform: uppercase; letter-spacing: .09em; color: var(--dial-muted); font-weight: 700; }
       .dial-foot .cell .v { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 1.05rem; margin-top: 2px; }
       .dial-foot .cell .v.green { color: #3ecf7f; }
-      .dial-foot .cell .v.amber { color: #f0b13e; }
+      .dial-foot .cell .v.amber { color: #f0b13e; }       .dial-foot .cell .v.red { color: #ff6a55; }
 
       /* ---------- stats ---------- */
       .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -660,11 +667,11 @@
 
             <div id="view-velocimetro">
       <!-- Verdict -->
-      <section class="verdict warn" aria-label="Situação atual">
+      <section class="verdict warn" id="verdictBox" aria-label="Situação atual">
         <span class="dot" aria-hidden="true"></span>
         <div>
-          <h1>Atenção — projeção em 107%, esgota antes da renovação</h1>
-          <p>No ritmo médio do ciclo de <strong>15,3% ao dia</strong>, a projeção chega a <strong>107%</strong> — o limite esgotaria cerca de 11 horas antes da renovação, por volta de <strong>11/12 às 10:00</strong>. O salto de 22% (10:32) para 38% (12:47) foi um pico pontual: a publicação das 7 novas seções do painel, concluída às 12:44. Se o ritmo normal anterior (~8,5%/dia) voltar, a projeção cai para cerca de <strong>78%</strong>.</p>
+          <h1 id="verdictTitle">Atenção — projeção em 107%, esgota antes da renovação</h1>
+          <p id="verdictText">No ritmo médio do ciclo de <strong>15,3% ao dia</strong>, a projeção chega a <strong>107%</strong> — o limite esgotaria cerca de 11 horas antes da renovação, por volta de <strong>11/12 às 10:00</strong>. O salto de 22% (10:32) para 38% (12:47) foi um pico pontual: a publicação das 7 novas seções do painel, concluída às 12:44. Se o ritmo normal anterior (~8,5%/dia) voltar, a projeção cai para cerca de <strong>78%</strong>.</p>
         </div>
         <div class="when">
           <div class="lbl">Renovação</div>
@@ -706,14 +713,14 @@
               <span><i style="background:#d93a2b"></i>85–100 · Freia</span>
             </div>
             <div class="dial-legend">
-              <span><i class="tri" style="border-bottom:11px solid #ffb340"></i>Ponteiro laranja · uso agora <b>41%</b></span>
+              <span><i class="tri" style="border-bottom:11px solid #ffb340"></i>Ponteiro laranja · uso agora <b id="nowLegendVal">41%</b></span>
               <span><i class="tri" style="border-bottom:11px solid #eef3ee"></i>Ponteiro claro · projeção na renovação <b id="projLegendVal">107%</b></span>
             </div>
           </div>
           <div class="dial-foot">
             <div class="cell">
               <div class="k">Situação</div>
-              <div class="v amber">Atenção</div>
+              <div class="v amber" id="dialStatusVal">Atenção</div>
             </div>
             <div class="cell">
               <div class="k">Projeção na renovação</div>
@@ -721,7 +728,7 @@
             </div>
             <div class="cell">
               <div class="k">Ponto de ruptura</div>
-              <div class="v">≈ 13,6%/dia</div>
+              <div class="v" id="dialRuptureVal">≈ 13,6%/dia</div>
             </div>
           </div>
         </section>
@@ -1448,7 +1455,7 @@
           projNeedle.style.transform="rotate("+angleFor(projectedAt(AVG_PACE))+"deg)";
           var pct=document.querySelector(".dial-panel .pct");if(pct)pct.innerHTML=fmtBR(NOW_USE)+"<small>%</small>";
           var wpct=document.querySelector(".widget .w-pct");if(wpct)wpct.innerHTML=fmtBR(NOW_USE)+"<small>%</small>";
-          var bar=document.querySelector(".widget .w-bar i");if(bar)bar.style.width=Math.max(0,Math.min(100,NOW_USE))+"%";
+          var bar=document.querySelector(".widget .w-bar i");if(bar)bar.style.width=Math.max(0,Math.min(100,NOW_USE))+"%";if(slider){slider.value=AVG_PACE;}var remain=Math.max(0,Math.round(100-NOW_USE));var subEl=document.querySelector(".dial-panel .readout .sub");if(subEl)subEl.textContent="do limite semanal usado · faltam "+remain+"%";var nlv=document.getElementById("nowLegendVal");if(nlv)nlv.textContent=fmtBR(NOW_USE)+"%";var dl=daysLeft();var rupEl=document.getElementById("dialRuptureVal");if(rupEl)rupEl.textContent="≈ "+fmtBR(dl>0?(100-NOW_USE)/dl:0)+"%/dia";var projR=Math.round(projectedAt(AVG_PACE));var st=snapshot.status||(projR>100?"vermelho":projR>=80?"atencao":"verde");var svEl=document.getElementById("dialStatusVal");if(svEl){svEl.textContent=st==="verde"?"Tranquilo":st==="vermelho"?"Freia":"Atenção";svEl.className="v "+(st==="verde"?"green":st==="vermelho"?"red":"amber");}var vb=document.getElementById("verdictBox");if(vb)vb.className="verdict "+(st==="verde"?"":st==="vermelho"?"bad":"warn");var vt=document.getElementById("verdictTitle");if(vt){vt.textContent=st==="verde"?"Tranquilo — projeção em ≈"+projR+"%, dentro do limite":st==="vermelho"?"Freia — projeção em "+(projR>100?"100%+":"≈"+projR+"%")+", esgota antes da renovação":"Atenção — projeção em ≈"+projR+"%, esgota antes da renovação";}var vx=document.getElementById("verdictText");if(vx){if(st==="verde"){vx.innerHTML="No ritmo recente de <strong>"+fmtBR(AVG_PACE)+"% ao dia</strong>, a projeção chega a <strong>≈"+projR+"%</strong> — dentro do limite até a renovação de sexta, 21:04.";}else{var dte=AVG_PACE>0?(100-NOW_USE)/AVG_PACE:0;var eat=new Date(Date.now()+dte*86400000);var hb=Math.max(0,Math.round((RESET-eat)/3600000));var etxt=eat.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+eat.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});vx.innerHTML="No ritmo recente de <strong>"+fmtBR(AVG_PACE)+"% ao dia</strong>, a projeção chega a <strong>"+(projR>100?"100%+":"≈"+projR+"%")+"</strong> — o limite esgotaria cerca de <strong>"+hb+" horas</strong> antes da renovação, por volta de <strong>"+etxt+"</strong>.";}}
           tickClock();runSim();
         };
 
