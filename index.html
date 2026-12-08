@@ -20,15 +20,12 @@
     })();
     </script>
     <script>
-      // Tema inicial: segue a preferência do sistema (escuro -> Tema Escuro, senão Tema Claro).
-      document.documentElement.dataset.theme =
-        window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
-    </script>
+      // Tema inicial: usa o tema salvo antes; senao segue a preferencia do sistema. var savedTheme=null; try{savedTheme=localStorage.getItem('spms-theme');}catch(e){} document.documentElement.dataset.theme = (savedTheme==='claro'||savedTheme==='escuro'||savedTheme==='midnight'||savedTheme==='navy') ? savedTheme : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro");     </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Velocímetro de Uso do Muse</title>
+    <title>SPMS — Sistema Pessoal Marcelo Souza</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -308,11 +305,6 @@
         background: var(--amber);
         box-shadow: 0 0 0 5px color-mix(in srgb, var(--amber) 22%, transparent);
       }
-      .verdict.bad { background: var(--red-soft); border-color: var(--red); }
-      .verdict.bad .dot {
-        background: var(--red);
-        box-shadow: 0 0 0 5px color-mix(in srgb, var(--red) 22%, transparent);
-      }
       .verdict h1 { font-size: 1.28rem; line-height: 1.2; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
       .verdict p { margin: 3px 0 0; color: var(--ink); opacity: .82; font-size: .95rem; line-height: 1.45; }
       .verdict .when { margin-left: auto; text-align: right; flex: 0 0 auto; }
@@ -380,7 +372,6 @@
       .dial-foot .cell .v { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 1.05rem; margin-top: 2px; }
       .dial-foot .cell .v.green { color: #3ecf7f; }
       .dial-foot .cell .v.amber { color: #f0b13e; }
-      .dial-foot .cell .v.red { color: #ff6a55; }
 
       /* ---------- stats ---------- */
       .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -456,7 +447,7 @@
       .widget .w-pct small { font-size: .4em; color: var(--dial-muted); font-weight: 600; }
       .widget .w-sub { color: var(--dial-muted); font-size: .82rem; line-height: 1.4; }
       .widget .w-bar { height: 8px; border-radius: 99px; background: #2b3230; overflow: hidden; margin-top: 4px; }
-      .widget .w-bar i { display: block; height: 100%; width: 52%; background: #ff6a55; border-radius: 99px; }
+      .widget .w-bar i { display: block; height: 100%; width: 41%; background: #f0b13e; border-radius: 99px; }
       .widget .w-rows { display: none; }
       html[data-hatch-size="medium"] .widget .w-pct,
       html[data-hatch-size="large"] .widget .w-pct { font-size: 3.6rem; }
@@ -476,10 +467,10 @@
       html[data-hatch-size="small"] .widget .w-pct { font-size: 1.85rem; }
       html[data-hatch-size="small"] .widget .w-status { font-size: .8rem; }
       html[data-hatch-size="small"] .widget .w-sub { font-size: .72rem; line-height: 1.3; }
-      html[data-hatch-size="medium"] .widget { padding: 6px 16px; gap: 1px; }
-      html[data-hatch-size="medium"] .widget .w-pct { font-size: 1.7rem; }
+      html[data-hatch-size="medium"] .widget { padding: 8px 16px; gap: 2px; }
+      html[data-hatch-size="medium"] .widget .w-pct { font-size: 1.8rem; }
       html[data-hatch-size="medium"] .widget .w-sub { display: none; }
-      html[data-hatch-size="medium"] .widget .w-rows { grid-template-columns: 1fr 1fr; column-gap: 14px; row-gap: 2px; margin-top: 2px; font-size: .76rem; }
+      html[data-hatch-size="medium"] .widget .w-rows { grid-template-columns: 1fr 1fr; column-gap: 14px; row-gap: 3px; margin-top: 3px; font-size: .76rem; }
 
       /* ---------- exercícios Strava v2 ---------- */
       .ex-hero{position:relative;border-radius:18px;overflow:hidden;margin-bottom:16px;border:1px solid var(--line);background:var(--surface)}
@@ -659,6 +650,12 @@
       <div class="side-foot">Exercícios: dados do Strava, 23/04/2020 a 04/12/2026 — 931 atividades.</div>
     </aside>
     <main class="app">
+<div class="db-toolbar" id="dbToolbar" style="display:none">
+  <span class="db-state" id="dbStateLabel">Fonte: banco de dados</span>
+  <button type="button" id="dbModeButton" aria-pressed="true">Usar reserva embutida</button>
+  <button type="button" id="dbLogoutButton" style="display:none">Sair</button><button type="button" id="dbAccountButton" style="display:none">Conta</button>
+</div><div id="dbAccountMenu" hidden><div class="acct-head"><span id="dbAccountEmail"></span><button type="button" id="dbAccountClose" aria-label="Fechar">×</button></div><div class="acct-section"><span class="acct-lbl">Tema</span><div class="acct-themes"><button type="button" class="theme-btn" data-set-theme="claro" aria-pressed="false"><span class="sw sw-claro" aria-hidden="true"></span>Claro</button><button type="button" class="theme-btn" data-set-theme="escuro" aria-pressed="false"><span class="sw sw-escuro" aria-hidden="true"></span>Escuro</button><button type="button" class="theme-btn" data-set-theme="midnight" aria-pressed="false"><span class="sw sw-midnight" aria-hidden="true"></span>Midnight</button><button type="button" class="theme-btn" data-set-theme="navy" aria-pressed="false"><span class="sw sw-navy" aria-hidden="true"></span>Navy</button></div></div><div class="acct-section"><span class="acct-lbl">Alterar senha</span><form id="dbPasswordForm"><label for="dbCurrentPassword">Senha atual</label><input id="dbCurrentPassword" type="password" autocomplete="current-password" required><label for="dbNewPassword">Nova senha</label><input id="dbNewPassword" type="password" autocomplete="new-password" required minlength="6"><label for="dbConfirmPassword">Confirmar nova senha</label><input id="dbConfirmPassword" type="password" autocomplete="new-password" required minlength="6"><button class="primary" type="submit">Alterar senha</button></form><div id="dbPasswordStatus" role="status"></div></div><button type="button" id="dbAccountLogout" class="acct-logout">Sair</button></div>
+
       <!-- Theme picker -->
       <div class="theme-bar">
         <span class="theme-lbl" id="themeLbl">Tema</span>
@@ -672,11 +669,11 @@
 
       <div id="view-velocimetro">
       <!-- Verdict -->
-      <section class="verdict bad" aria-label="Situação atual">
+      <section class="verdict warn" aria-label="Situação atual">
         <span class="dot" aria-hidden="true"></span>
         <div>
-          <h1>É hora de frear — projeção em 128%, esgota antes da renovação</h1>
-          <p>O uso cruzou os <strong>50%</strong>: está em <strong>52%</strong> e o ritmo recente é de <strong>≈20,8% ao dia</strong> (de 38% em 07/12 às 12:47 para 52% agora, 08/12 às 04:57), <strong>acima do ritmo de ruptura (13,1%/dia)</strong>. Nesse ritmo, a projeção na renovação é de <strong>≈128%</strong> e o limite esgotaria em ~2,3 dias, por volta de <strong>10/12</strong>. Mesmo pelo ritmo médio do ciclo (<strong>≈15,6%/dia</strong>), a projeção seria de <strong>≈109%</strong> — também acima de 100%. Para não estourar, o ritmo precisa cair já, para menos de 13,1%/dia.</p>
+          <h1>Atenção — projeção em 107%, esgota antes da renovação</h1>
+          <p>No ritmo médio do ciclo de <strong>15,3% ao dia</strong>, a projeção chega a <strong>107%</strong> — o limite esgotaria cerca de 11 horas antes da renovação, por volta de <strong>11/12 às 10:00</strong>. O salto de 22% (10:32) para 38% (12:47) foi um pico pontual: a publicação das 7 novas seções do painel, concluída às 12:44. Se o ritmo normal anterior (~8,5%/dia) voltar, a projeção cai para cerca de <strong>78%</strong>.</p>
         </div>
         <div class="when">
           <div class="lbl">Renovação</div>
@@ -692,7 +689,7 @@
             <span class="r">plano gratuito</span>
           </div>
           <div class="gauge-wrap">
-            <svg class="gauge" viewBox="0 0 280 196" role="img" aria-label="Medidor com dois ponteiros: 52 por cento do limite semanal usado agora e projeção de 128 por cento na renovação">
+            <svg class="gauge" viewBox="0 0 280 196" role="img" aria-label="Medidor com dois ponteiros: 41 por cento do limite semanal usado agora e projeção de 107 por cento na renovação">
               <!-- zone arcs: 0-60 verde, 60-85 amarelo, 85-100 vermelho -->
               <path d="M 35 148 A 105 105 0 0 1 172.4 48.1" fill="none" stroke="#2ea35f" stroke-width="15" />
               <path d="M 178.3 51.7 A 105 105 0 0 1 226.9 92.9" fill="none" stroke="#e8a020" stroke-width="15" />
@@ -709,8 +706,8 @@
               <circle cx="140" cy="148" r="4" fill="#eef3ee" />
             </svg>
             <div class="readout">
-              <div class="pct">52<small>%</small></div>
-              <div class="sub">do limite semanal usado · faltam 48%</div>
+              <div class="pct">41<small>%</small></div>
+              <div class="sub">do limite semanal usado · faltam 59%</div>
             </div>
             <div class="dial-zones" aria-hidden="true">
               <span><i style="background:#2ea35f"></i>0–60 · Tranquilo</span>
@@ -718,22 +715,22 @@
               <span><i style="background:#d93a2b"></i>85–100 · Freia</span>
             </div>
             <div class="dial-legend">
-              <span><i class="tri" style="border-bottom:11px solid #ffb340"></i>Ponteiro laranja · uso agora <b>52%</b></span>
-              <span><i class="tri" style="border-bottom:11px solid #eef3ee"></i>Ponteiro claro · projeção na renovação <b id="projLegendVal">128%</b></span>
+              <span><i class="tri" style="border-bottom:11px solid #ffb340"></i>Ponteiro laranja · uso agora <b>41%</b></span>
+              <span><i class="tri" style="border-bottom:11px solid #eef3ee"></i>Ponteiro claro · projeção na renovação <b id="projLegendVal">107%</b></span>
             </div>
           </div>
           <div class="dial-foot">
             <div class="cell">
               <div class="k">Situação</div>
-              <div class="v red">Freia</div>
+              <div class="v amber">Atenção</div>
             </div>
             <div class="cell">
               <div class="k">Projeção na renovação</div>
-              <div class="v" id="dialProjVal">128%</div>
+              <div class="v" id="dialProjVal">107%</div>
             </div>
             <div class="cell">
               <div class="k">Ponto de ruptura</div>
-              <div class="v">≈ 13,1%/dia</div>
+              <div class="v">≈ 13,6%/dia</div>
             </div>
           </div>
         </section>
@@ -743,24 +740,24 @@
           <h2>O período em números</h2>
           <div class="stats">
             <div class="stat">
-              <div class="k">Ritmo recente</div>
-              <div class="v">≈20,8<small>% / dia</small></div>
-              <div class="d">De 38% em 07/12 às 12:47 para 52% em 08/12 às 04:57: +14 pontos em 16h10min. Está acima do ritmo de ruptura (13,1%/dia) — nesse ritmo, o limite esgota em ~2,3 dias.</div>
+              <div class="k">Ritmo médio do ciclo</div>
+              <div class="v">≈15,3<small>% / dia</small></div>
+              <div class="d">Desde 04/12, quando o ciclo começou com 0%: 5% em 05/12 → 22% em 07/12 às 10:32 → 38% às 12:47 → 41% agora, 07/12 às 13:15. O salto de hoje foi um pico pontual — a publicação das 7 novas seções do painel, concluída às 12:44.</div>
             </div>
             <div class="stat">
               <div class="k">Projeção p/ 11/12</div>
-              <div class="v">128<small>%</small></div>
-              <div class="d">Mantendo o ritmo recente até a renovação: 52% + 20,8% × 3,67 dias ≈ 128%. Nesse ritmo, o limite esgota por volta de 10/12 — mais de um dia antes da renovação.</div>
+              <div class="v">107<small>%</small></div>
+              <div class="d">Mantendo o ritmo médio do ciclo até a renovação: 41% + 15,3% × 4,33 dias. Nesse ritmo, o limite esgota cerca de 11 horas antes — por volta de 11/12 às 10:00.</div>
             </div>
             <div class="stat">
               <div class="k">Para esgotar teria que usar</div>
-              <div class="v">≈13,1<small>% / dia</small></div>
-              <div class="d">É o ritmo de ruptura — o ritmo diário que esgotaria o limite exatamente na renovação. Está abaixo do ritmo recente (20,8%/dia) e também do ritmo médio do ciclo (≈15,6%/dia): dos dois jeitos, a projeção passa de 100%.</div>
+              <div class="v">≈13,6<small>% / dia</small></div>
+              <div class="d">É o ritmo de ruptura — o ritmo diário que esgotaria o limite exatamente na renovação. Como está abaixo do ritmo médio atual (15,3%/dia), a projeção passa de 100%.</div>
             </div>
             <div class="stat">
-              <div class="k">Pelo ritmo médio do ciclo (≈15,6%/dia)</div>
-              <div class="v">≈109<small>%</small></div>
-              <div class="d">52% + 15,6% × 3,67 dias ≈ 109% — mesmo usando a média do ciclo inteiro desde 04/12, a projeção passa de 100%. Para terminar dentro do limite, o ritmo precisa ficar abaixo de 13,1%/dia.</div>
+              <div class="k">Se voltar ao ritmo normal (~8,5%/dia)</div>
+              <div class="v">≈78<small>%</small></div>
+              <div class="d">41% + 8,5% × 4,33 dias ≈ 78% — a folga volta se o pico de hoje não se repetir.</div>
             </div>
             <div class="stat wide">
               <div class="k">Tempo até a renovação — sex, 11/12/2026, às 21:04</div>
@@ -774,7 +771,7 @@
       <!-- Chart -->
       <section class="panel chart-panel" aria-label="Evolução do uso">
         <h2>Evolução e projeção</h2>
-        <svg class="chart" viewBox="0 0 640 250" role="img" aria-label="Gráfico: uso subiu de 0 por cento em 4 de dezembro para 52 por cento em 8 de dezembro, com projeção de 128 por cento em 11 de dezembro">
+        <svg class="chart" viewBox="0 0 640 250" role="img" aria-label="Gráfico: uso subiu de 0 por cento em 4 de dezembro para 41 por cento em 7 de dezembro, com projeção de 107 por cento em 11 de dezembro">
           <line class="grid-line" x1="52" y1="71" x2="616" y2="71" />
           <line class="grid-line" x1="52" y1="112" x2="616" y2="112" />
           <line class="grid-line" x1="52" y1="154" x2="616" y2="154" />
@@ -786,34 +783,33 @@
           <text x="44" y="158" text-anchor="end">25%</text>
           <text x="44" y="199" text-anchor="end">0%</text>
           <text x="52" y="22">limite semanal</text>
-          <!-- escala: y = 195 - valor*1.65 ; history: 04/12=0, 05/12=5, 07/12 manhã=9, 07/12 08:57=13, 07/12 10:32=22, 07/12 12:47=38, 08/12 04:57=52 ; projection to 11/12=128 (ponto final preso ao topo do gráfico) -->
-          <polyline class="hist" points="70,195 148,186.8 240,180.2 290,173.6 330,158.7 370,132.3 448,109.2" />
-          <polyline class="proj" points="448,109.2 598,10" />
+          <!-- escala: y = 195 - valor*1.65 ; history: 04/12=0, 05/12=5, 07/12 manhã=9, 07/12 08:57=13, 07/12 10:32=22, 07/12 12:47=38, 07/12 13:15=41 ; projection to 11/12=107 -->
+          <polyline class="hist" points="70,195 148,186.8 240,180.2 290,173.6 330,158.7 370,132.3 392,127.4" />
+          <polyline class="proj" points="392,127.4 598,18.5" />
           <circle class="pt" cx="70" cy="195" r="5" />
           <circle class="pt" cx="148" cy="186.8" r="5" />
           <circle class="pt" cx="240" cy="180.2" r="5" />
           <circle class="pt" cx="290" cy="173.6" r="5" />
           <circle class="pt" cx="330" cy="158.7" r="5" />
           <circle class="pt" cx="370" cy="132.3" r="5" />
-          <circle class="pt" cx="448" cy="109.2" r="5" />
-          <circle class="pt pt-end" cx="598" cy="10" r="5" />
+          <circle class="pt" cx="392" cy="127.4" r="5" />
+          <circle class="pt pt-end" cx="598" cy="18.5" r="5" />
           <text class="val-label" x="70" y="178" text-anchor="middle">0%</text>
           <text class="val-label" x="148" y="170" text-anchor="middle">5%</text>
           <text class="val-label" x="240" y="163" text-anchor="middle">9%</text>
           <text class="val-label" x="290" y="157" text-anchor="middle">13%</text>
           <text class="val-label" x="330" y="142" text-anchor="middle">22%</text>
           <text class="val-label" x="366" y="116" text-anchor="middle">38%</text>
-          <text class="val-label" x="458" y="93" text-anchor="middle">52%</text>
-          <text class="val-label" x="590" y="14" text-anchor="end">128%</text>
+          <text class="val-label" x="398" y="111" text-anchor="middle">41%</text>
+          <text class="val-label" x="598" y="42" text-anchor="middle">107%</text>
           <text x="70" y="222" text-anchor="middle">04/12</text>
           <text x="148" y="222" text-anchor="middle">05/12</text>
-          <text x="265" y="222" text-anchor="middle">07/12</text>
-          <text x="470" y="222" text-anchor="middle">08/12 · hoje</text>
+          <text x="265" y="222" text-anchor="middle">07/12 · hoje</text>
           <text x="598" y="222" text-anchor="middle">11/12 · renova</text>
         </svg>
         <div class="legend">
           <span><i></i> Uso medido</span>
-          <span><i class="dash"></i> Projeção no ritmo recente (~20,8%/dia)</span>
+          <span><i class="dash"></i> Projeção no ritmo médio do ciclo (~15,3%/dia)</span>
           <span><i class="lim"></i> Limite semanal (100%)</span>
         </div>
       </section>
@@ -822,10 +818,10 @@
       <section class="panel sim-panel" aria-label="Simulador de ritmo">
         <div class="sim-head">
           <h2 style="margin:0">Simulador — e se meu ritmo mudar?</h2>
-          <div class="sim-pace"><span id="simPaceVal">20,8</span><small> % ao dia</small></div>
+          <div class="sim-pace"><span id="simPaceVal">15,3</span><small> % ao dia</small></div>
         </div>
         <label for="simPace" style="font-size:.9rem;color:var(--muted)">Arraste para testar um ritmo de uso a partir de agora:</label>
-        <input type="range" id="simPace" min="0" max="30" step="0.1" value="20.8" aria-label="Ritmo de uso em por cento ao dia" />
+        <input type="range" id="simPace" min="0" max="30" step="0.1" value="15.3" aria-label="Ritmo de uso em por cento ao dia" />
         <div class="range-marks"><span>0%/dia</span><span>10</span><span>20</span><span>30%/dia</span></div>
         <div class="sim-out">
           <div class="sim-proj">
@@ -858,9 +854,25 @@
         </ul>
       </section>
 
-      <p class="foot-note">
-        <b>Como ler este painel:</b> os números são a leitura mais recente do seu uso — <b>52% medidos em 08/12/2026 às 04:57</b>, com o histórico de 04/12 (0%), 05/12 (5%), 07/12 pela manhã (9%), 07/12 às 08:57 (13%), 07/12 às 10:32 (22%) e 07/12 às 12:47 (38%). Última verificação: 08/12/2026 às 04:57 (-03). O Muse mostra o consumo como percentual do limite semanal, não como saldo exato de tokens, por isso o velocímetro trabalha em %. A contagem regressiva até a renovação (sexta, 11/12/2026, às 21:04) é calculada ao vivo; o percentual é atualizado a cada nova verificação do seu uso.
+      <p class="foot-note db-only-note" hidden>O indicador principal do Muse usa o snapshot mais recente do banco. A linha do tempo detalhada e o texto histórico abaixo permanecem na reserva embutida até a tabela de snapshots receber o histórico completo.</p>
+      <p class="foot-note db-only-note" hidden>
+        <b>Como ler este painel:</b> os números são a leitura mais recente do seu uso — <b>41% medidos em 07/12/2026 às 13:15</b>, com o histórico de 04/12 (0%), 05/12 (5%), 07/12 pela manhã (9%), 07/12 às 08:57 (13%), 07/12 às 10:32 (22%) e 07/12 às 12:47 (38%). Última verificação: 07/12/2026 às 13:15 (-03). O Muse mostra o consumo como percentual do limite semanal, não como saldo exato de tokens, por isso o velocímetro trabalha em %. A contagem regressiva até a renovação (sexta, 11/12/2026, às 21:04) é calculada ao vivo; o percentual é atualizado a cada nova verificação do seu uso.
       </p>
+      <section class="panel" aria-label="Limites gratuitos" id="freeLimitsPanel">
+        <h2>Limites gratuitos</h2>
+        <p class="intro">Acompanhamento dos tetos gratuitos previstos no plano do projeto. Quando o consumo não pode ser consultado com segurança pela chave pública, ele aparece como estimativa ou indisponível — nunca como medição real.</p>
+        <div id="freeLimitsStatus" class="info-box">Carregando indicadores…</div>
+        <div class="table-scroll"><table class="year-table" id="freeLimitsTable"><thead><tr><th>Indicador</th><th>Limite gratuito</th><th>Consumo / situação</th><th>Fonte</th></tr></thead><tbody>
+          <tr data-limit="db"><td>Banco de dados</td><td>500 MB</td><td class="limit-value">~2–4 MB estimados (&lt;1%)</td><td>Estimativa do plano; tamanho real exige consulta administrativa</td></tr>
+          <tr data-limit="users"><td>Usuários de login</td><td>50.000 MAU</td><td class="limit-value">1 usuário (referência inicial)</td><td>Configuração do projeto; contagem real não exposta pela API pública</td></tr>
+          <tr data-limit="transfer"><td>Transferência do banco</td><td>5 GB/mês</td><td class="limit-value">Não disponível</td><td>Medição automática</td></tr>
+          <tr data-limit="repo"><td>Repositório GitHub</td><td>1 GB</td><td class="limit-value">Consultando…</td><td>GitHub REST API</td></tr>
+          <tr data-limit="pages"><td>Banda GitHub Pages</td><td>100 GB/mês</td><td class="limit-value">Não disponível</td><td>Métricas administrativas do GitHub</td></tr>
+          <tr data-limit="actions"><td>GitHub Actions</td><td>Ilimitado em repositório público</td><td class="limit-value">Sem teto mensal de minutos</td><td>Política do plano público descrita no plano do projeto</td></tr>
+          <tr data-limit="muse"><td>Uso do Muse</td><td>Limite semanal gratuito</td><td class="limit-value">Aguardando snapshot do banco</td><td>muse_usage_snapshots; fallback: leitura histórica de 41% em 07/12/2026</td></tr>
+        </tbody></table></div>
+        <p class="intro">Alertas: acima de 70% do limite = atenção (amarelo); acima de 90% = crítico (vermelho). Os valores sem fonte pública de leitura não recebem percentual inventado.</p>
+      </section>
       </div><!-- /view-velocimetro -->
 
       <!-- ============ CONTROLE DE EXERCÍCIOS ============ -->
@@ -948,7 +960,7 @@
         </section>
 
         <section class="panel ex-panel" aria-label="Recordes e destaques">
-          <h2>Recordes e destaques</h2>
+          <h2>Recordes e destaques</h2><p class="intro db-only-note" hidden>Esta área permanece na reserva original: o schema atual guarda atividades agregadas, mas não contém parciais por distância para recalcular recordes oficiais.</p>
           <div class="rec-grid">
             <div class="rec-card"><div class="k">Maior corrida</div><div class="v">16,6 km</div><p>31/12/2025 · 2h07 de movimentação · pace 7:38.</p></div>
             <div class="rec-card"><div class="k">Corrida mais rápida (≥ 5 km)</div><div class="v">27:38</div><p>Tempo total de movimentação · 29/03/2023 · 5,24 km · pace 5:17/km.</p></div>
@@ -963,7 +975,7 @@
         </section>
 
         <section class="panel ex-panel" aria-label="Melhores tempos por distância">
-          <h2>Melhores tempos por distância</h2>
+          <h2>Melhores tempos por distância</h2><p class="intro db-only-note" hidden>Dados de melhores tempos ainda vêm da reserva original; a tabela activities não armazena splits ou parciais.</p>
           <p class="intro">Melhor trecho corrido dentro de uma corrida — calculado por janela móvel sobre os pontos de GPS — comparado ao melhor trecho na janela <b style="color:var(--ink)">recente de ago a dez/2026</b> (01/08 a 04/12/2026, 33 corridas).</p>
           <div class="best-list">
             <div class="best-row">
@@ -1051,7 +1063,7 @@
         </section>
 
         <section class="panel ex-panel" aria-label="Metas e projeção de corrida em 2026">
-          <h2>Metas e projeção — corrida em 2026</h2>
+          <h2>Metas e projeção — corrida em 2026</h2><p class="intro db-only-note" hidden>A meta acumulada é recalculada com as corridas Strava do banco; a tabela de carga semanal permanece na reserva original até existir rotina de agregação semanal.</p>
           <p class="intro">Até <b style="color:var(--ink)">04/12/2026</b>: <b style="color:var(--ink)">655,9 km em 97 corridas</b>. Faltam <b style="color:var(--ink)">27 dias</b> até 31/12.</p>
           <div class="rec-grid">
             <div class="rec-card"><div class="k">Projeção — ritmo médio do ano</div><div class="v">708,3 km</div><p>1,94 km/dia (655,9 km ÷ 338 dias) mantido até 31/12.</p></div>
@@ -1076,7 +1088,7 @@
         </section>
 
         <section class="panel ex-panel" aria-label="Monitor de carga semanal em 2026">
-          <h2>Monitor de carga semanal — 2026</h2>
+          <h2>Monitor de carga semanal — 2026</h2><p class="intro db-only-note" hidden>Este detalhamento semanal permanece na reserva original. A tabela atual não guarda agregados semanais; a visão geral e o mapa de calor usam as atividades Strava do banco.</p>
           <p class="intro">Quilometragem total por semana (corrida + caminhada + trilha) e só de corrida, comparada com a média das 4 semanas anteriores. A tabela traz <b style="color:var(--ink)">todas as semanas do calendário de 2026</b>, de segunda a domingo — inclusive as semanas com 0 km, que aparecem com 0,0 km e não são omitidas. Semanas com salto acima de <b style="color:var(--ink)">20%</b> ficam marcadas em âmbar. Foram <b style="color:var(--ink)">18 semanas</b> com salto &gt;20% em 2026.</p>
           <label class="check-row"><input type="checkbox" id="weeklySpikesOnly"> Mostrar só as semanas com salto &gt; 20%</label>
           <div class="table-scroll"><table class="year-table" aria-label="Carga semanal 2026"><thead><tr><th>Semana (segunda)</th><th class="num">Total</th><th class="num">Corrida</th><th class="num">Caminhada</th><th class="num">Trilha</th><th class="num">Ativ.</th><th class="num">Média 4 sem. ant.</th><th class="num">Variação</th></tr></thead><tbody>
@@ -1092,7 +1104,7 @@
         </section>
 
         <section class="panel ex-panel" aria-label="Ranking das travessias">
-          <h2>Ranking das travessias</h2>
+          <h2>Ranking das travessias</h2><p class="intro db-only-note" hidden>Ranking preservado da reserva original. O banco atual não possui trajetos/GPX nem metadados suficientes para recalcular travessias.</p>
           <p class="intro">As 10 maiores trilhas do Strava, em duas ordenações. O tempo é o tempo em movimento.</p>
           <div class="pill-row" id="trailSortPills" style="margin-bottom:12px">
             <button type="button" class="pill" data-trail-sort="dist" aria-pressed="true">Por distância</button>
@@ -1118,7 +1130,7 @@
       </div><!-- /view-exercicios -->
 
       <!-- ============ SAÚDE ============ -->
-      <div id="view-saude" hidden>
+      <div id="view-saude" hidden><p class="intro db-only-note" hidden>Os cartões-resumo de saúde permanecem na reserva original; os gráficos de sono, coração, passos, VO2 e peso são recalculados a partir do banco de dados.</p>
         <div class="ex-head">
           <h1>Saúde</h1>
           <p>Dados reais do <b>Apple Health</b> (sono, coração, VO2 máx, passos e peso) cruzados com o pace mensal do <b>Strava</b> só no gráfico FC × pace. Nada aqui é interpolado: mês sem dado fica sem ponto. Fonte: <b>health_aggregates.json</b>, calculado em 07/12/2026. Peso: <b>planilha Controle, aba 2024</b> (1.083 pesagens). Sono × performance e carga semanal: <b>new_features.json</b>, calculado em 07/12/2026.</p>
@@ -1230,7 +1242,7 @@
         </section>
 
         <section class="panel ex-panel" aria-label="FC de repouso versus pace mensal de corrida em 2026">
-          <h2>FC de repouso × pace mensal de corrida — 2026</h2>
+          <h2>FC de repouso × pace mensal de corrida — 2026</h2><p class="intro db-only-note" hidden>O gráfico é recalculado com FC diária e corridas Strava do banco; a tabela explicativa abaixo permanece na reserva original.</p>
           <svg class="h-chart" id="paceChart" viewBox="0 0 960 340" role="img" aria-label="Gráfico de eixo duplo com pace médio mensal de corrida e FC de repouso mediana em 2026"></svg>
           <div class="h-legend"><span><i></i>FC de repouso (bpm, eixo esquerdo)</span><span><i class="amber dash"></i>Pace de corrida (min/km, eixo direito)</span><span>○ = poucos dias de FC (&lt;5) ou sem dado</span></div>
           <div class="info-box"><b>Como ler:</b> isto é uma comparação <b>mensal</b>, não por corrida — não existe batimento por corrida individual em nenhuma fonte (nem o Strava nem o Apple Health têm FC por treino). Em mai/2026 não há FC (0 dias), então só aparece o pace. Jul (5 dias), ago (2), set (3) e dez (3) têm poucos dias de FC e aparecem marcados, nunca como tendência.<br><br><b>Leitura honesta:</b> nos meses com boa cobertura (jan–abr e out–nov) a FC de repouso ficou entre 44 e 47 bpm enquanto o pace variou de 7:00 a 7:49/km — <b>não há queda visível da FC acompanhando melhora de pace em 2026</b>.</div>
@@ -1251,7 +1263,7 @@
         </section>
 
         <section class="panel ex-panel" aria-label="Sono versus performance em 2026">
-          <h2>Sono × performance — corridas de 2026</h2>
+          <h2>Sono × performance — corridas de 2026</h2><p class="intro db-only-note" hidden>Esta análise cruzada permanece na reserva original. As séries de sono e coração são atualizadas do banco, mas o schema atual não possui uma tabela materializada dessa correlação.</p>
           <p class="intro">Pace mediano das corridas de 2026 conforme a duração do sono na noite anterior. Das <b style="color:var(--ink)">97 corridas</b> de 2026, <b style="color:var(--ink)">67 têm registro de sono</b> na noite anterior e <b style="color:var(--ink)">30 não têm</b>.</p>
           <div class="table-scroll" style="margin-top:0"><table class="year-table" aria-label="Pace mediano por duração do sono"><thead><tr><th>Duração do sono</th><th class="num">Corridas</th><th class="num">Pace mediano</th><th class="num">Sono mediano do grupo</th></tr></thead><tbody>
             <tr><td>menos de 6 h</td><td class="num">11</td><td class="num"><b>7:16 /km</b></td><td class="num">5,12 h</td></tr>
@@ -1270,7 +1282,7 @@
         </section>
 
         <section class="panel ex-panel" aria-label="Uso do relógio e cobertura dos dados">
-          <h2>Uso do relógio / cobertura dos dados</h2>
+          <h2>Uso do relógio / cobertura dos dados</h2><p class="intro db-only-note" hidden>O gráfico de cobertura é recalculado do banco; a tabela anual e os comentários detalhados abaixo permanecem na reserva original.</p>
           <p class="intro">Quanto do tempo há registro de verdade: % de dias com FC e % de noites com sono. Cobertura baixa explica os buracos nos gráficos acima — não é dado sumido, é período sem registro.</p>
           <svg class="h-chart" id="covChart" viewBox="0 0 960 300" role="img" aria-label="Gráfico de cobertura mensal: porcentagem de dias com FC e noites com sono"></svg>
           <div class="h-legend"><span><i></i>% dias com FC</span><span><i class="amber"></i>% noites com sono</span></div>
@@ -1305,13 +1317,13 @@
 
     <!-- Widget -->
     <section class="widget" aria-label="Resumo do uso do Muse">
-      <div class="w-top"><span class="w-dot" style="background:#ff6a55" aria-hidden="true"></span><span class="w-status">É hora de frear — esgota antes da renovação</span></div>
-      <div class="w-pct">52<small>% usado</small></div>
+      <div class="w-top"><span class="w-dot" style="background:#f0b13e" aria-hidden="true"></span><span class="w-status">Atenção — esgota antes da renovação</span></div>
+      <div class="w-pct">41<small>% usado</small></div>
       <div class="w-bar" aria-hidden="true"><i></i></div>
-      <div class="w-sub">Projeção de 128% na renovação — esgota antes, por volta de 10/12.</div>
+      <div class="w-sub">Projeção de 107% na renovação — esgota ~11h antes.</div>
       <div class="w-rows">
-        <div class="row"><span class="k">Ritmo recente</span><span class="v">≈20,8%/dia</span></div>
-        <div class="row"><span class="k">Ruptura</span><span class="v">≈13,1%/dia</span></div>
+        <div class="row"><span class="k">Ritmo do ciclo</span><span class="v">≈15,3%/dia</span></div>
+        <div class="row"><span class="k">Ruptura</span><span class="v">≈13,6%/dia</span></div>
         <div class="row"><span class="k">Renova</span><span class="v">sex 11/12 · 21:04</span></div>
         <div class="row"><span class="k">Falta</span><span class="v" id="wCountdown">—</span></div>
       </div>
@@ -1320,8 +1332,8 @@
     <script>
       (function () {
         var RESET = new Date("2026-12-11T21:04:00-03:00");
-        var NOW_USE = 52;         // % já usado (leitura de 08/12/2026 às 04:57)
-        var AVG_PACE = 20.8;      // ritmo recente, % ao dia — base da projeção de 128%
+        var NOW_USE = 41;         // % já usado (leitura de 07/12/2026 às 13:15)
+        var AVG_PACE = 15.3;      // ritmo médio do ciclo desde 04/12, % ao dia
         function daysLeft() {
           var ms = RESET - new Date();
           return Math.max(0, ms / 86400000);
@@ -1411,12 +1423,12 @@
           paceVal.textContent = fmtBR(pace);
           var proj = projectedAt(pace);
           var projR = Math.round(proj);
-          var projTxt = "≈" + projR + "%";
+          var projTxt = projR > 100 ? "100%+" : "≈" + projR + "%";
           projEl.textContent = projTxt;
           var legendEl = document.getElementById("projLegendVal");
           if (legendEl) legendEl.textContent = projTxt;
           var footEl = document.getElementById("dialProjVal");
-          if (footEl) footEl.textContent = "≈ " + projR + "%";
+          if (footEl) footEl.textContent = projR > 100 ? "100%+" : "≈ " + projR + "%";
           if (!simInit) {
             projNeedle.style.transition = "transform .3s ease-out";
             projNeedle.style.transform = "rotate(" + angleFor(proj) + "deg)";
@@ -1436,6 +1448,18 @@
         }
         slider.addEventListener("input", runSim);
         runSim();
+        window.__setDbMuseData = function(snapshot){
+          if(!snapshot)return;
+          if(snapshot.used_pct!=null)NOW_USE=Number(snapshot.used_pct);
+          if(snapshot.pace_per_day!=null)AVG_PACE=Number(snapshot.pace_per_day);
+          if(snapshot.renews_at)RESET=new Date(snapshot.renews_at);
+          needle.style.transform="rotate("+angleFor(NOW_USE)+"deg)";
+          projNeedle.style.transform="rotate("+angleFor(projectedAt(AVG_PACE))+"deg)";
+          var pct=document.querySelector(".dial-panel .pct");if(pct)pct.innerHTML=fmtBR(NOW_USE)+"<small>%</small>";
+          var wpct=document.querySelector(".widget .w-pct");if(wpct)wpct.innerHTML=fmtBR(NOW_USE)+"<small>%</small>";
+          var bar=document.querySelector(".widget .w-bar i");if(bar)bar.style.width=Math.max(0,Math.min(100,NOW_USE))+"%";
+          tickClock();runSim();
+        };
 
         /* ---- theme picker ---- */
         var themeBtns = document.querySelectorAll("[data-set-theme]");
@@ -1448,7 +1472,7 @@
         }
         for (var j = 0; j < themeBtns.length; j++) {
           themeBtns[j].addEventListener("click", function () {
-            document.documentElement.dataset.theme = this.getAttribute("data-set-theme");
+            document.documentElement.dataset.theme = this.getAttribute("data-set-theme"); try{localStorage.setItem('spms-theme',this.getAttribute("data-set-theme"));}catch(e){}
             syncThemeBtns();
           });
         }
@@ -1592,6 +1616,35 @@
       document.querySelector("[data-year-all]").addEventListener("click",function(){var all=YEARS.every(function(y){return selected[y];});YEARS.forEach(function(y){selected[y]=!all;});render();});
       document.querySelectorAll("#typePills .pill").forEach(function(b){b.addEventListener("click",function(){type=b.getAttribute("data-type");render();});});
       document.querySelectorAll("[data-type-card]").forEach(function(b){b.addEventListener("click",function(){type=b.getAttribute("data-type-card");render();document.getElementById("exChart").scrollIntoView({behavior:"smooth",block:"center"});});});
+      window.__setDbExerciseData = function(rows){
+        var byMonth={};
+        rows.filter(function(r){return r.source==='strava';}).forEach(function(r){
+          var ym=String(r.started_at).slice(0,7), d=byMonth[ym]||(byMonth[ym]={ym:ym,year:+ym.slice(0,4),n:0,runKm:0,walkKm:0,trailKm:0,totalKm:0,runSec:0,runM:0});
+          var km=Number(r.distance_m||0)/1000;
+          if(r.activity_type==='run'){d.n++;d.runKm+=km;d.totalKm+=km;d.runSec+=Number(r.moving_seconds||0);d.runM+=Number(r.distance_m||0);}
+          else if(r.activity_type==='walk'){d.walkKm+=km;d.totalKm+=km;}
+          else if(r.activity_type==='hike'){d.trailKm+=km;d.totalKm+=km;}
+        });
+        var keys=Object.keys(byMonth).sort();
+        MONTHS=keys.map(function(k){var d=byMonth[k];return {ym:k,year:d.year,n:d.n,runKm:d.runKm,pace:d.runM?d.runSec*1000/d.runM:null,totalKm:d.totalKm,otherKm:0,walkKm:d.walkKm,trailKm:d.trailKm};});
+        var stravaRows=rows.filter(function(r){return r.source==='strava';}), appleRows=rows.filter(function(r){return r.source==='apple_health';});
+        var totals={run:{n:0,m:0,sec:0,kcal:0,elev:0},walk:{n:0,m:0,sec:0,kcal:0,elev:0},hike:{n:0,m:0,sec:0,kcal:0,elev:0},other:{n:0,m:0,sec:0,kcal:0,elev:0}};
+        stravaRows.forEach(function(r){var t=totals[r.activity_type]||totals.other;t.n++;t.m+=Number(r.distance_m||0);t.sec+=Number(r.moving_seconds||0);t.kcal+=Number(r.calories_kcal||0);t.elev+=Number(r.elevation_m||0);});
+        var totalKm=(totals.run.m+totals.walk.m+totals.hike.m)/1000,totalSec=Object.keys(totals).reduce(function(a,k){return a+totals[k].sec;},0),totalKcal=Object.keys(totals).reduce(function(a,k){return a+totals[k].kcal;},0),totalElev=Object.keys(totals).reduce(function(a,k){return a+totals[k].elev;},0);
+        var cards=document.querySelectorAll('#view-exercicios .totals .total-card');
+        if(cards[0]){cards[0].querySelector('.v').innerHTML=fmt(totalKm)+'<small> km</small>';cards[0].querySelector('.d').textContent='Corrida, caminhada e trilha somadas.';}
+        if(cards[1]){cards[1].querySelector('.v').textContent=stravaRows.length;cards[1].querySelector('.d').textContent=totals.run.n+' corridas · '+totals.walk.n+' caminhadas · '+totals.hike.n+' trilhas · '+totals.other.n+' outras.';}
+        if(cards[2]){cards[2].querySelector('.v').innerHTML=fmt(totalSec/3600)+'<small> h</small>';cards[2].querySelector('.d').textContent=fmt(totals.run.sec/3600)+' h correndo · '+fmt(totals.walk.sec/3600)+' h caminhando · '+fmt(totals.hike.sec/3600)+' h em trilha.';}
+        if(cards[3]){cards[3].querySelector('.v').innerHTML=fmt(totalKcal,0)+'<small> kcal</small>';cards[3].querySelector('.d').textContent='Elevação total registrada: '+fmt(totalElev,0)+' m.';}
+        var hero=document.querySelector('#view-exercicios .ex-hero-cap p');if(hero)hero.innerHTML='Histórico do <b>Strava</b> — '+stravaRows.length+' atividades. Pace = tempo de movimentação ÷ distância. Toque nas barras, nos anos e nas linhas da tabela para explorar.';
+        document.querySelectorAll('#view-exercicios [data-type-card]').forEach(function(b){var key=b.getAttribute('data-type-card')==='corrida'?'run':(b.getAttribute('data-type-card')==='caminhada'?'walk':'hike'),t=totals[key];var k=b.querySelector('.tc-k'),v=b.querySelector('.tc-v'),d=b.querySelector('.tc-d');if(k)k.textContent=(key==='run'?'Corrida':(key==='walk'?'Caminhada':'Trilha'))+' · '+t.n+' atividades';if(v)v.textContent=fmt(t.m/1000)+' km';if(d)d.textContent=fmt(t.sec/3600)+' h · '+fmt(t.kcal,0)+' kcal · elevação '+fmt(t.elev,0)+' m';});
+        var sourceNote=document.getElementById('exSourceNote');if(sourceNote)sourceNote.textContent='Fonte principal: Strava ('+stravaRows.length+' atividades). Os '+appleRows.length+' treinos do Apple Health permanecem como fonte separada e não são somados aos totais do Strava.';
+        WALK_KM={};TRAIL_KM={};MONTHS.forEach(function(d){WALK_KM[d.ym]=d.walkKm;TRAIL_KM[d.ym]=d.trailKm;});
+        YEARS=Array.from(new Set(MONTHS.map(function(d){return d.year;}))).sort();
+        YEAR_RUN=YEARS.map(function(y){var a=MONTHS.filter(function(d){return d.year===y;}),n=a.reduce(function(t,d){return t+d.n;},0),km=a.reduce(function(t,d){return t+d.runKm;},0),sec=a.reduce(function(t,d){return t+(d.pace==null?0:d.pace*d.runKm*1000/1000);},0);return [y,n,km,paceFmt(km?sec/km:null)];});
+        YEARS.forEach(function(y){selected[y]=true;});Object.keys(selected).forEach(function(y){if(YEARS.indexOf(+y)<0)delete selected[y];});
+        render();
+      };
       render();
     })();
     </script>
@@ -1640,6 +1693,16 @@
         document.getElementById("hmYearStat").innerHTML="Dias ativos em "+HM_YEAR+": <b>"+HM_DAYS_BY_YEAR[String(HM_YEAR)]+"</b>";
       }
       document.querySelectorAll("[data-hmyear]").forEach(function(b){b.addEventListener("click",function(){HM_YEAR=+b.getAttribute("data-hmyear");renderHeatmap();});});
+      renderHeatmap();
+      window.__setDbHeatmap = function(rows){
+        HEATMAP={};
+        rows.filter(function(r){return r.source==='strava';}).forEach(function(r){var day=String(r.started_at).slice(0,10),a=HEATMAP[day]||(HEATMAP[day]=[0,0,0]),idx=r.activity_type==='run'?0:(r.activity_type==='walk'?1:(r.activity_type==='hike'?2:-1));if(idx>=0)a[idx]+=Number(r.distance_m||0)/1000;});
+        HM_DAYS_BY_YEAR={};Object.keys(HEATMAP).forEach(function(day){var y=+day.slice(0,4);(HM_DAYS_BY_YEAR[y]||(HM_DAYS_BY_YEAR[y]=[])).push(day);});
+        var years=Object.keys(HM_DAYS_BY_YEAR).map(Number).sort();if(years.length){document.querySelectorAll('[data-hmyear]').forEach(function(b){b.hidden=years.indexOf(+b.getAttribute('data-hmyear'))<0;});if(years.indexOf(HM_YEAR)<0)HM_YEAR=years[years.length-1];}
+        var ytd=rows.filter(function(r){return r.source==='strava'&&r.activity_type==='run'&&String(r.started_at).slice(0,4)==='2026';}).reduce(function(t,r){return t+Number(r.distance_m||0)/1000;},0);
+        GOAL_KM=ytd;GOAL_LEFT=Math.max(0,Math.ceil((new Date('2026-12-31T23:59:59')-new Date())/86400000));
+        renderHeatmap();if(typeof renderGoal==='function')renderGoal();
+      };
       renderHeatmap();
       // goals selector
       var GOAL_KM=655.9, GOAL_LEFT=27, GOAL_CUR=750;
@@ -1757,7 +1820,7 @@
         svg.appendChild(el("text",{x:L-38,y:T-4,"font-size":10,"font-weight":700},"FC"));
         svg.appendChild(el("text",{x:W-R+8,y:T-4,"font-size":10,"font-weight":700},"PACE"));
         var pacePts=[],fcPts=[];
-        PACE26.forEach(function(r,i){pacePts.push(X(i)+","+Ypace(r[1]));if(r[2]!=null)fcPts.push(X(i)+","+Yfc(r[2]));svg.appendChild(el("text",{x:X(i),y:H-22,"text-anchor":"middle"},MN[i]));svg.appendChild(el("text",{x:X(i),y:H-8,"text-anchor":"middle"},"26"));});
+        PACE26.forEach(function(r,i){if(r[1]!=null)pacePts.push(X(i)+","+Ypace(r[1]));if(r[2]!=null)fcPts.push(X(i)+","+Yfc(r[2]));svg.appendChild(el("text",{x:X(i),y:H-22,"text-anchor":"middle"},MN[i]));svg.appendChild(el("text",{x:X(i),y:H-8,"text-anchor":"middle"},"26"));});
         svg.appendChild(el("polyline",{points:pacePts.join(" "),fill:"none",stroke:"var(--amber)","stroke-width":2.5,"stroke-dasharray":"7 5","stroke-linejoin":"round","stroke-linecap":"round"}));
         // FC line only through months with data, breaking at mai (null)
         var seg=[];
@@ -1765,7 +1828,7 @@
         PACE26.forEach(function(r,i){if(r[2]==null){flush();}else{seg.push(X(i)+","+Yfc(r[2]));}});
         flush();
         PACE26.forEach(function(r,i){
-          var pc=el("circle",{cx:X(i),cy:Ypace(r[1]),r:3.5,fill:"var(--amber)"});pc.appendChild(el("title",{},r[0]+" pace "+paceStr(r[1])));svg.appendChild(pc);
+          if(r[1]!=null){var pc=el("circle",{cx:X(i),cy:Ypace(r[1]),r:3.5,fill:"var(--amber)"});pc.appendChild(el("title",{},r[0]+" pace "+paceStr(r[1])));svg.appendChild(pc);}
           if(r[2]!=null){var low=r[3]<6;var c=el("circle",{cx:X(i),cy:Yfc(r[2]),r:low?5:4,fill:low?"var(--surface)":"var(--green)",stroke:low?"var(--amber)":"var(--green)","stroke-width":2});c.appendChild(el("title",{},r[0]+" FC "+String(r[2]).replace(".",",")+" bpm · "+r[3]+" dias"));svg.appendChild(c);
             svg.appendChild(el("text",{x:X(i),y:Yfc(r[2])-11,"text-anchor":"middle","class":"val"},String(r[2]).replace(".",",")));}
           else{svg.appendChild(el("text",{x:X(i),y:Yfc(40),"text-anchor":"middle","font-size":10},"sem FC"));}
@@ -1787,6 +1850,23 @@
       }
       document.querySelectorAll("[data-hyear]").forEach(function(b){b.addEventListener("click",function(){var y=b.getAttribute("data-hyear");hSel[y]=!hSel[y];renderHealth();});});
       document.querySelector("[data-hyear-all]").addEventListener("click",function(){var all=HY.every(function(y){return hSel[y];});HY.forEach(function(y){hSel[y]=!all;});renderHealth();});
+      window.__setDbHealthData = function(data){
+        function monthOf(d){return String(d).slice(0,7);}
+        function monthlyMean(map){return Object.keys(map).sort().map(function(k){var a=map[k].values.slice().sort(function(x,y){return x-y;}),mid=Math.floor(a.length/2);return [k,a.length?(a.length%2?a[mid]:(a[mid-1]+a[mid])/2):0];});}
+        var nights={};(data.sleep||[]).forEach(function(r){var d=r.night_date;if(!d)return;var n=nights[d]||(nights[d]={bed:0,deep:0,rem:0,core:0,awake:0});n.bed+=Number(r.in_bed_seconds||0);n.deep+=Number(r.deep_seconds||0);n.rem+=Number(r.rem_seconds||0);n.core+=Number(r.core_seconds||0);n.awake+=Number(r.awake_seconds||0);});
+        var sl={},dp={},rm={};Object.keys(nights).forEach(function(day){var m=monthOf(day),n=nights[day];(sl[m]||(sl[m]={values:[]})).values.push(n.bed/3600);(dp[m]||(dp[m]={values:[]})).values.push(n.deep/3600);(rm[m]||(rm[m]={values:[]})).values.push(n.rem/3600);});
+        SLEEP=monthlyMean(sl);DEEP=monthlyMean(dp);REM=monthlyMean(rm);FRAG={};
+        var heart={};(data.heart||[]).forEach(function(r){if(r.has_data&&r.resting_bpm!=null){var m=monthOf(r.day),a=heart[m]||(heart[m]={values:[],n:0});a.values.push(Number(r.resting_bpm));a.n++;}});HR=monthlyMean(heart);HR_WARN={};
+        var steps={};(data.steps||[]).forEach(function(r){var m=monthOf(r.day),a=steps[m]||(steps[m]={values:[],n:0});a.values.push(Number(r.steps||0));a.n++;});STEPS=monthlyMean(steps);
+        var weights={};(data.weight||[]).forEach(function(r){var m=monthOf(r.measured_at),a=weights[m]||(weights[m]=[]);a.push(Number(r.weight_kg));});WEIGHT_SHEET=Object.keys(weights).sort().map(function(k){var a=weights[k].sort(function(x,y){return x-y;}),mid=Math.floor(a.length/2);return [k,a.length%2?a[mid]:(a[mid-1]+a[mid])/2];});
+        VO2=(data.vo2||[]).map(function(r){return [String(r.measured_at).slice(0,10),Number(r.vo2max)];}).sort(function(a,b){return a[0].localeCompare(b[0]);});
+        var daysInMonth=function(ym){var p=ym.split('-');return new Date(Date.UTC(+p[0],+p[1],0)).getUTCDate();};
+        var allMonths=new Set([].concat(Object.keys(heart),Object.keys(nights).map(monthOf),Object.keys(steps)));COV=Array.from(allMonths).sort().map(function(m){var hc=heart[m]?heart[m].n:0,sc=Object.keys(nights).filter(function(d){return monthOf(d)===m;}).length,total=daysInMonth(m);return [m,100*hc/total,100*sc/total];});
+        var runMonths={};(data.activities||[]).filter(function(r){return r.source==='strava'&&r.activity_type==='run';}).forEach(function(r){var m=monthOf(r.started_at),a=runMonths[m]||(runMonths[m]={sec:0,meters:0});a.sec+=Number(r.moving_seconds||0);a.meters+=Number(r.distance_m||0);});
+        PACE26=Array.from({length:12},function(_,i){var m='2026-'+String(i+1).padStart(2,'0'),run=runMonths[m],h=heart[m];return [m,run&&run.meters?run.sec*1000/run.meters:null,h&&h.n?h.values.slice().sort(function(a,b){return a-b;})[Math.floor((h.n-1)/2)]:null,h?h.n:0];}).filter(function(r){return r[1]!=null||r[2]!=null;});
+        HY=Array.from(new Set([].concat(SLEEP,HR,STEPS,WEIGHT_SHEET).map(function(r){return +r[0].slice(0,4);}))).sort();hSel={};HY.forEach(function(y){hSel[y]=true;});
+        renderHealth();
+      };
       renderHealth();
     })();
     </script>
@@ -1846,6 +1926,90 @@
       }
     })();
     </script>
+
+<style>
+#dbAccessLayer{position:fixed;inset:0;z-index:99999;background:rgba(5,10,8,.88);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
+#dbAccessLayer .db-card{width:min(440px,100%);background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:18px;padding:24px;box-shadow:0 20px 70px #0008}
+#dbAccessLayer h2{margin:0 0 8px}#dbAccessLayer p{color:var(--muted);line-height:1.5}#dbAccessLayer input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);margin:6px 0 12px;font:inherit}#dbAccessLayer button,.db-toolbar button{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:var(--surface-2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}#dbAccessLayer button.primary{background:var(--green);color:#07140c;border:0;width:100%;padding:12px}#dbAccessError{color:var(--red);min-height:1.4em;font-size:.9rem}
+.db-toolbar{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:0 0 14px}.db-toolbar .db-state{font-size:.82rem;color:var(--muted);margin-right:auto}.db-toolbar button[aria-pressed=true]{outline:2px solid var(--green)}
+#freeLimitsTable tr.limit-warn{background:var(--amber-soft)}#freeLimitsTable tr.limit-danger{background:var(--red-soft)}#freeLimitsTable tr td:last-child{color:var(--muted);font-size:.85em}
+#freeLimitsStatus{margin:10px 0}
+#dbAccountMenu{position:fixed;top:64px;right:16px;z-index:9999;width:min(340px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 16px 50px #0008}.acct-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:12px;overflow:hidden}.acct-head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct-head button{border:0;background:transparent;font-size:1.4rem;line-height:1;cursor:pointer;color:var(--ink)}.acct-lbl{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;margin-bottom:8px}.acct-section{margin-bottom:14px}.acct-themes{display:flex;flex-wrap:wrap;gap:8px}#dbAccountMenu label{display:block;font-size:.85rem;margin:8px 0 4px}#dbAccountMenu input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}#dbAccountMenu .primary{width:100%;margin-top:10px;padding:10px;font-weight:700}#dbPasswordStatus{min-height:1.3em;font-size:.88rem;margin-top:8px}.acct-logout{width:100%;color:var(--red);border:1px solid var(--line);background:transparent;border-radius:9px;padding:9px;cursor:pointer}.spms-brand{text-align:center;margin-bottom:16px}.spms-mark{display:inline-block;font-size:1.7rem;font-weight:800;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:12px;padding:10px 18px;box-shadow:0 6px 20px #16a34a55}.spms-name{margin-top:8px;font-size:.85rem;color:var(--muted);letter-spacing:.02em}#dbAccessLayer .db-card{padding:28px}#dbAccessLayer h2{text-align:center}#dbAccessLayer p{text-align:center}#dbAccessLayer form{text-align:left}#dbAccessLayer button.primary{width:100%;padding:12px;font-size:1rem;font-weight:700}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div id="dbAccessLayer" role="dialog" aria-modal="true" aria-labelledby="dbAccessTitle">
+  <div class="db-card"><div class="spms-brand"><div class="spms-mark">SPMS</div><div class="spms-name">Sistema Pessoal Marcelo Souza</div></div><h2 id="dbAccessTitle">Entrar no seu painel</h2><p>Use seu e-mail e senha para ver seus dados de treino, saúde e uso. Sua senha não fica gravada nesta página.</p>
+    <form id="dbLoginForm"><label for="dbEmail">E-mail</label><input id="dbEmail" type="email" autocomplete="username" required><label for="dbPassword">Senha</label><input id="dbPassword" type="password" autocomplete="current-password" required><label style="display:flex;align-items:center;gap:8px;font-size:.9rem;margin:2px 0 12px"><input id="dbRemember" type="checkbox" checked style="width:auto;margin:0">Manter conectado neste aparelho</label><button class="primary" type="submit">Entrar</button></form><div id="dbAccessError" role="status"></div><button type="button" id="dbUseReserve" style="width:100%;margin-top:8px">Ver versão salva</button>
+    <p style="font-size:.82rem">Sem entrar, dá para ver a versão salva: use o seletor de fonte no topo da página.</p>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var SUPABASE_URL='https://yefetoxfscoyrtktonnm.supabase.co';
+  var SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllZmV0b3hmc2NveXJ0a3Rvbm5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTg1MTksImV4cCI6MjExMjIzNDUxOX0.MvirEXjm5YBKBj2YiUZcv7hZm7DEYmRsVWxAKzC03ps';
+  // Chave anon é pública por desenho. Nenhuma service_role está presente.
+  var params=new URLSearchParams(location.search), reserve=params.get('data_source')==='reserve';
+  var toolbar=document.getElementById('dbToolbar'),layer=document.getElementById('dbAccessLayer'),form=document.getElementById('dbLoginForm'),error=document.getElementById('dbAccessError'),modeBtn=document.getElementById('dbModeButton'),logoutBtn=document.getElementById('dbLogoutButton'),state=document.getElementById('dbStateLabel'),accountBtn=document.getElementById('dbAccountButton');
+  var client=null;
+  function setMode(isReserve){var u=new URL(location.href);if(isReserve)u.searchParams.set('data_source','reserve');else u.searchParams.delete('data_source');location.replace(u.toString());}
+  function setStatus(msg){var el=document.getElementById('freeLimitsStatus');if(el)el.textContent=msg;}
+  function paged(table,select,order){return (async function(){var all=[],from=0;while(true){var q=client.from(table).select(select).order(order,{ascending:true}).order('id',{ascending:true}).range(from,from+999);var res=await q;if(res.error)throw res.error;all=all.concat(res.data||[]);if(!res.data||res.data.length<1000)break;from+=1000;}return all;})();}
+  function fmt(n,d){return Number(n).toLocaleString('pt-BR',{maximumFractionDigits:d==null?1:d});}
+  function monthStats(){return null;}
+  function updateLimits(data){
+    var muse=(data.muse||[]).sort(function(a,b){return String(b.checked_at).localeCompare(String(a.checked_at));})[0];
+    var rows=document.querySelectorAll('#freeLimitsTable tbody tr');
+    rows.forEach(function(tr){tr.classList.remove('limit-warn','limit-danger');});
+    var repoCell=document.querySelector('[data-limit="repo"] .limit-value');
+    fetch('https://api.github.com/repos/mrsouza3008/velocimetro-uso-muse').then(function(r){if(!r.ok)throw new Error('GitHub API indisponível');return r.json();}).then(function(j){var mb=(Number(j.size||0)*1024)/1048576,pct=mb/1024*100;repoCell.textContent=fmt(mb,1)+' MB ('+fmt(pct,2)+'% do limite)';applyThreshold('repo',pct);}).catch(function(){repoCell.textContent='Não foi possível consultar agora';});
+    var museCell=document.querySelector('[data-limit="muse"] .limit-value');
+    if(muse){var v=Number(muse.used_pct);museCell.textContent=fmt(v,1)+'% · medido em '+new Date(muse.checked_at).toLocaleString('pt-BR');applyThreshold('muse',v);}
+    else {museCell.textContent='41% · referência histórica de 07/12/2026 13:15 (não é leitura atual)';applyThreshold('muse',41);}
+    setStatus('Indicadores consultados. Banco, usuários e transferência não são expostos pela API pública; permanecem como estimativa ou indisponíveis até uma rotina administrativa segura.');
+  }
+  function applyThreshold(key,pct){var tr=document.querySelector('[data-limit="'+key+'"]');if(!tr)return;if(pct>90)tr.classList.add('limit-danger');else if(pct>70)tr.classList.add('limit-warn');}
+  async function loadFromDatabase(){
+    setStatus('Consultando seus dados…');
+    var tables=await Promise.all([
+      paged('activities','id,source,source_activity_id,activity_type,started_at,distance_m,moving_seconds,elevation_m,calories_kcal,avg_pace_s_per_km,name','started_at'),
+      paged('sleep_nights','id,night_date,bedtime,wake_time,in_bed_seconds,deep_seconds,rem_seconds,core_seconds,awake_seconds,efficiency_pct,awakenings','night_date'),
+      paged('heart_daily','id,day,resting_bpm,avg_bpm,max_bpm,has_data','day'),
+      paged('steps_daily','id,day,steps,distance_m,flights,active_kcal','day'),
+      paged('vo2max_samples','id,measured_at,vo2max','measured_at'),
+      paged('weight_measurements','id,measured_at,weight_kg','measured_at'),
+      paged('muse_usage_snapshots','id,checked_at,used_pct,projected_pct,pace_per_day,renews_at,status','checked_at')
+    ]);
+    var data={activities:tables[0],sleep:tables[1],heart:tables[2],steps:tables[3],vo2:tables[4],weight:tables[5],muse:tables[6]};
+    if(window.__setDbExerciseData)window.__setDbExerciseData(data.activities);
+    if(window.__setDbHeatmap)window.__setDbHeatmap(data.activities);
+    if(window.__setDbHealthData)window.__setDbHealthData(data);
+    var latestMuse=(data.muse||[]).slice().sort(function(a,b){return String(b.checked_at).localeCompare(String(a.checked_at));})[0];
+    if(window.__setDbMuseData)window.__setDbMuseData(latestMuse);
+    updateLimits(data);
+    var strava=data.activities.filter(function(r){return r.source==='strava';});
+    var apple=data.activities.filter(function(r){return r.source==='apple_health';});
+    state.textContent='Fonte: banco de dados · '+strava.length+' atividades Strava · '+apple.length+' treinos Apple Health';
+    document.querySelectorAll('.db-only-note').forEach(function(n){n.hidden=false;});
+    toolbar.style.display='flex';logoutBtn.style.display='inline-block';accountBtn.style.display='inline-block';layer.style.display='none';client.auth.getUser().then(function(r){if(r.data&&r.data.user){var em=document.getElementById('dbAccountEmail');if(em)em.textContent=r.data.user.email;}});
+  }
+  async function init(){
+    toolbar.style.display='flex';modeBtn.textContent='Usar reserva embutida';modeBtn.setAttribute('aria-pressed','false');
+    modeBtn.addEventListener('click',function(){setMode(!reserve);});
+    var reserveBtn=document.getElementById('dbUseReserve');if(reserveBtn)reserveBtn.addEventListener('click',function(){setMode(true);});
+    if(reserve){state.textContent='Fonte: reserva embutida (modo offline)';modeBtn.textContent='Usar banco de dados';modeBtn.setAttribute('aria-pressed','true');document.querySelectorAll('.db-only-note').forEach(function(n){n.hidden=true;});layer.style.display='none';return;}
+    if(!window.supabase){layer.style.display='flex';error.textContent='Não foi possível carregar a conexão. Verifique a internet e recarregue.';return;}
+    var rememberFlag=null;try{rememberFlag=localStorage.getItem('spms-remember');}catch(e){}var authOpts={persistSession:true,autoRefreshToken:true,detectSessionInUrl:true};if(rememberFlag==='0'){authOpts.storage=window.sessionStorage;}client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:authOpts});
+    logoutBtn.addEventListener('click',async function(){await client.auth.signOut();hideAccountMenu();layer.style.display='flex';toolbar.style.display='none';accountBtn.style.display='none';logoutBtn.style.display='none';});function hideAccountMenu(){var m=document.getElementById('dbAccountMenu');if(m)m.hidden=true;}accountBtn.addEventListener('click',function(){var m=document.getElementById('dbAccountMenu');if(m)m.hidden=!m.hidden;});document.getElementById('dbAccountClose').addEventListener('click',hideAccountMenu);document.addEventListener('click',function(ev){var m=document.getElementById('dbAccountMenu');if(m&&!m.hidden&&!m.contains(ev.target)&&ev.target!==accountBtn&&!accountBtn.contains(ev.target))hideAccountMenu();});document.addEventListener('keydown',function(ev){if(ev.key==='Escape')hideAccountMenu();});document.getElementById('dbAccountLogout').addEventListener('click',async function(){await client.auth.signOut();hideAccountMenu();layer.style.display='flex';toolbar.style.display='none';accountBtn.style.display='none';logoutBtn.style.display='none';});document.getElementById('dbPasswordForm').addEventListener('submit',async function(ev){ev.preventDefault();var st=document.getElementById('dbPasswordStatus');var cur=document.getElementById('dbCurrentPassword').value;var nw=document.getElementById('dbNewPassword').value;var cf=document.getElementById('dbConfirmPassword').value;if(nw!==cf){st.textContent='A nova senha e a confirmação não são iguais.';return;}if(nw.length<6){st.textContent='A nova senha precisa ter pelo menos 6 caracteres.';return;}st.textContent='Alterando…';var sess=await client.auth.getSession();var email=sess.data&&sess.data.session&&sess.data.session.user?sess.data.session.user.email:document.getElementById('dbEmail').value.trim();var re=await client.auth.signInWithPassword({email:email,password:cur});if(re.error){st.textContent='Senha atual incorreta.';return;}var up=await client.auth.updateUser({password:nw});if(up.error){st.textContent='Não foi possível alterar: '+up.error.message;return;}st.textContent='Senha alterada com sucesso.';document.getElementById('dbPasswordForm').reset();});
+    var sessionResult=await client.auth.getSession();
+    if(sessionResult.error){layer.style.display='flex';error.textContent=sessionResult.error.message;return;}
+    if(sessionResult.data.session){try{await loadFromDatabase();}catch(e){layer.style.display='flex';error.textContent='Falha ao consultar dados: '+(e.message||e);}}
+    else layer.style.display='flex';
+    form.addEventListener('submit',async function(ev){ev.preventDefault();var remember=document.getElementById('dbRemember').checked;try{localStorage.setItem('spms-remember',remember?'1':'0');}catch(e){}if(!remember){client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.sessionStorage}});}error.textContent='Autenticando…';var res=await client.auth.signInWithPassword({email:document.getElementById('dbEmail').value.trim(),password:document.getElementById('dbPassword').value});if(res.error){error.textContent='Não foi possível entrar: '+res.error.message;return;}error.textContent='';try{await loadFromDatabase();}catch(e){error.textContent='Login realizado, mas a consulta falhou: '+(e.message||e);}});
+  }
+  init().catch(function(e){layer.style.display='flex';error.textContent='Erro ao iniciar: '+(e.message||e);});
+})();
+</script>
   </body>
 
 </html>
