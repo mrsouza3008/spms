@@ -553,6 +553,15 @@
       table.ex-table tr[data-ym]{cursor:pointer}
       table.ex-table tr.sel td{background:var(--green-soft);font-weight:700}
       table.ex-table td.num,table.ex-table th.num{font-family:"IBM Plex Mono",monospace;white-space:nowrap;text-align:right}
+       table.ex-table tr.month-runs td{background:var(--surface-2);padding:4px 12px 8px 24px;cursor:default}
+       .month-runs ul{list-style:none;margin:0;padding:0}
+       .month-runs li{padding:6px 0;border-bottom:1px dashed var(--line)}
+       .month-runs li:last-child{border-bottom:0}
+       .month-runs a{color:var(--ink);text-decoration:none;display:block}
+       .month-runs a:hover .r-name{text-decoration:underline}
+       .month-runs .r-date{font-family:"IBM Plex Mono",monospace;color:var(--muted);margin-right:8px}
+       .month-runs .r-meta{color:var(--muted);font-size:.85em}
+       .month-runs .r-note{color:var(--muted);font-size:.9rem;padding:6px 0}
       @media(max-width:560px){table.ex-table{font-size:.78rem}table.ex-table th,table.ex-table td{padding:6px 5px}}
 
       /* ---------- saúde ---------- */
@@ -739,23 +748,23 @@
           <div class="stats">
             <div class="stat">
               <div class="k">Ritmo médio do ciclo</div>
-              <div class="v">≈15,3<small>% / dia</small></div>
-              <div class="d">Desde 04/12, quando o ciclo começou com 0%: 5% em 05/12 → 22% em 07/12 às 10:32 → 38% às 12:47 → 41% agora, 07/12 às 13:15. O salto de hoje foi um pico pontual — a publicação das 7 novas seções do painel, concluída às 12:44.</div>
+              <div class="v" id="statAvgVal">≈15,3<small>% / dia</small></div>
+              <div class="d" id="statAvgDesc">Desde 04/12, quando o ciclo começou com 0%: 5% em 05/12 → 22% em 07/12 às 10:32 → 38% às 12:47 → 41% agora, 07/12 às 13:15. O salto de hoje foi um pico pontual — a publicação das 7 novas seções do painel, concluída às 12:44.</div>
             </div>
             <div class="stat">
               <div class="k">Projeção p/ 11/12</div>
-              <div class="v">107<small>%</small></div>
-              <div class="d">Mantendo o ritmo médio do ciclo até a renovação: 41% + 15,3% × 4,33 dias. Nesse ritmo, o limite esgota cerca de 11 horas antes — por volta de 11/12 às 10:00.</div>
+              <div class="v" id="statProjVal">107<small>%</small></div>
+              <div class="d" id="statProjDesc">Mantendo o ritmo médio do ciclo até a renovação: 41% + 15,3% × 4,33 dias. Nesse ritmo, o limite esgota cerca de 11 horas antes — por volta de 11/12 às 10:00.</div>
             </div>
             <div class="stat">
               <div class="k">Para esgotar teria que usar</div>
-              <div class="v">≈13,6<small>% / dia</small></div>
-              <div class="d">É o ritmo de ruptura — o ritmo diário que esgotaria o limite exatamente na renovação. Como está abaixo do ritmo médio atual (15,3%/dia), a projeção passa de 100%.</div>
+              <div class="v" id="statRupVal">≈13,6<small>% / dia</small></div>
+              <div class="d" id="statRupDesc">É o ritmo de ruptura — o ritmo diário que esgotaria o limite exatamente na renovação. Como está abaixo do ritmo médio atual (15,3%/dia), a projeção passa de 100%.</div>
             </div>
             <div class="stat">
               <div class="k">Se voltar ao ritmo normal (~8,5%/dia)</div>
-              <div class="v">≈78<small>%</small></div>
-              <div class="d">41% + 8,5% × 4,33 dias ≈ 78% — a folga volta se o pico de hoje não se repetir.</div>
+              <div class="v" id="statNormVal">≈78<small>%</small></div>
+              <div class="d" id="statNormDesc">41% + 8,5% × 4,33 dias ≈ 78% — a folga volta se o pico de hoje não se repetir.</div>
             </div>
             <div class="stat wide">
               <div class="k">Tempo até a renovação — sex, 11/12/2026, às 21:04</div>
@@ -1119,7 +1128,7 @@
 
         <section class="panel ex-panel" aria-label="Tabela mês a mês">
           <h2>Tabela mês a mês — anos selecionados</h2>
-          <p class="intro">Meses sem corrida aparecem como zero, sem serem omitidos. Toque numa linha para ver o mês no gráfico. Caminhada e trilha vêm separadas mês a mês.</p>
+          <p class="intro">Meses sem corrida aparecem como zero, sem serem omitidos. Toque numa linha para ver o mês no gráfico e expandir as corridas — toque numa corrida para abrir o detalhe em nova guia. Caminhada e trilha vêm separadas mês a mês.</p>
           <div class="ex-table-wrap"><table class="ex-table" id="exTable" aria-label="Distância e pace por mês">
             <thead><tr><th>Mês</th><th class="num">Corridas</th><th class="num">Km corrida</th><th class="num">Pace médio</th><th class="num">Km caminhada</th><th class="num">Km trilha</th><th class="num">Km total</th></tr></thead>
             <tbody></tbody>
@@ -1455,7 +1464,7 @@
           projNeedle.style.transform="rotate("+angleFor(projectedAt(AVG_PACE))+"deg)";
           var pct=document.querySelector(".dial-panel .pct");if(pct)pct.innerHTML=fmtBR(NOW_USE)+"<small>%</small>";
           var wpct=document.querySelector(".widget .w-pct");if(wpct)wpct.innerHTML=fmtBR(NOW_USE)+"<small>%</small>";
-          var bar=document.querySelector(".widget .w-bar i");if(bar)bar.style.width=Math.max(0,Math.min(100,NOW_USE))+"%";if(slider){slider.value=AVG_PACE;}var remain=Math.max(0,Math.round(100-NOW_USE));var subEl=document.querySelector(".dial-panel .readout .sub");if(subEl)subEl.textContent="do limite semanal usado · faltam "+remain+"%";var nlv=document.getElementById("nowLegendVal");if(nlv)nlv.textContent=fmtBR(NOW_USE)+"%";var dl=daysLeft();var rupEl=document.getElementById("dialRuptureVal");if(rupEl)rupEl.textContent="≈ "+fmtBR(dl>0?(100-NOW_USE)/dl:0)+"%/dia";var projR=Math.round(projectedAt(AVG_PACE));var st=snapshot.status||(projR>100?"vermelho":projR>=80?"atencao":"verde");var svEl=document.getElementById("dialStatusVal");if(svEl){svEl.textContent=st==="verde"?"Tranquilo":st==="vermelho"?"Freia":"Atenção";svEl.className="v "+(st==="verde"?"green":st==="vermelho"?"red":"amber");}var vb=document.getElementById("verdictBox");if(vb)vb.className="verdict "+(st==="verde"?"":st==="vermelho"?"bad":"warn");var vt=document.getElementById("verdictTitle");if(vt){vt.textContent=st==="verde"?"Tranquilo — projeção em ≈"+projR+"%, dentro do limite":st==="vermelho"?"Freia — projeção em "+(projR>100?"100%+":"≈"+projR+"%")+", esgota antes da renovação":"Atenção — projeção em ≈"+projR+"%, esgota antes da renovação";}var vx=document.getElementById("verdictText");if(vx){if(st==="verde"){vx.innerHTML="No ritmo recente de <strong>"+fmtBR(AVG_PACE)+"% ao dia</strong>, a projeção chega a <strong>≈"+projR+"%</strong> — dentro do limite até a renovação de sexta, 21:04.";}else{var dte=AVG_PACE>0?(100-NOW_USE)/AVG_PACE:0;var eat=new Date(Date.now()+dte*86400000);var hb=Math.max(0,Math.round((RESET-eat)/3600000));var etxt=eat.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+eat.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});vx.innerHTML="No ritmo recente de <strong>"+fmtBR(AVG_PACE)+"% ao dia</strong>, a projeção chega a <strong>"+(projR>100?"100%+":"≈"+projR+"%")+"</strong> — o limite esgotaria cerca de <strong>"+hb+" horas</strong> antes da renovação, por volta de <strong>"+etxt+"</strong>.";}}
+          var bar=document.querySelector(".widget .w-bar i");if(bar)bar.style.width=Math.max(0,Math.min(100,NOW_USE))+"%";if(slider){slider.value=AVG_PACE;}var remain=Math.max(0,Math.round(100-NOW_USE));var subEl=document.querySelector(".dial-panel .readout .sub");if(subEl)subEl.textContent="do limite semanal usado · faltam "+remain+"%";var nlv=document.getElementById("nowLegendVal");if(nlv)nlv.textContent=fmtBR(NOW_USE)+"%";var dl=daysLeft();var rupEl=document.getElementById("dialRuptureVal");if(rupEl)rupEl.textContent="≈ "+fmtBR(dl>0?(100-NOW_USE)/dl:0)+"%/dia";var projR=Math.round(projectedAt(AVG_PACE));var st=snapshot.status||(projR>100?"vermelho":projR>=80?"atencao":"verde");var svEl=document.getElementById("dialStatusVal");if(svEl){svEl.textContent=st==="verde"?"Tranquilo":st==="vermelho"?"Freia":"Atenção";svEl.className="v "+(st==="verde"?"green":st==="vermelho"?"red":"amber");}var vb=document.getElementById("verdictBox");if(vb)vb.className="verdict "+(st==="verde"?"":st==="vermelho"?"bad":"warn");var vt=document.getElementById("verdictTitle");if(vt){vt.textContent=st==="verde"?"Tranquilo — projeção em ≈"+projR+"%, dentro do limite":st==="vermelho"?"Freia — projeção em "+(projR>100?"100%+":"≈"+projR+"%")+", esgota antes da renovação":"Atenção — projeção em ≈"+projR+"%, esgota antes da renovação";}var vx=document.getElementById("verdictText");if(vx){if(st==="verde"){vx.innerHTML="No ritmo recente de <strong>"+fmtBR(AVG_PACE)+"% ao dia</strong>, a projeção chega a <strong>≈"+projR+"%</strong> — dentro do limite até a renovação de sexta, 21:04.";}else{var dte=AVG_PACE>0?(100-NOW_USE)/AVG_PACE:0;var eat=new Date(Date.now()+dte*86400000);var hb=Math.max(0,Math.round((RESET-eat)/3600000));var etxt=eat.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+eat.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});vx.innerHTML="No ritmo recente de <strong>"+fmtBR(AVG_PACE)+"% ao dia</strong>, a projeção chega a <strong>"+(projR>100?"100%+":"≈"+projR+"%")+"</strong> — o limite esgotaria cerca de <strong>"+hb+" horas</strong> antes da renovação, por volta de <strong>"+etxt+"</strong>.";}}var cycStart=new Date(RESET.getTime()-7*86400000);var daysSince=Math.max(0.1,(Date.now()-cycStart)/86400000);var avgPace=NOW_USE/daysSince;var rupV=dl>0?(100-NOW_USE)/dl:0;var sav=document.getElementById("statAvgVal");if(sav)sav.innerHTML="≈"+fmtBR(avgPace)+"<small>% / dia</small>";var sad=document.getElementById("statAvgDesc");if(sad){var ck=snapshot.checked_at?new Date(snapshot.checked_at):new Date();var ckTxt=ck.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+ck.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});sad.textContent="Desde 04/12, quando o ciclo começou com 0%: 5% em 05/12 → 22% em 07/12 às 10:32 → 38% às 12:47 → 41% em 07/12 às 13:15 → "+fmtBR(NOW_USE)+"% agora, "+ckTxt+". O salto de 07/12 foi um pico pontual — a publicação das 7 novas seções do painel, concluída às 12:44.";}var spv=document.getElementById("statProjVal");if(spv)spv.innerHTML=projR>100?"100<small>%+</small>":"≈"+projR+"<small>%</small>";var spd=document.getElementById("statProjDesc");if(spd){if(st==="verde"){spd.textContent="Mantendo o ritmo recente de "+fmtBR(AVG_PACE)+"% ao dia até a renovação: "+fmtBR(NOW_USE)+"% + "+fmtBR(AVG_PACE)+"% × "+fmtBR(dl)+" dias ≈ "+projR+"% — dentro do limite.";}else{spd.textContent="Mantendo o ritmo recente de "+fmtBR(AVG_PACE)+"% ao dia até a renovação: "+fmtBR(NOW_USE)+"% + "+fmtBR(AVG_PACE)+"% × "+fmtBR(dl)+" dias. Nesse ritmo, o limite esgota cerca de "+hb+" horas antes — por volta de "+etxt+".";}}var srv=document.getElementById("statRupVal");if(srv)srv.innerHTML="≈"+fmtBR(rupV)+"<small>% / dia</small>";var srd=document.getElementById("statRupDesc");if(srd){srd.textContent="É o ritmo de ruptura — o ritmo diário que esgotaria o limite exatamente na renovação. Como está "+(AVG_PACE>rupV?"abaixo":"acima")+" do ritmo recente atual ("+fmtBR(AVG_PACE)+"%/dia), a projeção "+(AVG_PACE>rupV?"passa de 100%.":"fica dentro do limite.");}var snv=document.getElementById("statNormVal");if(snv)snv.innerHTML="≈"+Math.round(NOW_USE+8.5*dl)+"<small>%</small>";var snd=document.getElementById("statNormDesc");if(snd){snd.textContent=fmtBR(NOW_USE)+"% + 8,5% × "+fmtBR(dl)+" dias ≈ "+Math.round(NOW_USE+8.5*dl)+"% — a folga volta se o pico não se repetir.";}
           tickClock();runSim();
         };
 
@@ -1518,7 +1527,7 @@
       var YEARS=[2020,2021,2022,2023,2024,2025,2026];
       var YEAR_RUN=[[2020,15,124,"7:30"],[2021,151,1237.9,"6:26"],[2022,129,838.5,"6:09"],[2023,75,456,"6:33"],[2024,73,388.9,"7:01"],[2025,115,645.5,"6:55"],[2026,97,655.9,"7:39"]];
       var selected={2020:true,2021:true,2022:true,2023:true,2024:true,2025:true,2026:true};
-      var type="total", selYm=null;
+      var type="total", selYm=null, RUNS_BY_MONTH={}, expandedMonths={};
       var MN=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
       var MNF=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
       function fmt(n){return n.toFixed(1).replace(".",",");}
@@ -1539,6 +1548,17 @@
         rows.forEach(function(r){r.classList.toggle("sel",r.getAttribute("data-ym")===selYm);});
         var bars=svg.querySelectorAll(".bar");
         bars.forEach(function(b){b.classList.toggle("sel",b.getAttribute("data-ym")===selYm);});
+      }
+      function escHtml(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+      function runsHtml(ym){
+        function tstr(sec){sec=Math.round(Number(sec||0));var m=Math.floor(sec/60),ss=sec%60;return m+":"+(ss<10?"0":"")+ss;}
+        function dstr(iso){var pp=String(iso||"").slice(0,10).split("-");return pp.length===3?pp[2]+"/"+pp[1]:"";}
+        var list=RUNS_BY_MONTH[ym];
+        if(!list){if(!Object.keys(RUNS_BY_MONTH).length)return '<div class="r-note">Entre no painel para ver as corridas individuais deste mês.</div>';return '<div class="r-note">Sem corridas neste mês.</div>';}
+        if(!list.length)return '<div class="r-note">Sem corridas neste mês.</div>';
+        var h="<ul>";
+        list.forEach(function(r){h+='<li><a href="corrida.html?id='+encodeURIComponent(r.id)+'" target="_blank" rel="noopener"><span class="r-date">'+dstr(r.started_at)+'</span><span class="r-name">'+escHtml(r.name)+'</span> <span class="r-meta">· '+fmt(r.km)+' km · '+tstr(r.sec)+' · '+paceFmt(r.pace)+'/km</span></a></li>';});
+        return h+"</ul>";
       }
       function render(){
         var data=filtered();
@@ -1603,9 +1623,10 @@
         var tb=document.querySelector("#exTable tbody");tb.innerHTML="";
         data.forEach(function(d){
           var tr=document.createElement("tr");tr.setAttribute("data-ym",d.ym);if(d.ym===selYm)tr.className="sel";
-          tr.innerHTML="<td>"+MN[+d.ym.slice(5,7)-1]+"/"+d.ym.slice(0,4)+'</td><td class="num">'+d.n+'</td><td class="num">'+fmt(d.runKm)+'</td><td class="num">'+paceFmt(d.pace)+'</td><td class="num">'+fmt(d.walkKm)+'</td><td class="num">'+fmt(d.trailKm)+'</td><td class="num">'+fmt(d.totalKm)+"</td>";
-          tr.addEventListener("click",function(){showDetail(d);});
+          tr.innerHTML="<td>"+(expandedMonths[d.ym]?"▾":"▸")+" "+MN[+d.ym.slice(5,7)-1]+"/"+d.ym.slice(0,4)+'</td><td class="num">'+d.n+'</td><td class="num">'+fmt(d.runKm)+'</td><td class="num">'+paceFmt(d.pace)+'</td><td class="num">'+fmt(d.walkKm)+'</td><td class="num">'+fmt(d.trailKm)+'</td><td class="num">'+fmt(d.totalKm)+"</td>";
+          tr.addEventListener("click",function(){showDetail(d);expandedMonths[d.ym]=!expandedMonths[d.ym];render();});
           tb.appendChild(tr);
+          if(expandedMonths[d.ym]){var dr=document.createElement("tr");dr.className="month-runs";var dc=document.createElement("td");dc.setAttribute("colspan","7");dc.innerHTML=runsHtml(d.ym);dr.appendChild(dc);tb.appendChild(dr);}
         });
         if(data.length){var cur=data.filter(function(d){return d.ym===selYm;})[0]||data[data.length-1];showDetail(cur);}
         else{document.getElementById("exDetail").innerHTML="";}
@@ -1615,16 +1636,16 @@
       document.querySelectorAll("#typePills .pill").forEach(function(b){b.addEventListener("click",function(){type=b.getAttribute("data-type");render();});});
       document.querySelectorAll("[data-type-card]").forEach(function(b){b.addEventListener("click",function(){type=b.getAttribute("data-type-card");render();document.getElementById("exChart").scrollIntoView({behavior:"smooth",block:"center"});});});
       window.__setDbExerciseData = function(rows){
-        var byMonth={};
+        var byMonth={};RUNS_BY_MONTH={};
         rows.filter(function(r){return r.source==='strava';}).forEach(function(r){
           var ym=String(r.started_at).slice(0,7), d=byMonth[ym]||(byMonth[ym]={ym:ym,year:+ym.slice(0,4),n:0,runKm:0,walkKm:0,trailKm:0,totalKm:0,runSec:0,runM:0});
           var km=Number(r.distance_m||0)/1000;
-          if(r.activity_type==='run'){d.n++;d.runKm+=km;d.totalKm+=km;d.runSec+=Number(r.moving_seconds||0);d.runM+=Number(r.distance_m||0);}
+          if(r.activity_type==='run'){d.n++;d.runKm+=km;d.totalKm+=km;d.runSec+=Number(r.moving_seconds||0);d.runM+=Number(r.distance_m||0);(RUNS_BY_MONTH[ym]||(RUNS_BY_MONTH[ym]=[])).push({id:String(r.source_activity_id),name:r.name||'Corrida',started_at:r.started_at,km:km,sec:Number(r.moving_seconds||0),pace:r.avg_pace_s_per_km==null?null:Number(r.avg_pace_s_per_km)});}
           else if(r.activity_type==='walk'){d.walkKm+=km;d.totalKm+=km;}
           else if(r.activity_type==='hike'){d.trailKm+=km;d.totalKm+=km;}
         });
         var keys=Object.keys(byMonth).sort();
-        MONTHS=keys.map(function(k){var d=byMonth[k];return {ym:k,year:d.year,n:d.n,runKm:d.runKm,pace:d.runM?d.runSec*1000/d.runM:null,totalKm:d.totalKm,otherKm:0,walkKm:d.walkKm,trailKm:d.trailKm};});
+        MONTHS=keys.map(function(k){var d=byMonth[k];return {ym:k,year:d.year,n:d.n,runKm:d.runKm,pace:d.runM?d.runSec*1000/d.runM:null,totalKm:d.totalKm,otherKm:0,walkKm:d.walkKm,trailKm:d.trailKm};});Object.keys(RUNS_BY_MONTH).forEach(function(k){RUNS_BY_MONTH[k].sort(function(a,b){return String(b.started_at).localeCompare(String(a.started_at));});});
         var stravaRows=rows.filter(function(r){return r.source==='strava';}), appleRows=rows.filter(function(r){return r.source==='apple_health';});
         var totals={run:{n:0,m:0,sec:0,kcal:0,elev:0},walk:{n:0,m:0,sec:0,kcal:0,elev:0},hike:{n:0,m:0,sec:0,kcal:0,elev:0},other:{n:0,m:0,sec:0,kcal:0,elev:0}};
         stravaRows.forEach(function(r){var t=totals[r.activity_type]||totals.other;t.n++;t.m+=Number(r.distance_m||0);t.sec+=Number(r.moving_seconds||0);t.kcal+=Number(r.calories_kcal||0);t.elev+=Number(r.elevation_m||0);});
