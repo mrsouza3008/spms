@@ -456,7 +456,7 @@
       .widget .w-pct small { font-size: .4em; color: var(--dial-muted); font-weight: 600; }
       .widget .w-sub { color: var(--dial-muted); font-size: .82rem; line-height: 1.4; }
       .widget .w-bar { height: 8px; border-radius: 99px; background: #2b3230; overflow: hidden; margin-top: 4px; }
-      .widget .w-bar i { display: block; height: 100%; width: 47%; background: #ff6a55; border-radius: 99px; }
+      .widget .w-bar i { display: block; height: 100%; width: 49%; background: #ff6a55; border-radius: 99px; }
       .widget .w-rows { display: none; }
       html[data-hatch-size="medium"] .widget .w-pct,
       html[data-hatch-size="large"] .widget .w-pct { font-size: 3.6rem; }
@@ -675,8 +675,8 @@
       <section class="verdict bad" aria-label="Situação atual">
         <span class="dot" aria-hidden="true"></span>
         <div>
-          <h1>É hora de frear — projeção em 116%, esgota antes da renovação</h1>
-          <p>No ritmo médio do ciclo de <strong>16,6% ao dia</strong>, a projeção chega a <strong>116%</strong> — o limite esgotaria cerca de 24 horas antes da renovação, por volta de <strong>10/12 às 21:35</strong>. O ritmo atual está <strong>acima do ritmo de ruptura (12,7%/dia)</strong>: para não estourar, o uso precisa cair já. Se o ritmo normal anterior (~8,5%/dia) voltar, a projeção cai para cerca de <strong>83%</strong>.</p>
+          <h1>É hora de frear — projeção em 115%, esgota antes da renovação</h1>
+          <p>No ritmo médio do ciclo de <strong>16,4% ao dia</strong>, a projeção chega a <strong>115%</strong> — o limite esgotaria cerca de 21 horas antes da renovação, por volta de <strong>10/12 às 23:30</strong>. O ritmo médio está <strong>acima do ritmo de ruptura (12,7%/dia)</strong>: para não estourar, o uso precisa cair já. Mas há um sinal de alívio: nas últimas 4 horas o ritmo foi de apenas <strong>~12%/dia</strong> (47% às 16:57 → 49% às 20:57), abaixo da ruptura — se esse ritmo mais lento se mantiver, a projeção cai para cerca de <strong>97%</strong>, dentro do limite.</p>
         </div>
         <div class="when">
           <div class="lbl">Renovação</div>
@@ -692,7 +692,7 @@
             <span class="r">plano gratuito</span>
           </div>
           <div class="gauge-wrap">
-            <svg class="gauge" viewBox="0 0 280 196" role="img" aria-label="Medidor com dois ponteiros: 47 por cento do limite semanal usado agora e projeção de 116 por cento na renovação">
+            <svg class="gauge" viewBox="0 0 280 196" role="img" aria-label="Medidor com dois ponteiros: 49 por cento do limite semanal usado agora e projeção de 115 por cento na renovação">
               <!-- zone arcs: 0-60 verde, 60-85 amarelo, 85-100 vermelho -->
               <path d="M 35 148 A 105 105 0 0 1 172.4 48.1" fill="none" stroke="#2ea35f" stroke-width="15" />
               <path d="M 178.3 51.7 A 105 105 0 0 1 226.9 92.9" fill="none" stroke="#e8a020" stroke-width="15" />
@@ -709,8 +709,8 @@
               <circle cx="140" cy="148" r="4" fill="#eef3ee" />
             </svg>
             <div class="readout">
-              <div class="pct">47<small>%</small></div>
-              <div class="sub">do limite semanal usado · faltam 53%</div>
+              <div class="pct">49<small>%</small></div>
+              <div class="sub">do limite semanal usado · faltam 51%</div>
             </div>
             <div class="dial-zones" aria-hidden="true">
               <span><i style="background:#2ea35f"></i>0–60 · Tranquilo</span>
@@ -718,8 +718,8 @@
               <span><i style="background:#d93a2b"></i>85–100 · Freia</span>
             </div>
             <div class="dial-legend">
-              <span><i class="tri" style="border-bottom:11px solid #ffb340"></i>Ponteiro laranja · uso agora <b>47%</b></span>
-              <span><i class="tri" style="border-bottom:11px solid #eef3ee"></i>Ponteiro claro · projeção na renovação <b id="projLegendVal">116%</b></span>
+              <span><i class="tri" style="border-bottom:11px solid #ffb340"></i>Ponteiro laranja · uso agora <b>49%</b></span>
+              <span><i class="tri" style="border-bottom:11px solid #eef3ee"></i>Ponteiro claro · projeção na renovação <b id="projLegendVal">115%</b></span>
             </div>
           </div>
           <div class="dial-foot">
@@ -729,7 +729,7 @@
             </div>
             <div class="cell">
               <div class="k">Projeção na renovação</div>
-              <div class="v" id="dialProjVal">116%</div>
+              <div class="v" id="dialProjVal">115%</div>
             </div>
             <div class="cell">
               <div class="k">Ponto de ruptura</div>
@@ -744,23 +744,23 @@
           <div class="stats">
             <div class="stat">
               <div class="k">Ritmo médio do ciclo</div>
-              <div class="v">≈16,6<small>% / dia</small></div>
-              <div class="d">Desde 04/12, quando o ciclo começou com 0%: 5% em 05/12 → 22% em 07/12 às 10:32 → 38% às 12:47 → 41% às 13:15 → 47% agora, 07/12 às 16:57. O uso continuou acelerando ao longo do dia.</div>
+              <div class="v">≈16,4<small>% / dia</small></div>
+              <div class="d">Desde 04/12, quando o ciclo começou com 0%: 5% em 05/12 → 22% em 07/12 às 10:32 → 38% às 12:47 → 41% às 13:15 → 47% às 16:57 → 49% agora, 07/12 às 20:57. Nas últimas 4 horas o ritmo caiu para ~12%/dia, abaixo do ritmo de ruptura.</div>
             </div>
             <div class="stat">
               <div class="k">Projeção p/ 11/12</div>
-              <div class="v">116<small>%</small></div>
-              <div class="d">Mantendo o ritmo médio do ciclo até a renovação: 47% + 16,6% × 4,2 dias. Nesse ritmo, o limite esgota cerca de 24 horas antes — por volta de 10/12 às 21:35.</div>
+              <div class="v">115<small>%</small></div>
+              <div class="d">Mantendo o ritmo médio do ciclo até a renovação: 49% + 16,4% × 4,0 dias. Nesse ritmo, o limite esgota cerca de 21 horas antes — por volta de 10/12 às 23:30.</div>
             </div>
             <div class="stat">
               <div class="k">Para esgotar teria que usar</div>
               <div class="v">≈12,7<small>% / dia</small></div>
-              <div class="d">É o ritmo de ruptura — o ritmo diário que esgotaria o limite exatamente na renovação. Como está abaixo do ritmo médio atual (16,6%/dia), a projeção passa de 100%.</div>
+              <div class="d">É o ritmo de ruptura — o ritmo diário que esgotaria o limite exatamente na renovação. Como está abaixo do ritmo médio atual (16,4%/dia), a projeção passa de 100%.</div>
             </div>
             <div class="stat">
               <div class="k">Se voltar ao ritmo normal (~8,5%/dia)</div>
               <div class="v">≈83<small>%</small></div>
-              <div class="d">47% + 8,5% × 4,2 dias ≈ 83% — dentro do limite, mas ainda na zona de frear; a folga de verdade só volta com um ritmo menor que o de ruptura.</div>
+              <div class="d">49% + 8,5% × 4,0 dias ≈ 83% — dentro do limite, mas ainda na zona de frear; a folga de verdade só volta com um ritmo menor que o de ruptura.</div>
             </div>
             <div class="stat wide">
               <div class="k">Tempo até a renovação — sex, 11/12/2026, às 21:04</div>
@@ -774,7 +774,7 @@
       <!-- Chart -->
       <section class="panel chart-panel" aria-label="Evolução do uso">
         <h2>Evolução e projeção</h2>
-        <svg class="chart" viewBox="0 0 640 250" role="img" aria-label="Gráfico: uso subiu de 0 por cento em 4 de dezembro para 47 por cento em 7 de dezembro, com projeção de 116 por cento em 11 de dezembro">
+        <svg class="chart" viewBox="0 0 640 250" role="img" aria-label="Gráfico: uso subiu de 0 por cento em 4 de dezembro para 49 por cento em 7 de dezembro, com projeção de 115 por cento em 11 de dezembro">
           <line class="grid-line" x1="52" y1="71" x2="616" y2="71" />
           <line class="grid-line" x1="52" y1="112" x2="616" y2="112" />
           <line class="grid-line" x1="52" y1="154" x2="616" y2="154" />
@@ -786,9 +786,9 @@
           <text x="44" y="158" text-anchor="end">25%</text>
           <text x="44" y="199" text-anchor="end">0%</text>
           <text x="52" y="22">limite semanal</text>
-          <!-- escala: y = 195 - valor*1.65 ; history: 04/12=0, 05/12=5, 07/12 manhã=9, 07/12 08:57=13, 07/12 10:32=22, 07/12 12:47=38, 07/12 13:15=41, 07/12 16:57=47 ; projection to 11/12=116 -->
-          <polyline class="hist" points="70,195 148,186.8 240,180.2 290,173.6 330,158.7 370,132.3 392,127.4 420,117.5" />
-          <polyline class="proj" points="420,117.5 598,3.6" />
+          <!-- escala: y = 195 - valor*1.65 ; history: 04/12=0, 05/12=5, 07/12 manhã=9, 07/12 08:57=13, 07/12 10:32=22, 07/12 12:47=38, 07/12 13:15=41, 07/12 16:57=47, 07/12 20:57=49 ; projection to 11/12=115 -->
+          <polyline class="hist" points="70,195 148,186.8 240,180.2 290,173.6 330,158.7 370,132.3 392,127.4 420,117.5 434,114.2" />
+          <polyline class="proj" points="434,114.2 598,5.3" />
           <circle class="pt" cx="70" cy="195" r="5" />
           <circle class="pt" cx="148" cy="186.8" r="5" />
           <circle class="pt" cx="240" cy="180.2" r="5" />
@@ -797,7 +797,8 @@
           <circle class="pt" cx="370" cy="132.3" r="5" />
           <circle class="pt" cx="392" cy="127.4" r="5" />
           <circle class="pt" cx="420" cy="117.5" r="5" />
-          <circle class="pt pt-end" cx="598" cy="3.6" r="5" />
+          <circle class="pt" cx="434" cy="114.2" r="5" />
+          <circle class="pt pt-end" cx="598" cy="5.3" r="5" />
           <text class="val-label" x="70" y="178" text-anchor="middle">0%</text>
           <text class="val-label" x="148" y="170" text-anchor="middle">5%</text>
           <text class="val-label" x="240" y="163" text-anchor="middle">9%</text>
@@ -805,8 +806,9 @@
           <text class="val-label" x="330" y="142" text-anchor="middle">22%</text>
           <text class="val-label" x="366" y="116" text-anchor="middle">38%</text>
           <text class="val-label" x="392" y="111" text-anchor="middle">41%</text>
-          <text class="val-label" x="428" y="101" text-anchor="middle">47%</text>
-          <text class="val-label" x="598" y="27" text-anchor="middle">116%</text>
+          <text class="val-label" x="416" y="101" text-anchor="middle">47%</text>
+          <text class="val-label" x="446" y="98" text-anchor="middle">49%</text>
+          <text class="val-label" x="598" y="27" text-anchor="middle">115%</text>
           <text x="70" y="222" text-anchor="middle">04/12</text>
           <text x="148" y="222" text-anchor="middle">05/12</text>
           <text x="265" y="222" text-anchor="middle">07/12 · hoje</text>
@@ -814,7 +816,7 @@
         </svg>
         <div class="legend">
           <span><i></i> Uso medido</span>
-          <span><i class="dash"></i> Projeção no ritmo médio do ciclo (~16,6%/dia)</span>
+          <span><i class="dash"></i> Projeção no ritmo médio do ciclo (~16,4%/dia)</span>
           <span><i class="lim"></i> Limite semanal (100%)</span>
         </div>
       </section>
@@ -823,10 +825,10 @@
       <section class="panel sim-panel" aria-label="Simulador de ritmo">
         <div class="sim-head">
           <h2 style="margin:0">Simulador — e se meu ritmo mudar?</h2>
-          <div class="sim-pace"><span id="simPaceVal">16,6</span><small> % ao dia</small></div>
+          <div class="sim-pace"><span id="simPaceVal">16,4</span><small> % ao dia</small></div>
         </div>
         <label for="simPace" style="font-size:.9rem;color:var(--muted)">Arraste para testar um ritmo de uso a partir de agora:</label>
-        <input type="range" id="simPace" min="0" max="30" step="0.1" value="16.6" aria-label="Ritmo de uso em por cento ao dia" />
+        <input type="range" id="simPace" min="0" max="30" step="0.1" value="16.4" aria-label="Ritmo de uso em por cento ao dia" />
         <div class="range-marks"><span>0%/dia</span><span>10</span><span>20</span><span>30%/dia</span></div>
         <div class="sim-out">
           <div class="sim-proj">
@@ -860,7 +862,7 @@
       </section>
 
       <p class="foot-note">
-        <b>Como ler este painel:</b> os números são a leitura mais recente do seu uso — <b>47% medidos em 07/12/2026 às 16:57</b>, com o histórico de 04/12 (0%), 05/12 (5%), 07/12 pela manhã (9%), 07/12 às 08:57 (13%), 07/12 às 10:32 (22%), 07/12 às 12:47 (38%) e 07/12 às 13:15 (41%). Última verificação: 07/12/2026 às 16:57 (-03). O Muse mostra o consumo como percentual do limite semanal, não como saldo exato de tokens, por isso o velocímetro trabalha em %. A contagem regressiva até a renovação (sexta, 11/12/2026, às 21:04) é calculada ao vivo; o percentual é atualizado a cada nova verificação do seu uso.
+        <b>Como ler este painel:</b> os números são a leitura mais recente do seu uso — <b>49% medidos em 07/12/2026 às 20:57</b>, com o histórico de 04/12 (0%), 05/12 (5%), 07/12 pela manhã (9%), 07/12 às 08:57 (13%), 07/12 às 10:32 (22%), 07/12 às 12:47 (38%), 07/12 às 13:15 (41%) e 07/12 às 16:57 (47%). Última verificação: 07/12/2026 às 20:57 (-03). O Muse mostra o consumo como percentual do limite semanal, não como saldo exato de tokens, por isso o velocímetro trabalha em %. A contagem regressiva até a renovação (sexta, 11/12/2026, às 21:04) é calculada ao vivo; o percentual é atualizado a cada nova verificação do seu uso.
       </p>
       </div><!-- /view-velocimetro -->
 
@@ -1307,11 +1309,11 @@
     <!-- Widget -->
     <section class="widget" aria-label="Resumo do uso do Muse">
       <div class="w-top"><span class="w-dot" style="background:#ff6a55" aria-hidden="true"></span><span class="w-status">É hora de frear — esgota antes da renovação</span></div>
-      <div class="w-pct">47<small>% usado</small></div>
+      <div class="w-pct">49<small>% usado</small></div>
       <div class="w-bar" aria-hidden="true"><i></i></div>
-      <div class="w-sub">Projeção de 116% na renovação — esgota ~24h antes.</div>
+      <div class="w-sub">Projeção de 115% na renovação — esgota ~21h antes.</div>
       <div class="w-rows">
-        <div class="row"><span class="k">Ritmo do ciclo</span><span class="v">≈16,6%/dia</span></div>
+        <div class="row"><span class="k">Ritmo do ciclo</span><span class="v">≈16,4%/dia</span></div>
         <div class="row"><span class="k">Ruptura</span><span class="v">≈12,7%/dia</span></div>
         <div class="row"><span class="k">Renova</span><span class="v">sex 11/12 · 21:04</span></div>
         <div class="row"><span class="k">Falta</span><span class="v" id="wCountdown">—</span></div>
@@ -1321,8 +1323,8 @@
     <script>
       (function () {
         var RESET = new Date("2026-12-11T21:04:00-03:00");
-        var NOW_USE = 47;         // % já usado (leitura de 07/12/2026 às 16:57)
-        var AVG_PACE = 16.6;      // ritmo médio do ciclo desde 04/12, % ao dia
+        var NOW_USE = 49;         // % já usado (leitura de 07/12/2026 às 20:57)
+        var AVG_PACE = 16.4;      // ritmo médio do ciclo desde 04/12, % ao dia
         function daysLeft() {
           var ms = RESET - new Date();
           return Math.max(0, ms / 86400000);
