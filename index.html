@@ -534,14 +534,14 @@
       .rec-card .v{font-family:"IBM Plex Mono",monospace;font-size:1.35rem;font-weight:700;margin-top:4px;line-height:1.1}
       .rec-card p{margin:4px 0 0;color:var(--muted);font-size:.88rem;line-height:1.45}
       .best-list{display:grid;gap:8px}
-      .best-row{display:grid;grid-template-columns:64px 1fr 1fr 84px;gap:12px;align-items:center;background:var(--surface-2);border-radius:12px;padding:12px 14px}
+      .best-row{display:grid;grid-template-columns:56px 1fr 1fr 1fr 76px;gap:12px;align-items:center;background:var(--surface-2);border-radius:12px;padding:12px 14px}
       .best-dist{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.25rem;white-space:nowrap}
       .best-k{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
       .best-v{display:block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.2rem;margin-top:2px;line-height:1.1}
       .best-d{display:block;color:var(--muted);font-size:.84rem;margin-top:2px;line-height:1.4}
       .best-diff{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.05rem;text-align:right;color:var(--red)}
       .best-diff.none{color:var(--muted);font-size:.85rem;font-family:"Archivo",sans-serif;font-weight:600;text-align:right;line-height:1.35}
-      @media(max-width:640px){.best-row{grid-template-columns:56px 1fr 1fr}.best-diff{grid-column:3;text-align:left}.best-diff.none{grid-column:2/4;text-align:left}}
+      @media(max-width:640px){.best-row{grid-template-columns:56px 1fr 1fr}.best-forma{grid-column:2/4}.best-diff{grid-column:2/4;text-align:left}.best-diff.none{grid-column:2/4;text-align:left}}
       .best-notes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
       .best-notes li{font-size:.88rem;color:var(--muted);line-height:1.55;padding-left:14px;position:relative}
       .best-notes li::before{content:"";position:absolute;left:0;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--amber)}
@@ -992,42 +992,48 @@
 
         <section class="panel ex-panel" aria-label="Melhores tempos por distância">
           <h2>Melhores tempos por distância</h2><p class="intro db-only-note" hidden>Dados de melhores tempos ainda vêm da reserva original; a tabela activities não armazena splits ou parciais.</p>
-          <p class="intro">Melhor trecho corrido dentro de uma corrida — calculado por janela móvel sobre os pontos de GPS — comparado ao melhor trecho na janela <b style="color:var(--ink)">recente de ago a dez/2026</b> (01/08 a 04/12/2026, 33 corridas).</p>
+          <p class="intro">Melhor trecho corrido dentro de uma corrida — calculado por janela móvel sobre os pontos de GPS — comparado ao melhor trecho na janela <b style="color:var(--ink)">recente de ago a dez/2026</b> (01/08 a 04/12/2026, 33 corridas) e à <b style="color:var(--ink)">forma atual</b>, das últimas 10 corridas (01/11 a 04/12/2026). A coluna “Forma atual” é uma régua honesta do momento — não é um recorde a bater.</p>
           <div class="best-list">
             <div class="best-row">
               <div class="best-dist">1 km</div>
               <div><span class="best-k">Recorde</span><span class="best-v">04:28</span><span class="best-d">pace 4:28 · 13/06/2021 · corrida de 12,44 km</span></div>
               <div><span class="best-k">Recente — ago a dez/2026</span><span class="best-v">05:42</span><span class="best-d">pace 5:42 · 10/10/2026</span></div>
+              <div class="best-forma"><span class="best-k">Forma atual — últimas 10</span><span class="best-v">06:18</span><span class="best-d">pace 6:18 · 14/11/2026</span></div>
               <div class="best-diff">+1:14</div>
             </div>
             <div class="best-row">
               <div class="best-dist">3 km</div>
               <div><span class="best-k">Recorde</span><span class="best-v">14:29</span><span class="best-d">pace 4:50 · 13/06/2021</span></div>
               <div><span class="best-k">Recente — ago a dez/2026</span><span class="best-v">19:33</span><span class="best-d">pace 6:31 · 19/08/2026</span></div>
+              <div class="best-forma"><span class="best-k">Forma atual — últimas 10</span><span class="best-v">19:58</span><span class="best-d">pace 6:39 · 04/12/2026</span></div>
               <div class="best-diff">+5:04</div>
             </div>
             <div class="best-row">
               <div class="best-dist">5 km</div>
               <div><span class="best-k">Recorde</span><span class="best-v">25:18</span><span class="best-d">pace 5:04 · 13/06/2021</span></div>
               <div><span class="best-k">Recente — ago a dez/2026</span><span class="best-v">33:28</span><span class="best-d">pace 6:42 · 19/08/2026</span></div>
+              <div class="best-forma"><span class="best-k">Forma atual — últimas 10</span><span class="best-v">34:25</span><span class="best-d">pace 6:53 · 14/11/2026</span></div>
               <div class="best-diff">+8:10</div>
             </div>
             <div class="best-row">
               <div class="best-dist">7 km</div>
               <div><span class="best-k">Recorde</span><span class="best-v">36:41</span><span class="best-d">pace 5:14 · 13/06/2021</span></div>
               <div><span class="best-k">Recente — ago a dez/2026</span><span class="best-v">51:57</span><span class="best-d">pace 7:25 · 21/08/2026 · corrida de 10,02 km</span></div>
+              <div class="best-forma"><span class="best-k">Forma atual — últimas 10</span><span class="best-v">—</span><span class="best-d">sem trecho comparável</span></div>
               <div class="best-diff">+15:16</div>
             </div>
             <div class="best-row">
               <div class="best-dist">10 km</div>
               <div><span class="best-k">Recorde</span><span class="best-v">55:06</span><span class="best-d">pace 5:31 · 13/06/2021</span></div>
               <div><span class="best-k">Recente — ago a dez/2026</span><span class="best-v">73:40</span><span class="best-d">pace 7:22 · 21/08/2026 · corrida de 10,02 km</span></div>
+              <div class="best-forma"><span class="best-k">Forma atual — últimas 10</span><span class="best-v">—</span><span class="best-d">sem trecho comparável</span></div>
               <div class="best-diff">+18:34</div>
             </div>
             <div class="best-row">
               <div class="best-dist">15 km</div>
               <div><span class="best-k">Recorde</span><span class="best-v">1:31:58</span><span class="best-d">pace 6:08 · 06/06/2021 · corrida de 15,38 km</span></div>
               <div><span class="best-k">Recente — ago a dez/2026</span><span class="best-v">—</span><span class="best-d">sem trecho comparável</span></div>
+              <div class="best-forma"><span class="best-k">Forma atual — últimas 10</span><span class="best-v">—</span><span class="best-d">sem trecho comparável</span></div>
               <div class="best-diff none">sem comparação</div>
             </div>
           </div>
@@ -1036,6 +1042,7 @@
             <li><b>Por que 15 km continua sem “recente”:</b> a corrida mais longa da janela ago–dez/2026 foi a de 12,87 km em 26/08/2026, então não existe trecho de 15 km nesse período para comparar. As demais distâncias têm — inclusive 7 e 10 km, dos trechos da corrida de 10,02 km de 21/08/2026.</li>
             <li><b>Uma corrida que não pôde ser avaliada:</b> a corrida de 12,00 km de 08/08/2026 não tem arquivo GPX no export do Strava, então seus trechos não entraram no cálculo. Pelo ritmo total dela (7:25/km), os trechos de 7 e 10 km poderiam rivalizar com os de 21/08 — mas isso não dá para confirmar pelos dados. Os valores de 7 e 10 km acima são os melhores entre as corridas com GPX disponível na janela.</li>
             <li><b>Como os tempos foram calculados:</b> são estimativas a partir do GPX bruto do Strava — 637 arquivos de corrida, 1.746.827 pontos — e não os valores suavizados que o Strava mostra.</li>
+            <li><b>Forma atual:</b> melhores trechos das últimas 10 corridas (01/11 a 04/12/2026). Como todas têm entre 4,00 e 6,33 km, não existe trecho de 7, 10 ou 15 km nesse período para comparar. É uma régua do momento — não um recorde a bater.</li>
             <li><b>Um “recorde” que foi descartado:</b> apareceu um trecho de 1 km em 03:31 em 16/01/2022, mas ele <b>não é válido</b> — foi falha de sinal de GPS, com um salto de 236,6 m em 13 s dentro do trecho. Por isso o recorde correto de 1 km é <b>04:28</b>.</li>
           </ul>
         </section>
@@ -1140,6 +1147,25 @@
           <p class="intro">Meses sem corrida aparecem como zero, sem serem omitidos. Toque numa linha para ver o mês no gráfico e expandir as corridas — toque numa corrida para abrir o detalhe em nova guia. Caminhada e trilha vêm separadas mês a mês.</p>
           <div class="ex-table-wrap"><table class="ex-table" id="exTable" aria-label="Distância e pace por mês">
             <thead><tr><th>Mês</th><th class="num">Corridas</th><th class="num">Km corrida</th><th class="num">Pace médio</th><th class="num">Km caminhada</th><th class="num">Km trilha</th><th class="num">Km total</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </section>
+
+        <section class="panel ex-panel" aria-label="Log semanal">
+          <h2>Log semanal — semana a semana</h2>
+          <p class="intro">Km de corrida, minutos em movimento e elevação acumulada por semana (segunda a domingo), de 2020 a 2026. Min em movimento e Km corrida são só das corridas; a elevação e o Km total somam corrida, caminhada e trilha. Semanas sem atividade aparecem com 0, sem serem omitidas.</p>
+          <p class="intro">Sobre a carga: o Monitor de carga semanal marca as semanas com salto acima de 20% sobre a média das 4 anteriores. Subir a carga de uma semana para a outra pede calma — este log é só um sinal para olhar antes de aumentar, não uma prescrição.</p>
+          <div class="pill-row" id="weekYearPills" style="margin-bottom:12px">
+            <button type="button" class="pill" data-weekyear="2020" aria-pressed="false">2020</button>
+            <button type="button" class="pill" data-weekyear="2021" aria-pressed="false">2021</button>
+            <button type="button" class="pill" data-weekyear="2022" aria-pressed="false">2022</button>
+            <button type="button" class="pill" data-weekyear="2023" aria-pressed="false">2023</button>
+            <button type="button" class="pill" data-weekyear="2024" aria-pressed="false">2024</button>
+            <button type="button" class="pill" data-weekyear="2025" aria-pressed="false">2025</button>
+            <button type="button" class="pill" data-weekyear="2026" aria-pressed="true">2026</button>
+          </div>
+          <div class="ex-table-wrap"><table class="ex-table" id="weekTable" aria-label="Log semanal: km, minutos e elevação por semana">
+            <thead><tr><th>Semana (segunda)</th><th class="num">Corridas</th><th class="num">Km corrida</th><th class="num">Min em movimento</th><th class="num">Elevação</th><th class="num">Km total</th></tr></thead>
             <tbody></tbody>
           </table></div>
         </section>
@@ -1604,6 +1630,22 @@
       var WALK_KM={"2020-04":23.2,"2020-05":72.3,"2020-06":61.9,"2020-07":85.2,"2020-08":104.7,"2020-09":97.0,"2020-10":38.1,"2020-11":82.6,"2020-12":14.2,"2021-01":16.1,"2021-02":2.3,"2021-06":5.1,"2021-10":3.3,"2022-02":9.7,"2022-07":31.5,"2022-08":5.1,"2022-12":10.8,"2023-02":8.7,"2023-03":16.0,"2023-04":18.4,"2023-05":4.5,"2023-06":4.1,"2023-08":16.1,"2023-10":27.9,"2023-11":4.5,"2023-12":9.1,"2024-02":9.5,"2024-03":8.0,"2024-05":51.3,"2024-06":63.9,"2024-07":30.8,"2024-08":14.2,"2024-09":7.7,"2024-10":32.8,"2024-11":6.0,"2024-12":18.5,"2025-01":16.5,"2025-03":22.7,"2025-04":20.7,"2025-06":2.5,"2025-08":4.0,"2025-09":1.7,"2025-10":12.4,"2025-11":20.4,"2025-12":13.7,"2026-01":11.5,"2026-02":11.9,"2026-03":6.6,"2026-05":30.4,"2026-06":6.6,"2026-07":5.6,"2026-09":1.9};
       var TRAIL_KM={"2021-08":8.4,"2022-02":9.0,"2023-05":11.9,"2023-06":24.9,"2023-07":7.5,"2023-08":8.9,"2023-11":9.9,"2024-04":65.7,"2024-06":6.8,"2024-11":39.2,"2025-03":98.5,"2025-08":35.0,"2026-02":6.0,"2026-09":25.7,"2026-11":3.5};
       MONTHS.forEach(function(d){d.walkKm=WALK_KM[d.ym]||0;d.trailKm=TRAIL_KM[d.ym]||0;});
+      var WEEKS=[["2020-04-20",0,0,0,146,13.8], ["2020-04-27",0,0,0,146,9.4], ["2020-05-04",0,0,0,356,20.2], ["2020-05-11",0,0,0,264,12.7], ["2020-05-18",0,0,0,265,19.1], ["2020-05-25",0,0,0,97,20.3], ["2020-06-01",0,0,0,23,15.2], ["2020-06-08",0,0,0,10,7.6], ["2020-06-15",0,0,0,5,3.8], ["2020-06-22",0,0,0,100,25], ["2020-06-29",0,0,0,234,22.4], ["2020-07-06",0,0,0,281,16.9], ["2020-07-13",0,0,0,294,18.6], ["2020-07-20",0,0,0,289,19.8], ["2020-07-27",0,0,0,314,22.8], ["2020-08-03",0,0,0,99,13.9], ["2020-08-10",0,0,0,27,16.9], ["2020-08-17",0,0,0,208,27.5], ["2020-08-24",0,0,0,613,31.2], ["2020-08-31",0,0,0,242,31.5], ["2020-09-07",0,0,0,370,36.9], ["2020-09-14",1,5.1,38,477,21.5], ["2020-09-21",2,22.4,173,512,30.7], ["2020-09-28",0,0,0,653,29.1], ["2020-10-05",0,0,0,209,8.4], ["2020-10-12",0,0,0,0,0], ["2020-10-19",0,0,0,411,14.7], ["2020-10-26",0,0,0,0,0], ["2020-11-02",0,0,0,0,3.5], ["2020-11-09",0,0,0,624,25], ["2020-11-16",0,0,0,676,37.4], ["2020-11-23",0,0,0,209,8.3], ["2020-11-30",2,13.3,95,491,21.7], ["2020-12-07",2,16.7,124,544,21.7], ["2020-12-14",3,19.7,151,672,25.1], ["2020-12-21",2,18.4,140,518,22.2], ["2020-12-28",3,28.4,209,642,28.4], ["2021-01-04",2,13.4,91,293,13.9], ["2021-01-11",1,5,33,136,10], ["2021-01-18",4,21.4,147,475,32], ["2021-01-25",3,21.7,170,486,21.7], ["2021-02-01",3,28.4,202,640,28.4], ["2021-02-08",3,23,168,427,23], ["2021-02-15",3,24.1,173,378,26.5], ["2021-02-22",3,22.8,149,421,22.8], ["2021-03-01",3,32,224,782,32], ["2021-03-08",4,31.1,213,634,31.1], ["2021-03-15",4,31.4,221,631,31.4], ["2021-03-22",4,27.8,181,537,27.8], ["2021-03-29",4,33.2,216,520,33.2], ["2021-04-05",4,26.1,163,317,26.1], ["2021-04-12",4,28.6,189,475,28.6], ["2021-04-19",4,30,188,581,30], ["2021-04-26",2,13.4,82,277,13.4], ["2021-05-03",4,39.7,251,738,39.7], ["2021-05-10",4,33.8,208,607,33.8], ["2021-05-17",3,25.7,157,408,25.7], ["2021-05-24",1,8.3,52,211,8.3], ["2021-05-31",4,33.8,207,709,33.8], ["2021-06-07",3,25.8,152,408,25.8], ["2021-06-14",2,16.8,104,487,21.8], ["2021-06-21",3,29.2,180,312,29.2], ["2021-06-28",3,31.8,201,780,31.8], ["2021-07-05",0,0,0,0,0], ["2021-07-12",4,28.6,177,438,28.6], ["2021-07-19",3,28.2,176,335,28.2], ["2021-07-26",2,18.1,119,408,18.1], ["2021-08-02",3,20.3,122,351,20.3], ["2021-08-09",3,29.9,185,346,29.9], ["2021-08-16",0,0,0,234,8.4], ["2021-08-23",2,12.5,78,215,12.5], ["2021-08-30",4,37.3,233,752,37.3], ["2021-09-06",4,34.4,224,598,34.4], ["2021-09-13",3,22,146,547,22], ["2021-09-20",4,37,233,749,37], ["2021-09-27",3,28.7,184,540,28.7], ["2021-10-04",2,16.7,106,468,19.9], ["2021-10-11",4,34.6,217,422,34.6], ["2021-10-18",2,14.7,90,264,14.7], ["2021-10-25",4,19.2,122,256,19.2], ["2021-11-01",1,5,29,65,5], ["2021-11-08",3,28.2,172,333,28.2], ["2021-11-15",3,35.8,219,400,35.8], ["2021-11-22",2,17,101,190,17], ["2021-11-29",1,8.4,52,209,8.4], ["2021-12-06",4,38.7,245,722,38.7], ["2021-12-13",3,25.3,160,505,25.3], ["2021-12-20",3,17.8,108,158,17.8], ["2021-12-27",2,21.2,138,204,21.2], ["2022-01-03",3,19.5,118,331,19.5], ["2022-01-10",4,29.9,187,572,29.9], ["2022-01-17",3,21.4,130,275,21.4], ["2022-01-24",1,1.8,11,15,1.8], ["2022-01-31",2,10.1,63,193,10.1], ["2022-02-07",2,18,116,416,27.8], ["2022-02-14",2,14.2,90,756,23.2], ["2022-02-21",2,14.8,98,364,14.8], ["2022-02-28",2,17.4,111,356,17.4], ["2022-03-07",3,16.2,95,198,16.2], ["2022-03-14",4,18.7,127,369,18.7], ["2022-03-21",2,13.6,83,287,13.6], ["2022-03-28",4,29.6,192,531,29.6], ["2022-04-04",2,13.3,86,280,13.3], ["2022-04-11",2,11.3,70,179,11.3], ["2022-04-18",4,24.4,146,277,24.4], ["2022-04-25",4,30.7,188,466,30.7], ["2022-05-02",4,25.5,152,457,25.5], ["2022-05-09",3,18.6,119,343,18.6], ["2022-05-16",1,9,57,147,9], ["2022-05-23",3,23.2,140,368,23.2], ["2022-05-30",4,15.7,99,245,15.7], ["2022-06-06",1,7.1,50,180,7.1], ["2022-06-13",2,6.7,43,94,6.7], ["2022-06-20",3,18.9,119,233,18.9], ["2022-06-27",0,0,0,0,0], ["2022-07-04",1,1.2,7,10,1.2], ["2022-07-11",0,0,0,301,11.9], ["2022-07-18",2,5.9,35,321,19.5], ["2022-07-25",3,17.7,106,277,23.7], ["2022-08-01",2,13.3,79,152,13.3], ["2022-08-08",3,25,149,284,25], ["2022-08-15",2,11.5,70,179,16.6], ["2022-08-22",5,23.7,156,177,23.7], ["2022-08-29",2,15,92,180,15], ["2022-09-05",2,12.4,81,178,12.4], ["2022-09-12",3,20.4,116,282,20.4], ["2022-09-19",3,22.7,134,249,22.7], ["2022-09-26",0,0,0,0,0], ["2022-10-03",2,10.2,61,137,10.2], ["2022-10-10",3,12.9,73,168,12.9], ["2022-10-17",3,18.3,102,224,18.3], ["2022-10-24",2,10.1,59,113,10.1], ["2022-10-31",3,14.3,84,185,14.3], ["2022-11-07",4,37.5,227,464,37.5], ["2022-11-14",3,15.3,89,137,15.3], ["2022-11-21",2,13.3,82,138,13.3], ["2022-11-28",2,17.7,105,216,17.7], ["2022-12-05",4,24.9,157,349,27.7], ["2022-12-12",3,28.4,164,340,28.4], ["2022-12-19",2,21.2,129,304,25.2], ["2022-12-26",1,15.9,114,180,19.9], ["2023-01-09",2,15.3,99,220,15.3], ["2023-01-16",2,14.3,90,166,14.3], ["2023-01-23",2,9.1,54,119,9.1], ["2023-01-30",3,22.2,151,477,27.4], ["2023-02-06",2,18.3,121,416,21.8], ["2023-02-13",0,0,0,0,0], ["2023-02-20",1,6.4,40,77,6.4], ["2023-02-27",0,0,0,0,0], ["2023-03-06",2,10,59,113,10], ["2023-03-13",3,23.9,139,383,23.9], ["2023-03-20",3,22.1,136,416,34.1], ["2023-03-27",2,11.3,61,344,20.6], ["2023-04-03",2,8.9,55,131,8.9], ["2023-04-10",3,17.2,99,192,22.9], ["2023-04-17",3,22.2,133,384,29.6], ["2023-04-24",2,13.2,78,179,13.2], ["2023-05-01",2,6.3,38,21,6.3], ["2023-05-08",0,0,0,0,0], ["2023-05-15",0,0,0,0,0], ["2023-05-22",0,0,0,647,16.4], ["2023-05-29",0,0,0,904,15.6], ["2023-06-05",0,0,0,454,9.4], ["2023-06-12",0,0,0,0,0], ["2023-06-19",1,3.8,24,48,3.8], ["2023-06-26",0,0,0,51,4.1], ["2023-07-03",0,0,0,0,0], ["2023-07-10",0,0,0,281,7.5], ["2023-07-17",1,4.7,38,66,4.7], ["2023-07-24",2,10,73,140,10], ["2023-07-31",1,5,35,71,5], ["2023-08-07",3,15,101,207,15], ["2023-08-14",3,15.4,95,1003,30.2], ["2023-08-21",2,10.6,64,225,20.8], ["2023-08-28",4,17.5,116,359,17.5], ["2023-09-04",3,17.4,113,315,17.4], ["2023-09-11",0,0,0,0,0], ["2023-09-18",3,18.1,118,332,18.1], ["2023-09-25",0,0,0,0,0], ["2023-10-02",0,0,0,135,9.5], ["2023-10-09",2,11.9,92,310,21.2], ["2023-10-16",2,10.1,65,236,19.1], ["2023-10-23",0,0,0,0,0], ["2023-10-30",0,0,0,47,3.7], ["2023-11-06",0,0,0,0,0], ["2023-11-13",0,0,0,186,2.4], ["2023-11-20",1,8,71,516,16.3], ["2023-11-27",3,21.1,154,254,21.1], ["2023-12-04",3,21.1,150,255,21.1], ["2023-12-11",3,21.1,146,405,30.2], ["2023-12-18",2,10.3,66,119,10.3], ["2023-12-25",2,14.3,110,310,14.3], ["2024-01-01",3,14.3,100,188,14.3], ["2024-01-08",3,15.8,102,90,15.8], ["2024-01-15",3,16.8,120,195,16.8], ["2024-01-22",3,17.9,114,199,17.9], ["2024-01-29",3,19.2,125,230,19.2], ["2024-02-05",3,21.4,146,359,27.1], ["2024-02-12",4,22.1,151,276,25.9], ["2024-02-19",0,0,0,0,0], ["2024-02-26",1,0.7,5,3,0.7], ["2024-03-04",3,14.6,114,204,14.6], ["2024-03-11",1,11.2,105,251,19.2], ["2024-03-18",2,10.7,87,173,10.7], ["2024-03-25",0,0,0,0,0], ["2024-04-01",0,0,0,0,0], ["2024-04-08",0,0,0,1145,30.8], ["2024-04-15",0,0,0,0,0], ["2024-04-22",0,0,0,980,34.9], ["2024-04-29",0,0,0,0,0], ["2024-05-06",0,0,0,304,14.2], ["2024-05-13",0,0,0,505,18.2], ["2024-05-20",0,0,0,523,18.9], ["2024-05-27",0,0,0,0,0], ["2024-06-03",0,0,0,599,6.8], ["2024-06-10",0,0,0,86,5.5], ["2024-06-17",0,0,0,780,34.2], ["2024-06-24",0,0,0,568,24.2], ["2024-07-01",0,0,0,0,0], ["2024-07-08",1,5,34,125,8.8], ["2024-07-15",1,4.8,33,403,21.9], ["2024-07-22",0,0,0,138,9.9], ["2024-07-29",0,0,0,217,14.2], ["2024-08-05",0,0,0,0,0], ["2024-08-12",0,0,0,0,0], ["2024-08-19",0,0,0,0,0], ["2024-08-26",2,10,73,120,10], ["2024-09-02",3,15,109,147,15], ["2024-09-09",3,15,107,159,15], ["2024-09-16",3,15,106,167,15], ["2024-09-23",4,16,112,420,23.7], ["2024-09-30",3,15.2,102,120,15.2], ["2024-10-07",3,15.1,101,341,25.8], ["2024-10-14",3,16.3,112,422,33.4], ["2024-10-21",3,15.3,113,156,15.3], ["2024-10-28",1,5,33,238,16], ["2024-11-04",2,11.2,72,169,13.8], ["2024-11-11",0,0,0,1915,36.6], ["2024-11-18",0,0,0,0,0], ["2024-11-25",2,9.5,63,105,9.5], ["2024-12-02",2,9.2,62,102,9.2], ["2024-12-09",1,5.7,42,127,17.7], ["2024-12-16",3,15.1,107,268,21.6], ["2024-12-23",3,19.9,137,243,19.9], ["2024-12-30",3,12.8,89,134,12.8], ["2025-01-06",3,20.9,144,253,20.9], ["2025-01-13",3,18,120,355,29.1], ["2025-01-20",3,17.6,121,268,23.1], ["2025-01-27",3,19,128,197,19], ["2025-02-03",5,29.1,200,351,29.1], ["2025-02-10",4,22.4,154,244,22.4], ["2025-02-17",2,11.7,79,113,11.7], ["2025-02-24",2,5.9,42,320,17.2], ["2025-03-03",0,0,0,0,0], ["2025-03-10",0,0,0,2753,56.8], ["2025-03-17",1,5.1,35,2689,46.8], ["2025-03-24",4,23.1,152,485,34.7], ["2025-03-31",6,17.8,126,218,17.8], ["2025-04-07",4,22.5,153,518,28.5], ["2025-04-14",4,27.4,185,466,35.4], ["2025-04-21",2,12.5,96,576,19.2], ["2025-04-28",1,5.1,33,7,5.1], ["2025-05-05",4,25.4,166,235,25.4], ["2025-05-12",4,21.3,144,256,21.3], ["2025-05-19",3,20.4,145,286,20.4], ["2025-05-26",2,6.4,40,64,6.4], ["2025-06-02",2,10.1,64,99,10.1], ["2025-06-09",3,14.9,101,173,14.9], ["2025-06-16",4,23.1,158,282,25.6], ["2025-06-23",3,16.4,103,130,16.4], ["2025-06-30",0,0,0,0,0], ["2025-07-07",1,10.1,71,86,10.1], ["2025-07-14",2,12.2,83,147,12.2], ["2025-07-21",1,7.1,55,191,7.1], ["2025-07-28",1,2.1,14,24,2.1], ["2025-08-04",0,0,0,3046,27.7], ["2025-08-11",0,0,0,107,5.1], ["2025-08-18",0,0,0,0,0], ["2025-08-25",2,10,95,538,16.2], ["2025-09-01",3,17.7,126,273,19.4], ["2025-09-08",1,5,35,47,5], ["2025-09-15",3,17.2,116,289,17.2], ["2025-09-22",3,20,132,242,20], ["2025-09-29",4,12.2,91,141,13.6], ["2025-10-06",3,19.1,124,104,21.3], ["2025-10-13",1,5,39,90,7.8], ["2025-10-20",2,11.6,77,128,14.5], ["2025-10-27",1,1,7,107,7.4], ["2025-11-03",3,15.4,102,228,24], ["2025-11-10",2,11.1,73,140,13.2], ["2025-11-17",1,6.1,40,78,6.1], ["2025-11-24",1,0.4,3,103,6.8], ["2025-12-01",2,11.6,78,85,11.6], ["2025-12-08",0,0,0,0,0], ["2025-12-15",2,18.8,146,452,18.8], ["2025-12-22",1,12.1,96,269,25.8], ["2025-12-29",1,16.6,127,156,16.6], ["2026-01-05",3,25.3,184,650,27.5], ["2026-01-12",3,16,106,243,21.7], ["2026-01-19",0,0,0,5,2.3], ["2026-01-26",0,0,0,0,1.3], ["2026-02-02",2,8.7,57,101,12.9], ["2026-02-09",1,5.1,33,483,18.7], ["2026-02-16",3,16.3,138,385,16.3], ["2026-02-23",3,21.6,152,414,21.6], ["2026-03-02",3,19.6,134,160,21.3], ["2026-03-09",4,28.5,212,238,28.5], ["2026-03-16",2,13.1,100,187,18.1], ["2026-03-23",3,17.9,140,178,17.9], ["2026-03-30",2,11.3,93,38,11.3], ["2026-04-06",2,10.2,79,89,10.2], ["2026-04-13",1,7.5,55,24,7.5], ["2026-04-20",3,22.2,171,111,22.2], ["2026-04-27",3,23.4,182,165,27.3], ["2026-05-04",0,0,0,52,4.4], ["2026-05-11",2,11.6,95,124,20.7], ["2026-05-18",1,4.2,25,145,13.7], ["2026-05-25",1,7.1,54,97,10.6], ["2026-06-01",3,27.1,210,233,28], ["2026-06-08",3,31.7,241,220,31.7], ["2026-06-15",4,28.2,219,257,28.2], ["2026-06-22",2,12.3,115,456,18], ["2026-06-29",1,7.5,59,120,7.5], ["2026-07-06",2,24.7,184,326,24.7], ["2026-07-13",2,15.2,110,255,20.8], ["2026-07-20",3,29.8,220,405,29.8], ["2026-07-27",3,27.3,219,627,27.3], ["2026-08-03",2,18.2,150,264,18.2], ["2026-08-10",3,17.2,159,462,17.2], ["2026-08-17",3,18.1,128,237,18.1], ["2026-08-24",2,19.7,164,474,19.7], ["2026-08-31",0,0,0,1518,25.7], ["2026-09-07",0,0,0,7,1.3], ["2026-09-14",0,0,0,19,0.6], ["2026-09-21",3,13.1,106,145,13.1], ["2026-09-28",1,5.7,44,55,5.7], ["2026-10-05",1,6,44,70,6], ["2026-10-12",3,11.8,87,63,11.8], ["2026-10-19",3,13.7,100,162,13.7], ["2026-10-26",2,10,77,116,10], ["2026-11-02",3,16.4,123,145,16.4], ["2026-11-09",3,15.6,122,249,19.1], ["2026-11-16",0,0,0,0,0], ["2026-11-23",1,5.6,45,57,5.6], ["2026-11-30",2,11.4,83,116,11.4]].map(function(r){return{wk:r[0],year:+r[0].slice(0,4),n:r[1],runKm:r[2],runMin:r[3],elev:r[4],totalKm:r[5]};});
+      var weekYear=2026;
+      function fmtMin(m){m=Math.round(Number(m||0));if(m<60)return m+" min";var h=Math.floor(m/60),mm=m%60;return h+"h"+(mm<10?"0":"")+mm;}
+      function fmtElev(m){return String(Math.round(Number(m||0))).replace(/\B(?=(\d{3})+(?!\d))/g,".")+" m";}
+      function renderWeeklyLog(){
+        var tb=document.querySelector("#weekTable tbody");if(!tb)return;
+        document.querySelectorAll("[data-weekyear]").forEach(function(b){b.setAttribute("aria-pressed",+b.getAttribute("data-weekyear")===weekYear?"true":"false");});
+        var rows=WEEKS.filter(function(w){return w.year===weekYear;}).slice().sort(function(a,b){return b.wk.localeCompare(a.wk);});
+        tb.innerHTML="";
+        if(!rows.length){tb.innerHTML='<tr><td colspan="6">Sem semanas neste ano.</td></tr>';return;}
+        rows.forEach(function(w){
+          var tr=document.createElement("tr");
+          tr.innerHTML='<td>semana de '+w.wk.slice(8,10)+"/"+w.wk.slice(5,7)+"/"+w.wk.slice(0,4)+'</td><td class="num">'+w.n+'</td><td class="num">'+fmt(w.runKm)+' km</td><td class="num">'+fmtMin(w.runMin)+'</td><td class="num">'+fmtElev(w.elev)+'</td><td class="num">'+fmt(w.totalKm)+' km</td>';
+          tb.appendChild(tr);
+        });
+      }
       var YEARS=[2020,2021,2022,2023,2024,2025,2026];
       var YEAR_RUN=[[2020,15,124,"7:30"],[2021,151,1237.9,"6:26"],[2022,129,838.5,"6:09"],[2023,75,456,"6:33"],[2024,73,388.9,"7:01"],[2025,115,645.5,"6:55"],[2026,97,655.9,"7:39"]];
       var selected={2020:true,2021:true,2022:true,2023:true,2024:true,2025:true,2026:true};
@@ -1725,7 +1767,32 @@
           else if(r.activity_type==='hike'){d.trailKm+=km;d.totalKm+=km;}
         });
         var keys=Object.keys(byMonth).sort();
-        MONTHS=keys.map(function(k){var d=byMonth[k];return {ym:k,year:d.year,n:d.n,runKm:d.runKm,pace:d.runM?d.runSec*1000/d.runM:null,totalKm:d.totalKm,otherKm:0,walkKm:d.walkKm,trailKm:d.trailKm};});Object.keys(RUNS_BY_MONTH).forEach(function(k){RUNS_BY_MONTH[k].sort(function(a,b){return String(b.started_at).localeCompare(String(a.started_at));});});
+        MONTHS=keys.map(function(k){var d=byMonth[k];return {ym:k,year:d.year,n:d.n,runKm:d.runKm,pace:d.runM?d.runSec*1000/d.runM:null,totalKm:d.totalKm,otherKm:0,walkKm:d.walkKm,trailKm:d.trailKm};});
+        var byWeek={};
+        rows.filter(function(r){return r.source==='strava';}).forEach(function(r){
+          if(r.activity_type!=='run'&&r.activity_type!=='walk'&&r.activity_type!=='hike')return;
+          var ds=String(r.started_at).slice(0,10).split('-'), dt=new Date(+ds[0],+ds[1]-1,+ds[2]);
+          dt.setDate(dt.getDate()-((dt.getDay()+6)%7));
+          var wk=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);
+          var w=byWeek[wk]||(byWeek[wk]={wk:wk,year:dt.getFullYear(),n:0,runKm:0,runMin:0,elev:0,totalKm:0});
+          var km=Number(r.distance_m||0)/1000;
+          w.totalKm+=km;w.elev+=Number(r.elevation_m||0);
+          if(r.activity_type==='run'){w.n++;w.runKm+=km;w.runMin+=Number(r.moving_seconds||0)/60;}
+        });
+        WEEKS=[];
+        var wkYears={};Object.keys(byWeek).forEach(function(k){wkYears[+k.slice(0,4)]=true;});
+        Object.keys(wkYears).sort().forEach(function(y){
+          var mons=Object.keys(byWeek).filter(function(k){return +k.slice(0,4)===+y;}).sort();
+          if(!mons.length)return;
+          var cur=new Date(+mons[0].slice(0,4),+mons[0].slice(5,7)-1,+mons[0].slice(8,10));
+          var end=new Date(+mons[mons.length-1].slice(0,4),+mons[mons.length-1].slice(5,7)-1,+mons[mons.length-1].slice(8,10));
+          while(cur<=end){
+            var k2=cur.getFullYear()+'-'+('0'+(cur.getMonth()+1)).slice(-2)+'-'+('0'+cur.getDate()).slice(-2);
+            var w2=byWeek[k2]||{wk:k2,year:+y,n:0,runKm:0,runMin:0,elev:0,totalKm:0};
+            WEEKS.push({wk:k2,year:+y,n:w2.n,runKm:Math.round(w2.runKm*10)/10,runMin:Math.round(w2.runMin),elev:Math.round(w2.elev),totalKm:Math.round(w2.totalKm*10)/10});
+            cur.setDate(cur.getDate()+7);
+          }
+        });Object.keys(RUNS_BY_MONTH).forEach(function(k){RUNS_BY_MONTH[k].sort(function(a,b){return String(b.started_at).localeCompare(String(a.started_at));});});
         var stravaRows=rows.filter(function(r){return r.source==='strava';}), appleRows=rows.filter(function(r){return r.source==='apple_health';});
         var totals={run:{n:0,m:0,sec:0,kcal:0,elev:0},walk:{n:0,m:0,sec:0,kcal:0,elev:0},hike:{n:0,m:0,sec:0,kcal:0,elev:0},other:{n:0,m:0,sec:0,kcal:0,elev:0}};
         stravaRows.forEach(function(r){var t=totals[r.activity_type]||totals.other;t.n++;t.m+=Number(r.distance_m||0);t.sec+=Number(r.moving_seconds||0);t.kcal+=Number(r.calories_kcal||0);t.elev+=Number(r.elevation_m||0);});
@@ -1742,8 +1809,11 @@
         YEARS=Array.from(new Set(MONTHS.map(function(d){return d.year;}))).sort();
         YEAR_RUN=YEARS.map(function(y){var a=MONTHS.filter(function(d){return d.year===y;}),n=a.reduce(function(t,d){return t+d.n;},0),km=a.reduce(function(t,d){return t+d.runKm;},0),sec=a.reduce(function(t,d){return t+(d.pace==null?0:d.pace*d.runKm*1000/1000);},0);return [y,n,km,paceFmt(km?sec/km:null)];});
         YEARS.forEach(function(y){selected[y]=true;});Object.keys(selected).forEach(function(y){if(YEARS.indexOf(+y)<0)delete selected[y];});
+        renderWeeklyLog();
         render();
       };
+      document.querySelectorAll("[data-weekyear]").forEach(function(b){b.addEventListener("click",function(){weekYear=+b.getAttribute("data-weekyear");renderWeeklyLog();});});
+      renderWeeklyLog();
       render();
     })();
     </script>
@@ -1992,14 +2062,14 @@
       var exView=document.getElementById('view-exercicios');
       if(exView){
         setup('view-exercicios', {
-          overview: [exView.querySelector('.totals'), exView.querySelector('.type-cards'), document.getElementById('exSourceNote'), byLabel(exView,'Gráfico de distância mês a mês e pace médio'), byLabel(exView,'Comparação ano a ano de corrida'), byLabel(exView,'Tabela mês a mês')],
+          overview: [exView.querySelector('.totals'), exView.querySelector('.type-cards'), document.getElementById('exSourceNote'), byLabel(exView,'Gráfico de distância mês a mês e pace médio'), byLabel(exView,'Comparação ano a ano de corrida'), byLabel(exView,'Tabela mês a mês'), byLabel(exView,'Log semanal')],
           heatmap: [byLabel(exView,'Mapa de calor de atividade')],
           records: [byLabel(exView,'Recordes e destaques'), byLabel(exView,'Melhores tempos por distância'), byLabel(exView,'Evolução do pace por ano e recordes por ano')],
           goals: [byLabel(exView,'Metas e projeção de corrida em 2026')],
           load: [byLabel(exView,'Monitor de carga semanal em 2026')],
           trails: [byLabel(exView,'Ranking das travessias')]
         }, {
-          overview:'Cartões, gráfico de distância e pace, comparação por ano e a tabela mês a mês.',
+          overview:'Cartões, gráfico de distância e pace, comparação por ano, a tabela mês a mês e o log semanal.',
           heatmap:'Mapa de calor dia a dia — quadradinhos de 12 px, com ano selecionável.',
           records:'Melhores tempos por distância, evolução do pace por ano e recordes por ano.',
           goals:'Metas e projeção de corrida em 2026.',
