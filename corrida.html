@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <script>
+      /* Tema inicial: usa o tema salvo antes; senao segue a preferencia do sistema. */
+      var savedTheme=null; try{savedTheme=localStorage.getItem('spms-theme');}catch(e){}
+      document.documentElement.dataset.theme = (savedTheme==='claro'||savedTheme==='escuro'||savedTheme==='midnight'||savedTheme==='navy') ? savedTheme : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro");
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Corrida — SPMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      [data-theme="claro"] { color-scheme: light; --bg: #eef0ec; --surface: #ffffff; --surface-2: #e3e7e1; --ink: #182119; --muted: #5b665c; --line: #d4dad2; --green: #178a4c; --amber: #c07f10; --red: #cf3524; --accent: #178a4c; }
+      [data-theme="escuro"] { color-scheme: dark; --bg: #0d100e; --surface: #161b17; --surface-2: #20261f; --ink: #edf2ec; --muted: #9aa79b; --line: #2b332c; --green: #3ecf7f; --amber: #f0b13e; --red: #ff6a55; --accent: #3ecf7f; }
+      [data-theme="midnight"] { color-scheme: dark; --bg: #04050a; --surface: #0a0d16; --surface-2: #12161f; --ink: #e9edf6; --muted: #8d97ab; --line: #1d2331; --green: #2fd67c; --amber: #f2b13e; --red: #ff6a55; --accent: #2fd67c; }
+      [data-theme="navy"] { color-scheme: dark; --bg: #081426; --surface: #0e1f3a; --surface-2: #152a4d; --ink: #eaf2fd; --muted: #9db4d4; --line: #23406e; --green: #35d489; --amber: #f2b13e; --red: #ff7a66; --accent: #35d489; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: Archivo, system-ui, sans-serif; }
+      a { color: var(--accent); }
+      .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+      .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+      .brand { font-weight: 800; font-size: 1.05rem; }
+      .brand small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; }
+      .back { font-size: .9rem; }
+      h1 { font-size: 1.5rem; margin: 4px 0 2px; }
+      .sub { color: var(--muted); margin: 0 0 18px; }
+      .cards { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; min-width: 120px; }
+      .card .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+      .card .val { font-family: "IBM Plex Mono", monospace; font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+      section { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+      section h2 { font-size: 1.05rem; margin: 0 0 4px; }
+      section .intro { color: var(--muted); font-size: .92rem; margin: 0 0 14px; }
+      table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+      th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+      th.num, td.num { text-align: right; font-family: "IBM Plex Mono", monospace; }
+      th { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+      tr.cur td { background: var(--surface-2); font-weight: 700; }
+      tr a { text-decoration: none; }
+      .note { color: var(--muted); font-size: .92rem; }
+      .err { color: var(--red); }
+      .login { max-width: 380px; margin: 80px auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+      .login h1 { font-size: 1.2rem; }
+      .login label { display: block; font-size: .88rem; margin: 12px 0 4px; }
+      .login input { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font: inherit; }
+      .login button { width: 100%; margin-top: 16px; padding: 11px; border: 0; border-radius: 9px; background: var(--green); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+      .login .err { min-height: 1.3em; font-size: .88rem; margin-top: 8px; }
+      .badge { display: inline-block; background: var(--green); color: #fff; border-radius: 8px; padding: 2px 10px; font-weight: 800; font-size: .85rem; }
+      svg.chart { width: 100%; height: auto; display: block; }
+      .chart-lbl { font-size: 11px; fill: var(--muted); font-family: "IBM Plex Mono", monospace; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="app">
+      <div class="top">
+        <div class="brand"><span class="badge">SPMS</span> Sistema Pessoal Marcelo Souza</div>
+        <a class="back" href="index.html">← Voltar ao painel</a>
+      </div>
+      <div id="content"><p class="note">Carregando…</p></div>
+    </div>
+    <script>
+      var SUPABASE_URL = "https://yefetoxfscoyrtktonnm.supabase.co";
+      var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllZmV0b3hmc2NveXJ0a3Rvbm5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTg1MTksImV4cCI6MjExMjIzNDUxOX0.MvirEXjm5YBKBj2YiUZcv7hZm7DEYmRsVWxAKzC03ps";
+      var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+      var content = document.getElementById('content');
+
+      function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+      function fmtKm(m){ return (Number(m||0)/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2}); }
+      function fmtTime(sec){ sec=Math.round(Number(sec||0)); var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60; return (h? h+':' + String(m).padStart(2,'0') : m) + ':' + String(s).padStart(2,'0'); }
+      function fmtPace(sPerKm){ if(sPerKm==null||!isFinite(sPerKm)) return '—'; var m=Math.floor(sPerKm/60), s=Math.round(sPerKm%60); if(s===60){m++;s=0;} return m+':'+String(s).padStart(2,'0'); }
+      function fmtDate(iso){ var d=new Date(iso); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}) + ' · ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+      function fmtElev(v){ if(v==null) return '—'; var n=Math.round(Number(v)); return (n>0?'+':'')+n+' m'; }
+
+      function showLogin(){
+        content.innerHTML = '<div class="login"><h1>Entrar para ver a corrida</h1><p class="note">Use seu e-mail e senha do painel.</p><form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" required><label for="pw">Senha</label><input id="pw" type="password" required><button type="submit">Entrar</button><div class="err" id="loginErr"></div></form></div>';
+        document.getElementById('loginForm').addEventListener('submit', async function(ev){
+          ev.preventDefault();
+          var err = document.getElementById('loginErr'); err.textContent = 'Entrando…';
+          var res = await client.auth.signInWithPassword({ email: document.getElementById('email').value.trim(), password: document.getElementById('pw').value });
+          if(res.error){ err.textContent = 'E-mail ou senha inválidos.'; return; }
+          load();
+        });
+      }
+
+      function lineChart(points, currentId){
+        // points: [{x: Date, y: pace s/km, id, label}] — y invertido: pace menor (mais rápido) fica em cima
+        var W=780, H=260, PL=52, PR=14, PT=14, PB=30;
+        var xs = points.map(function(p){ return p.x.getTime(); });
+        var ys = points.map(function(p){ return p.y; });
+        var x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs);
+        var y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys);
+        if(x1===x0) x1=x0+86400000;
+        var pad=(y1-y0)*0.15||10; y0-=pad; y1+=pad;
+        function X(t){ return PL + (t-x0)/(x1-x0)*(W-PL-PR); }
+        function Y(v){ return PT + (1-(v-y0)/(y1-y0))*(H-PT-PB); }
+        var d = points.map(function(p,i){ return (i?'L':'M') + X(p.x.getTime()).toFixed(1) + ' ' + Y(p.y).toFixed(1); }).join(' ');
+        var dots = points.map(function(p){
+          var cur = p.id===currentId;
+          return '<circle cx="'+X(p.x.getTime()).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="'+(cur?7:4)+'" fill="'+(cur?'#ffb340':'var(--accent)')+'" stroke="var(--surface)" stroke-width="2"><title>'+esc(p.label)+'</title></circle>';
+        }).join('');
+        var yTicks = [y0+ (y1-y0)*0.25, y0+(y1-y0)*0.5, y0+(y1-y0)*0.75].map(function(v){
+          return '<line x1="'+PL+'" y1="'+Y(v)+'" x2="'+(W-PR)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/><text class="chart-lbl" x="'+(PL-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fmtPace(v)+'</text>';
+        }).join('');
+        var xTicks = '';
+        if(points.length){
+          var first=points[0], last=points[points.length-1];
+          xTicks = '<text class="chart-lbl" x="'+X(first.x.getTime())+'" y="'+(H-8)+'" text-anchor="start">'+first.x.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})+'</text>'
+            + '<text class="chart-lbl" x="'+X(last.x.getTime())+'" y="'+(H-8)+'" text-anchor="end">'+last.x.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})+'</text>';
+        }
+        return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução do pace nas corridas da mesma rota">'
+          + yTicks + '<path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' + dots + xTicks + '</svg>'
+          + '<p class="note">Pace médio por corrida (min/km). Mais rápido fica mais alto no gráfico. O ponto laranja é esta corrida.</p>';
+      }
+
+      async function load(){
+        var params = new URLSearchParams(location.search);
+        var id = params.get('id');
+        if(!id){ content.innerHTML = '<p class="err">Nenhuma corrida informada.</p>'; return; }
+        var sess = await client.auth.getSession();
+        if(!sess.data.session){ showLogin(); return; }
+        content.innerHTML = '<p class="note">Carregando…</p>';
+        var act = await client.from('activities').select('*').eq('source','strava').eq('source_activity_id', String(id)).maybeSingle();
+        if(act.error || !act.data){ content.innerHTML = '<p class="err">Corrida não encontrada.</p>'; return; }
+        var a = act.data;
+        var sp = await client.from('activity_splits').select('*').eq('source_activity_id', String(id)).order('km_index');
+        var splits = sp.data || [];
+        var routeHtml = '';
+        if(a.route_key){
+          var hist = await client.from('activities').select('source_activity_id,started_at,distance_m,moving_seconds,avg_pace_s_per_km,name').eq('source','strava').eq('activity_type','run').eq('route_key', a.route_key).order('started_at');
+          var runs = (hist.data||[]).filter(function(r){ return r.avg_pace_s_per_km!=null; });
+          if(runs.length > 1){
+            var pts = runs.map(function(r){ return { x:new Date(r.started_at), y:Number(r.avg_pace_s_per_km), id:String(r.source_activity_id), label: fmtDate(r.started_at)+' · '+fmtPace(r.avg_pace_s_per_km)+'/km' }; });
+            var rowsHtml = runs.map(function(r){
+              var cur = String(r.source_activity_id)===String(id);
+              return '<tr'+(cur?' class="cur"':'')+'><td><a href="corrida.html?id='+encodeURIComponent(r.source_activity_id)+'">'+fmtDate(r.started_at)+'</a></td><td class="num">'+fmtKm(r.distance_m)+'</td><td class="num">'+fmtTime(r.moving_seconds)+'</td><td class="num">'+fmtPace(Number(r.avg_pace_s_per_km))+'</td></tr>';
+            }).join('');
+            routeHtml = '<section><h2>Desempenho nesta rota ao longo do tempo</h2><p class="intro">'+runs.length+' corridas registradas nesta rota (todo o histórico, não só este mês).</p>'
+              + lineChart(pts, String(id))
+              + '<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th class="num">Km</th><th class="num">Tempo</th><th class="num">Pace médio</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div></section>';
+          } else {
+            routeHtml = '<section><h2>Desempenho nesta rota ao longo do tempo</h2><p class="note">Esta é a primeira corrida registrada nesta rota.</p></section>';
+          }
+        } else {
+          routeHtml = '<section><h2>Desempenho nesta rota ao longo do tempo</h2><p class="note">Esta corrida ainda não tem rota identificada.</p></section>';
+        }
+        var splitsHtml;
+        if(splits.length){
+          var rows = splits.map(function(sp2, i){
+            var kmLabel = sp2.distance_m >= 999 ? String(sp2.km_index) : fmtKm(sp2.distance_m);
+            return '<tr><td>'+kmLabel+'</td><td class="num">'+fmtPace(Number(sp2.pace_s_per_km))+' /km</td><td class="num">'+fmtElev(sp2.elev_delta_m)+'</td></tr>';
+          }).join('');
+          splitsHtml = '<section><h2>Parciais</h2><p class="intro">Ritmo e elevação a cada quilômetro (tempo decorrido).</p><table><thead><tr><th>Km</th><th class="num">Ritmo</th><th class="num">Elev.</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+        } else {
+          splitsHtml = '<section><h2>Parciais</h2><p class="note">Sem dados de GPS para esta corrida, então não há parciais por km.</p></section>';
+        }
+        content.innerHTML =
+          '<h1>'+esc(a.name||'Corrida')+'</h1><p class="sub">'+fmtDate(a.started_at)+'</p>'
+          + '<div class="cards">'
+          + '<div class="card"><div class="lbl">Distância</div><div class="val">'+fmtKm(a.distance_m)+' km</div></div>'
+          + '<div class="card"><div class="lbl">Tempo</div><div class="val">'+fmtTime(a.moving_seconds)+'</div></div>'
+          + '<div class="card"><div class="lbl">Pace médio</div><div class="val">'+fmtPace(Number(a.avg_pace_s_per_km))+' /km</div></div>'
+          + '<div class="card"><div class="lbl">Elevação</div><div class="val">'+fmtElev(a.elevation_m)+'</div></div>'
+          + '</div>'
+          + splitsHtml + routeHtml;
+        document.title = (a.name||'Corrida') + ' — SPMS';
+      }
+      load();
+    </script>
+  </body>
+</html>
