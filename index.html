@@ -1728,8 +1728,10 @@
           else {count=range.days||14;start=new Date(progToday());start.setDate(start.getDate()-(count-1));}
           for(i=0;i<count;i++){d=new Date(start);d.setDate(d.getDate()+i);add(progISO(d),progDs(d),d.getMonth());}
         } else if(range.mode==='week'){
-          var cm=progMonday(progToday());
-          for(i=11;i>=0;i--){d=new Date(cm);d.setDate(d.getDate()-7*i);add(progISO(d),MN[d.getMonth()].toUpperCase(),d.getMonth());}
+          var ws,we;
+          if(progState.period==='custom'&&range.from){ws=progMonday(range.from);we=progMonday(range.to);}
+          else {we=progMonday(progToday());ws=new Date(we);ws.setDate(ws.getDate()-7*11);}
+          for(d=new Date(ws);d<=we;d.setDate(d.getDate()+7)){add(progISO(d),MN[d.getMonth()].toUpperCase(),d.getMonth());}
         } else {
           var first=PROGRESS.length?PROGRESS[0][0].slice(0,7):'2020-04';
           var last=PROGRESS.length?PROGRESS[PROGRESS.length-1][0].slice(0,7):progISO(progToday()).slice(0,7);
