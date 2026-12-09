@@ -829,7 +829,7 @@
         </svg>
         <div class="legend">
           <span><i></i> Uso medido</span>
-          <span id="evolProjLegend"><i class="dash"></i> Projeção no ritmo médio do ciclo (~15,3%/dia)</span>
+          <span id="evolProjLegend"><i class="dash"></i> Projeção no ritmo recente (~15,3%/dia, últimas 24h)</span>
           <span><i class="lim"></i> Limite semanal (100%)</span>
         </div>
       </section>
@@ -1480,7 +1480,7 @@
       (function () {
         var RESET = new Date("2026-12-11T21:04:00-03:00");
         var NOW_USE = 41;         // % já usado (leitura de 07/12/2026 às 13:15)
-        var AVG_PACE = 15.3;      // ritmo médio do ciclo desde 04/12, % ao dia
+        var AVG_PACE = 15.3;      // ritmo recente, % ao dia (fallback embutido; o banco atualiza ao logar)
         function daysLeft() {
           var ms = RESET - new Date();
           return Math.max(0, ms / 86400000);
@@ -1626,9 +1626,7 @@
           });
           if(merged.length<2)return;
           var lastP=merged[merged.length-1];
-          var daysSince=Math.max(0.1,(now-start)/86400000);
-          var pace=NOW_USE/daysSince;
-          var projEnd=lastP.v+pace*Math.max(0,(end-lastP.t)/86400000);
+          var projEnd=projectedAt(AVG_PACE);
           var yMax=projEnd>100?Math.ceil(projEnd/10)*10:100;
           var X0=52,X1=616,Y0=195;
           function X(d){return X0+(d-start)/(end-start)*(X1-X0);}
@@ -1659,7 +1657,7 @@
           s+='<text x="'+X(end).toFixed(1)+'" y="222" text-anchor="middle">'+dm(end)+' · renova</text>';
           svg.innerHTML=s;
           svg.setAttribute("aria-label","Gráfico: uso subiu de 0 por cento em 4 de dezembro para "+Math.round(lastP.v)+" por cento em "+dm(lastP.t)+", com projeção de "+Math.round(projEnd)+" por cento em "+dm(end));
-          var lg=document.getElementById("evolProjLegend");if(lg)lg.innerHTML='<i class="dash"></i> Projeção no ritmo médio do ciclo (~'+fmtBR(pace)+'%/dia)';
+          var lg=document.getElementById("evolProjLegend");if(lg)lg.innerHTML='<i class="dash"></i> Projeção no ritmo recente (~'+fmtBR(AVG_PACE)+'%/dia, últimas 24h)';
         }
         window.__setDbMuseData = function(snapshot, allSnaps){
           if(!snapshot)return;
