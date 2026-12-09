@@ -283,6 +283,8 @@
           + '<div class="card"><div class="lbl">Tempo</div><div class="val">'+fmtTime(a.moving_seconds)+'</div></div>'
           + '<div class="card"><div class="lbl">Pace médio</div><div class="val">'+fmtPace(Number(a.avg_pace_s_per_km))+' /km</div></div>'
           + '<div class="card"><div class="lbl">Elevação</div><div class="val">'+fmtElev(a.elevation_m)+'</div></div>'
+          + ((a.hr_avg_bpm!=null) ? '<div class="card"><div class="lbl">FC média</div><div class="val">'+Math.round(Number(a.hr_avg_bpm))+' bpm</div></div>' : '')
+          + ((a.hr_max_bpm!=null) ? '<div class="card"><div class="lbl">FC máx</div><div class="val">'+Math.round(Number(a.hr_max_bpm))+' bpm</div></div>' : '')
           + '</div>'
           + splitsHtml + routeHtml;
         document.title = (a.name||'Corrida') + ' — SPMS';
