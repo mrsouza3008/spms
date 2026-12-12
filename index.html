@@ -99,6 +99,11 @@ main{padding:24px 28px 90px;max-width:1180px;width:100%;margin:0 auto}
 .pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .pagehead p{margin:3px 0 0;color:var(--muted)}
 .period{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:7px 12px;font-weight:600;font-size:12.5px}
+.period-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.period-ctl select,.period-ctl input{padding:8px 10px;font-size:13px}
+.period-ctl input[type=month]{width:158px}.period-ctl input[type=date]{width:148px}
+.period-ctl .period-lbl{font-size:12px;color:var(--muted);font-weight:600}
+@media(max-width:760px){.period-ctl{justify-content:flex-start;width:100%}.period-ctl select{flex:1;min-width:150px}}
 section.view{display:none} section.view.on{display:block}
 .subview{display:none;margin-top:16px} .subview.on{display:block}
 .bottombar{display:none}
@@ -203,7 +208,9 @@ var state={view:"inicio",sub:{uso:"consumo",ex:"geral",saude:"geral",ferr:"catal
   exYear:null,heatYear:null,heatDay:null,actType:"all",actQuery:"",actSel:null,actWeek:null,
   recMode:"trechos",recSel:null,metaKm:+(localStorage.getItem("spms-meta-km")||750),
   progType:"run",progWeeks:12,cargaType:"all",saudeYear:null,sonoYear:null,corYear:null,
-  covYear:null,ferrFilter:"todas",compCat:"imagem",cenario:null,analise:"sono-pace"};
+  covYear:null,ferrFilter:"todas",compCat:"imagem",cenario:null,analise:"sono-pace",
+  period:{mode:"last12",year:null,month:null,from:null,to:null}};
+/* padrão ao abrir: último ano inteiro; a escolha vale pela sessão */
 var FAVS=[]; try{FAVS=JSON.parse(localStorage.getItem("spms-favs")||'["chatgpt","gemini","muse"]');}catch(e){}
 
 /* ================= utilidades ================= */
@@ -232,7 +239,107 @@ function actKm(a){return Number(a.distance_m||0)/1000;}
 function actDate(a){return String(a.started_at).slice(0,10);}
 function yearsOf(rows,dateFn){var s={};rows.forEach(function(r){s[+String(dateFn(r)).slice(0,4)]=1;});return Object.keys(s).map(Number).sort();}
 function kpi(lbl,val,sub,color){return '<div class="card kpi"><div class="lbl">'+(color?'<span style="width:3px;height:14px;border-radius:2px;background:'+color+';display:inline-block"></span>':"")+esc(lbl)+'</div><div class="val">'+val+'</div><div class="sub">'+sub+'</div></div>';}
-function emptyState(msg){return '<div class="empty">'+esc(msg)+'</div>';}
+function emptyState(msg){return '<div class="empty">'+esc(msg)+"</div>";}
+
+/* ================= filtro de período (Exercícios e Saúde) =================
+   Um único período compartilhado pelas duas áreas. Padrão: último ano
+   inteiro = últimos 12 meses até hoje. Modos: last12 | year | month |
+   custom | all. Período anterior = janela imediatamente anterior de
+   mesma duração. */
+var MONTHS_FULL=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+var MONTHS_SHORT=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+function monthLabel(ym){return MONTHS_FULL[+ym.slice(5,7)-1]+"/"+ym.slice(0,4);}
+function monthShort(ym){return MONTHS_SHORT[+ym.slice(5,7)-1]+"/"+ym.slice(0,4);}
+function periodRange(earliest){
+  var per=state.period,today=new Date(),to=dstr(today),from,label;
+  if(per.mode==="year"&&per.year){
+    from=per.year+"-01-01";to=per.year+"-12-31";label=String(per.year);
+  }else if(per.mode==="month"&&per.month){
+    var y=+per.month.slice(0,4),m=+per.month.slice(5,7);
+    from=per.month+"-01";to=dstr(new Date(y,m,0));label=monthLabel(per.month);
+  }else if(per.mode==="custom"&&per.from&&per.to){
+    from=per.from<per.to?per.from:per.to;to=per.from<per.to?per.to:per.from;
+    label=fmtDate(from)+"–"+fmtDate(to);
+  }else if(per.mode==="all"){
+    from=earliest||"1900-01-01";label="Todo o histórico";
+  }else{ /* last12: últimos 12 meses até hoje */
+    var start=new Date(today.getFullYear()-1,today.getMonth(),today.getDate()+1);
+    from=dstr(start);
+    label="Último ano · "+monthShort(from.slice(0,7))+"–"+monthShort(to.slice(0,7));
+  }
+  var days=Math.round((parseD(to)-parseD(from))/864e5)+1;
+  return {from:from,to:to,label:label,days:days,mode:per.mode};
+}
+function prevRange(r){
+  var to=dstr(addDays(parseD(r.from),-1));
+  var from=dstr(addDays(parseD(to),-(r.days-1)));
+  return {from:from,to:to,days:r.days,label:fmtDate(from)+"–"+fmtDate(to)};
+}
+function inRange(dateStr,r){var d=String(dateStr).slice(0,10);return d>=r.from&&d<=r.to;}
+function filterRange(rows,dateFn,r){return rows.filter(function(x){return inRange(dateFn(x),r);});}
+function earliestOf(rows,dateFn){
+  var min=null;rows.forEach(function(x){var d=String(dateFn(x)).slice(0,10);
+    if(d&&(!min||d<min))min=d;});return min;
+}
+/* baldes de tempo p/ gráficos: semanais em períodos curtos, mensais nos demais */
+function timeBuckets(r){
+  var out=[],today=dstr(new Date());
+  if(r.days<=45){
+    var start=parseD(r.from);
+    while(dstr(start)<=r.to){
+      var end=addDays(start,6);if(dstr(end)>r.to)end=parseD(r.to);
+      out.push({from:dstr(start),to:dstr(end),label:fmtDateShort(dstr(start)),
+        tip:"Semana de "+fmtDate(dstr(start))});
+      start=addDays(end,1);
+    }
+  }else{
+    var cur=r.from.slice(0,7),last=r.to.slice(0,7);
+    while(cur<=last){
+      var y=+cur.slice(0,4),m=+cur.slice(5,7);
+      var mFrom=cur+"-01",mTo=dstr(new Date(y,m,0));
+      out.push({from:mFrom<r.from?r.from:mFrom,to:mTo>r.to?r.to:mTo,
+        label:MONTHS_SHORT[m-1]+"/"+String(y).slice(2),ym:cur,tip:monthLabel(cur)});
+      var nm=new Date(y,m,1);cur=dstr(nm).slice(0,7);
+    }
+  }
+  return out;
+}
+function savePeriod(){/* estado da sessão; ao reabrir volta ao último ano */}
+function setPeriodMode(mode){
+  var per=state.period;per.mode=mode;var today=new Date();
+  if(mode==="year"&&!per.year)per.year=today.getFullYear();
+  if(mode==="month"&&!per.month)per.month=dstr(today).slice(0,7);
+  if(mode==="custom"&&(!per.from||!per.to)){
+    per.to=dstr(today);per.from=dstr(addDays(today,-89));}
+  savePeriod();render();
+}
+function setPeriodField(field,value){
+  if(field==="year")state.period.year=+value;
+  else state.period[field]=value;
+  savePeriod();render();
+}
+function periodControl(years){
+  var per=state.period;
+  var modes=[["last12","Último ano"],["year","Ano específico"],["month","Mês específico"],
+    ["custom","Período personalizado"],["all","Todo o histórico"]];
+  var html='<div class="period-ctl" role="group" aria-label="Filtro de período">'
+    +'<select onchange="setPeriodMode(this.value)" aria-label="Tipo de período">'
+    +modes.map(function(m){return '<option value="'+m[0]+'"'+(per.mode===m[0]?" selected":"")+">"+m[1]+"</option>";}).join("")
+    +"</select>";
+  if(per.mode==="year"){
+    html+='<select onchange="setPeriodField(\'year\',this.value)" aria-label="Ano">'
+      +years.slice().reverse().map(function(y){
+        return '<option value="'+y+'"'+(y===per.year?" selected":"")+">"+y+"</option>";}).join("")
+      +"</select>";
+  }else if(per.mode==="month"){
+    html+='<input type="month" value="'+(per.month||"")+'" onchange="setPeriodField(\'month\',this.value)" aria-label="Mês">';
+  }else if(per.mode==="custom"){
+    html+='<input type="date" value="'+(per.from||"")+'" onchange="setPeriodField(\'from\',this.value)" aria-label="Data inicial">'
+      +'<span class="period-lbl">até</span>'
+      +'<input type="date" value="'+(per.to||"")+'" onchange="setPeriodField(\'to\',this.value)" aria-label="Data final">';
+  }
+  return html+"</div>";
+}
 
 /* gráficos SVG simples, clicáveis */
 function barChart(items,opts){
@@ -264,6 +371,15 @@ function lineChart(series,opts){
   for(var g=0;g<=3;g++){var v=min+(max-min)*g/3,y=Y(v);
     s+='<line class="grid-l" x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(padL-5)+'" y="'+(y+3)+'" text-anchor="end">'+(opts.yFmt?opts.yFmt(v):fmt(v))+'</text>';}
   series.forEach(function(sr){
+    if(sr.area){
+      var ad="",ptsA=sr.pts.map(function(p,i){return p.y==null?null:[X(i),Y(p.y)];}).filter(Boolean);
+      if(ptsA.length>1){
+        ad="M"+ptsA[0][0].toFixed(1)+" "+Y(opts.min!=null?opts.min:min).toFixed(1)+" ";
+        ptsA.forEach(function(pt){ad+="L"+pt[0].toFixed(1)+" "+pt[1].toFixed(1)+" ";});
+        ad+="L"+ptsA[ptsA.length-1][0].toFixed(1)+" "+Y(opts.min!=null?opts.min:min).toFixed(1)+" Z";
+        s+='<path d="'+ad+'" fill="'+sr.color+'" opacity="0.13" stroke="none"/>';
+      }
+    }
     var d="",started=false;
     sr.pts.forEach(function(p,i){if(p.y==null){started=false;return;}d+=(started?"L":"M")+X(i).toFixed(1)+" "+Y(p.y).toFixed(1)+" ";started=true;});
     s+='<path d="'+d+'" fill="none" stroke="'+sr.color+'" stroke-width="2.2" '+(sr.dash?'stroke-dasharray="6 4"':"")+'/>';
@@ -474,84 +590,94 @@ function usoCenarios(u){
 function viewEx(){
   var acts=stravaActs();
   var years=yearsOf(acts,actDate);
-  if(!state.exYear)state.exYear=years[years.length-1];
   var subs=[["geral","Visão geral"],["calendario","Calendário"],["recordes","Recordes"],["metas","Metas"],["carga","Carga"],["progresso","Progresso"],["atividades","Atividades"]];
   var titles={geral:["Visão geral","Strava · corrida, caminhada e trilha"],calendario:["Calendário de atividades","Escolha um dia para explorar o seu histórico."],
     recordes:["Recordes e melhores tempos","Trechos calculados por GPS · não são marcas oficiais"],metas:["Metas e projeções","Defina seus próprios objetivos e veja seu avanço."],
     carga:["Carga semanal","Volume por semana · segunda a domingo"],progresso:["Progresso","Veja a evolução por modalidade e janela de tempo."],
     atividades:["Atividades","Histórico detalhado · lista, mês ou semana"]};
   var t=titles[state.sub.ex];
-  var yearSel='<select onchange="state.exYear=+this.value;state.heatYear=+this.value;render()" aria-label="Ano">'
-    +years.slice().reverse().map(function(y){return '<option value="'+y+'"'+(y===state.exYear?" selected":"")+">"+y+"</option>";}).join("")+"</select>";
-  var html=pageHead("Exercícios / "+t[0],t[0],t[1],yearSel)+tabsHtml("ex",subs);
+  var html=pageHead("Exercícios / "+t[0],t[0],t[1],periodControl(years))+tabsHtml("ex",subs);
   var fn={geral:exGeral,calendario:exCalendario,recordes:exRecordes,metas:exMetas,carga:exCarga,progresso:exProgresso,atividades:exAtividades}[state.sub.ex];
   return html+fn(acts);
 }
+
 function exGeral(acts){
-  var y=state.exYear,inYear=acts.filter(function(a){return +actDate(a).slice(0,4)===y;});
-  var km=sum(inYear,actKm),sec=sum(inYear,function(a){return a.moving_seconds||0;});
-  var elev=sum(inYear,function(a){return Number(a.elevation_m||0);});
-  var months=["J","F","M","A","M","J","J","A","S","O","N","D"];
-  var byMonth=months.map(function(_,m){
-    var rows=inYear.filter(function(a){return +actDate(a).slice(5,7)===m+1;});
+  var r=periodRange(earliestOf(acts,actDate));
+  var inPer=filterRange(acts,actDate,r);
+  var km=sum(inPer,actKm),sec=sum(inPer,function(a){return a.moving_seconds||0;});
+  var elev=sum(inPer,function(a){return Number(a.elevation_m||0);});
+  var buckets=timeBuckets(r);
+  var byBucket=buckets.map(function(b){
+    var rows=inPer.filter(function(a){var d=actDate(a);return d>=b.from&&d<=b.to;});
     return {run:sum(rows.filter(function(a){return a.activity_type==="run";}),actKm),
       walk:sum(rows.filter(function(a){return a.activity_type==="walk";}),actKm),
       hike:sum(rows.filter(function(a){return a.activity_type==="hike";}),actKm),n:rows.length};});
   /* barras empilhadas por modalidade via SVG próprio */
-  var maxM=Math.max.apply(null,byMonth.map(function(m){return m.run+m.walk+m.hike;}).concat([1]))*1.15;
-  var W=720,H=210,padL=34,padB=22,padT=12,bw=(W-padL-8)/12;
-  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Distância mensal por modalidade">';
+  var maxM=Math.max.apply(null,byBucket.map(function(m){return m.run+m.walk+m.hike;}).concat([1]))*1.15;
+  var W=720,H=210,padL=34,padB=22,padT=12,bw=(W-padL-8)/Math.max(buckets.length,1);
+  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Distância por período e modalidade">';
   for(var g=0;g<=3;g++){var yy=padT+(H-padT-padB)*g/3;
     svg+='<line class="grid-l" x1="'+padL+'" x2="'+(W-4)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(padL-5)+'" y="'+(yy+3)+'" text-anchor="end">'+fmt(maxM*(1-g/3))+'</text>';}
-  byMonth.forEach(function(m,i){
+  byBucket.forEach(function(m,i){
     var x=padL+i*bw+bw*0.2,w=bw*0.6,base=H-padB;
     [["run",m.run],["walk",m.walk],["hike",m.hike]].forEach(function(seg){
       var h=(H-padT-padB)*(seg[1]/maxM);if(h<=0)return;
-      svg+='<rect x="'+x+'" y="'+(base-h)+'" width="'+w+'" height="'+h+'" fill="'+TYPE_COLOR[seg[0]]+'" style="cursor:pointer" onclick="openMonth('+y+','+(i+1)+')"><title>'+months[i]+"/"+y+" · "+TYPE[seg[0]]+": "+fmt1(seg[1])+" km</title></rect>";
+      svg+='<rect x="'+x+'" y="'+(base-h)+'" width="'+w+'" height="'+h+'" fill="'+TYPE_COLOR[seg[0]]+'" style="cursor:pointer" onclick="openBucket(\''+buckets[i].from+'\',\''+buckets[i].to+'\')"><title>'+buckets[i].tip+" · "+TYPE[seg[0]]+": "+fmt1(seg[1])+" km</title></rect>";
       base-=h;});
-    svg+='<text x="'+(x+w/2)+'" y="'+(H-7)+'" text-anchor="middle">'+months[i]+"</text>";});
+    if(buckets.length<=14||i%Math.ceil(buckets.length/12)===0)
+      svg+='<text x="'+(x+w/2)+'" y="'+(H-7)+'" text-anchor="middle">'+buckets[i].label+"</text>";});
   svg+="</svg>";
   var dist=["run","walk","hike"].map(function(tp){
-    var rows=inYear.filter(function(a){return a.activity_type===tp;});
+    var rows=inPer.filter(function(a){return a.activity_type===tp;});
     return {tp:tp,km:sum(rows,actKm),n:rows.length};});
-  var pacePts=months.map(function(_,m){
-    var rows=inYear.filter(function(a){return a.activity_type==="run"&&+actDate(a).slice(5,7)===m+1;});
+  var pacePts=buckets.map(function(b){
+    var rows=inPer.filter(function(a){var d=actDate(a);
+      return a.activity_type==="run"&&d>=b.from&&d<=b.to;});
     var meters=sum(rows,function(a){return Number(a.distance_m||0);});
     var secs=sum(rows,function(a){return a.moving_seconds||0;});
-    return {y:meters>0?secs/(meters/1000):null,tip:months[m]+"/"+y+" · pace "+(meters>0?fmtPace(secs/(meters/1000)):"—")+" · "+rows.length+" corridas"};});
+    return {y:meters>0?secs/(meters/1000):null,tip:b.tip+" · pace "+(meters>0?fmtPace(secs/(meters/1000)):"—")+" · "+rows.length+" corridas"};});
+  var paceLabels=buckets.map(function(b,i){
+    return (buckets.length<=14||i%Math.ceil(buckets.length/12)===0)?b.label:"";});
   return '<div class="grid g4" style="margin-top:16px">'
-    +kpi("Distância",fmt(km)+" km","Todas as modalidades em "+y,"#0e7c6b")
-    +kpi("Atividades",fmt(inYear.length),"No período","#37659c")
+    +kpi("Distância",fmt(km)+" km","Todas as modalidades · "+r.label,"#0e7c6b")
+    +kpi("Atividades",fmt(inPer.length),"No período","#37659c")
     +kpi("Em movimento",fmt(sec/3600)+" h","Tempo total","#6554b9")
     +kpi("Elevação",fmt(elev)+" m","Ganho acumulado","#b8621b")+"</div>"
     +'<div class="grid" style="margin-top:14px;grid-template-columns:1.7fr 1fr">'
-    +'<div class="card"><h3>Distância mensal</h3><div class="small muted">km por modalidade · clique num mês para abrir as atividades</div>'+svg
+    +'<div class="card"><h3>Distância '+(r.days<=45?"semanal":"mensal")+'</h3><div class="small muted">km por modalidade · '+r.label+' · clique para abrir as atividades</div>'+svg
     +'<div class="legend"><span><i style="background:#0e7c6b"></i>Corrida</span><span><i style="background:#37659c"></i>Caminhada</span><span><i style="background:#b8621b"></i>Trilha</span></div></div>'
-    +'<div class="card"><h3>Distribuição</h3><div class="small muted">Total por tipo em '+y+"</div>"
+    +'<div class="card"><h3>Distribuição</h3><div class="small muted">Total por tipo · '+r.label+"</div>"
     +dist.map(function(d){return '<div style="margin:13px 0"><div class="spread"><b>'+TYPE[d.tp]+'</b><span class="muted small">'+fmt(d.km)+" km · "+d.n+' atividades</span></div><div class="bar" style="margin-top:5px"><i style="width:'+(km?d.km/km*100:0)+'%;background:'+TYPE_COLOR[d.tp]+'"></i></div></div>';}).join("")
     +"</div></div>"
-    +'<div class="card" style="margin-top:14px"><h3>Pace médio de corrida</h3><div class="small muted">min/km · menor valor representa maior velocidade · ponderado por distância</div>'
-    +lineChart([{pts:pacePts,color:"#6554b9"}],{labels:months,yFmt:function(v){return fmtPace(v).replace("/km","");},label:"Pace médio mensal"})+"</div>";
+    +'<div class="card" style="margin-top:14px"><h3>Pace médio de corrida</h3><div class="small muted">min/km · menor valor representa maior velocidade · ponderado por distância · '+r.label+'</div>'
+    +lineChart([{pts:pacePts,color:"#6554b9"}],{labels:paceLabels,yFmt:function(v){return fmtPace(v).replace("/km","");},label:"Pace médio do período"})+"</div>";
 }
-function openMonth(y,m){state.actWeek=null;state.actQuery=y+"-"+pad(m);go("ex","atividades");}
+function openBucket(from,to){
+  state.actWeek=null;state.actQuery="";
+  state.period={mode:"custom",year:state.period.year,month:state.period.month,from:from,to:to};
+  savePeriod();go("ex","atividades");
+}
+
 function exCalendario(acts){
-  var y=state.heatYear||state.exYear;state.heatYear=y;
-  var inYear=acts.filter(function(a){return +actDate(a).slice(0,4)===y;});
-  var byDay={};inYear.forEach(function(a){var d=actDate(a);byDay[d]=(byDay[d]||0)+actKm(a);});
+  var r=periodRange(earliestOf(acts,actDate));
+  /* mapa de calor é anual por natureza: mostra o ano do fim do período,
+     com os dias fora do período apagados e não clicáveis */
+  var y=+r.to.slice(0,4);
+  var inPer=filterRange(acts,actDate,r);
+  var byDay={};inPer.forEach(function(a){var d=actDate(a);byDay[d]=(byDay[d]||0)+actKm(a);});
   var days=Object.keys(byDay);
-  var km=sum(inYear,actKm);
-  /* maior sequência de dias ativos */
+  var km=sum(inPer,actKm);
   var sorted=days.slice().sort(),streak=0,best=0,prev=null;
   sorted.forEach(function(d){if(prev&&((parseD(d)-parseD(prev))/864e5)===1)streak++;else streak=1;best=Math.max(best,streak);prev=d;});
   var jan1=new Date(y,0,1),start=mondayOf(jan1),cells=[];
   for(var i=0;i<371;i++){var d=addDays(start,i);if(d.getFullYear()>y&&i>360)break;cells.push(d);}
   function shade(v){if(!v)return"var(--card2)";if(v<=3)return"#bfe3d8";if(v<=6)return"#7cc7b2";if(v<=10)return"#35a184";if(v<=20)return"#0e7c6b";return"#084c40";}
   var heat='<div class="heat">'+cells.map(function(d){
-    var ds=dstr(d),v=byDay[ds]||0,inY=d.getFullYear()===y;
-    return '<button '+(inY?'onclick="state.heatDay=\''+ds+'\';render()"':"disabled")+' class="'+(state.heatDay===ds?"sel":"")+'" style="background:'+(inY?shade(v):"transparent")+'" title="'+fmtDate(ds)+(v?": "+fmt1(v)+" km":": sem atividade")+'" aria-label="'+fmtDate(ds)+'"></button>';}).join("")+"</div>";
+    var ds=dstr(d),v=byDay[ds]||0,inY=d.getFullYear()===y,inP=inRange(ds,r);
+    return '<button '+(inY&&inP?'onclick="state.heatDay=\''+ds+'\';render()"':"disabled")+' class="'+(state.heatDay===ds?"sel":"")+'" style="background:'+(inY&&inP?shade(v):"transparent")+'" title="'+fmtDate(ds)+(inP?(v?": "+fmt1(v)+" km":": sem atividade"):" · fora do período")+'" aria-label="'+fmtDate(ds)+'"></button>';}).join("")+"</div>";
   var sel=state.heatDay,detail="";
-  if(sel){
-    var rows=inYear.filter(function(a){return actDate(a)===sel;});
+  if(sel&&inRange(sel,r)){
+    var rows=inPer.filter(function(a){return actDate(a)===sel;});
     detail='<div class="card" style="margin-top:14px"><h3>Dia selecionado · '+fmtDate(sel)+'</h3><div class="small muted">'
       +(rows.length?rows.length+" atividades · "+fmt1(sum(rows,actKm))+" km":"Nenhuma atividade registrada neste dia.")+"</div>"
       +(rows.length?'<div class="scroll-x"><table><thead><tr><th>Modalidade</th><th>Distância</th><th>Tempo</th><th>Pace</th></tr></thead><tbody>'
@@ -559,10 +685,10 @@ function exCalendario(acts){
         +"</tbody></table></div>":"")+"</div>";
   }
   return '<div class="grid g3" style="margin-top:16px">'
-    +kpi("Dias ativos",fmt(days.length),"Em "+y,"#0e7c6b")
-    +kpi("Maior sequência",best+" dias","Registros consecutivos","#37659c")
+    +kpi("Dias ativos",fmt(days.length),r.label,"#0e7c6b")
+    +kpi("Maior sequência",best+" dias","Registros consecutivos no período","#37659c")
     +kpi("Distância média",days.length?fmt1(km/days.length)+" km":"—","Por dia ativo","#b8621b")+"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Mapa de calor</h3><div class="small muted">Distância total por dia · '+y+' · toque num dia para ver o detalhe</div>'
+    +'<div class="card" style="margin-top:14px"><h3>Mapa de calor · '+y+'</h3><div class="small muted">Distância total por dia · período: '+r.label+' · dias fora do período ficam apagados · toque num dia para ver o detalhe</div>'
     +'<div style="margin-top:12px">'+heat+"</div>"
     +'<div class="legend"><span>0 km</span><span><i style="background:#bfe3d8"></i>Até 3</span><span><i style="background:#7cc7b2"></i>3–6</span><span><i style="background:#35a184"></i>6–10</span><span><i style="background:#0e7c6b"></i>10–20</span><span><i style="background:#084c40"></i>20+</span></div></div>'
     +detail;
@@ -607,7 +733,8 @@ function exRecordes(acts){
       +"</tbody></table></div>"+recordDetail()
       +'<div class="note" style="margin-top:12px">O trecho de 1 km em 03:31 (16/01/2022) foi descartado por falha de GPS; o recorde válido é 04:28. “Sem trecho” = nenhuma corrida da janela alcançou a distância comparável.</div></div>';
   }
-  return '<div class="grid g3" style="margin-top:16px">'
+  return '<div class="note" style="margin-top:16px">Recordes são históricos e não mudam com o filtro de período — a tabela “Por ano” já traz cada ano separadamente.</div>'
+    +'<div class="grid g3" style="margin-top:14px">'
     +kpi("Maior corrida",maior?fmt1(actKm(maior))+" km":"—",maior?"em "+fmtDate(actDate(maior)):"","#0e7c6b")
     +kpi("Melhor ano",bestYear?fmt(byYear[bestYear])+" km":"—",bestYear?"corrida em "+bestYear:"","#37659c")
     +kpi("Melhor pace anual",bestPaceYear?fmtPace(paceYear[bestPaceYear].s/(paceYear[bestPaceYear].m/1000)):"—",
@@ -625,7 +752,9 @@ function recordDetail(){
     +(b.note?"<br>"+esc(b.note):"")+"</div>";
 }
 function exMetas(acts){
-  var y=state.exYear,runs=acts.filter(function(a){return a.activity_type==="run";});
+  var r=periodRange(earliestOf(acts,actDate));
+  var y=+r.to.slice(0,4);state.metaYear=y;
+  var runs=acts.filter(function(a){return a.activity_type==="run";});
   var inYear=runs.filter(function(a){return +actDate(a).slice(0,4)===y;});
   var done=sum(inYear,actKm),meta=state.metaKm;
   var now=new Date(),yearStart=new Date(y,0,1),yearEnd=new Date(y,11,31);
@@ -646,7 +775,7 @@ function exMetas(acts){
     return {y:done+rate*days,tip:"Projeção: "+fmt(done+rate*days)+" km"};});}
   var months=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
   return '<div class="card" style="margin-top:16px"><div class="spread"><div><h3>Meta anual de corrida</h3>'
-    +'<div class="small muted">Meta de '+fmt(meta)+" km em "+y+" · definida neste aparelho (ainda não salva no banco)</div></div>"
+    +'<div class="small muted">Meta de '+fmt(meta)+" km em "+y+" · ano do fim do período selecionado ("+r.label+") · definida neste aparelho (ainda não salva no banco)</div></div>"
     +'<span class="tag '+(done>=meta?"tag-ok":"tag-info")+'">'+fmt1(done/meta*100).replace(".",",")+'% feito</span></div>'
     +'<div style="font-size:34px;font-weight:800;margin:8px 0 2px">'+fmt(done)+' <span class="muted" style="font-size:16px;font-weight:600">/ '+fmt(meta)+' km</span></div>'
     +'<div class="bar"><i style="width:'+Math.min(done/meta*100,100)+'%"></i></div>'
@@ -666,7 +795,7 @@ function editMeta(){
   openModal('<h2>Editar meta</h2><p class="muted small">Defina um objetivo para acompanhar no painel. Por enquanto a meta fica salva só neste aparelho.</p>'
     +'<label>Modalidade</label><input value="Corrida" disabled>'
     +'<label>Indicador</label><input value="Distância (km)" disabled>'
-    +'<label>Período</label><input value="Ano de '+state.exYear+'" disabled>'
+    +'<label>Período</label><input value="Ano de '+(state.metaYear||new Date().getFullYear())+'" disabled>'
     +'<label>Valor da meta (km)</label><input type="number" id="metaInput" min="1" step="10" value="'+state.metaKm+'">'
     +'<div class="rowflex" style="margin-top:10px">'+[500,750,1000].map(function(v){
         return '<button class="chip" onclick="document.getElementById(\'metaInput\').value='+v+'">'+v+" km</button>";}).join("")+"</div>"
@@ -674,55 +803,68 @@ function editMeta(){
     +'<button class="btn btn-primary" onclick="saveMeta()">Salvar meta</button></div>');
 }
 function saveMeta(){var v=+$("#metaInput").value;if(v>0){state.metaKm=v;localStorage.setItem("spms-meta-km",v);}closeModal();render();}
-function weeklySeries(acts,nWeeks,type){
-  var thisMon=mondayOf(new Date()),out=[];
+
+function weeklySeries(acts,nWeeks,type,endDate){
+  var anchor=endDate?parseD(endDate):new Date();
+  var thisMon=mondayOf(anchor),out=[];
   for(var i=nWeeks-1;i>=0;i--){
     var mon=addDays(thisMon,-7*i),sun=addDays(mon,6);
     var rows=acts.filter(function(a){var d=actDate(a);
       return d>=dstr(mon)&&d<=dstr(sun)&&(type==="all"||a.activity_type===type);});
     out.push({mon:mon,km:sum(rows,actKm),runKm:sum(rows.filter(function(a){return a.activity_type==="run";}),actKm),
       n:rows.length,sec:sum(rows,function(a){return a.moving_seconds||0;}),
-      elev:sum(rows,function(a){return Number(a.elevation_m||0);}),partial:i===0});
+      elev:sum(rows,function(a){return Number(a.elevation_m||0);}),partial:i===0&&dstr(sun)>=dstr(new Date())});
   }
   return out;
 }
+
 function exCarga(acts){
-  var weeks=weeklySeries(acts,13,state.cargaType);
-  var cur=weeks[weeks.length-1],prev4=weeks.slice(-5,-1);
+  var r=periodRange(earliestOf(acts,actDate));
+  var endCap=r.to<dstr(new Date())?r.to:dstr(new Date());
+  /* semanas que intersectam o período (no mínimo 4, no máximo 52) + 4 de base */
+  var nShow=Math.min(52,Math.max(4,Math.ceil(r.days/7)));
+  var weeks=weeklySeries(acts,nShow+4,state.cargaType,endCap);
+  var shown=weeks.slice(4);
+  var cur=shown[shown.length-1],prev4=weeks.slice(-5,-1);
   var media4=sum(prev4,function(w){return w.km;})/4;
   var variacao=media4>0?(cur.km-media4)/media4*100:null;
-  var bars=weeks.slice(1).map(function(w,i){return {v:+w.km.toFixed(1),label:"S"+(i+1),
+  var bars=shown.map(function(w,i){return {v:+w.km.toFixed(1),
+    label:(shown.length<=14||i%Math.ceil(shown.length/12)===0)?"S"+(i+1):"",
     color:w.partial?"#7cc7b2":"#0e7c6b",
     tip:"Semana de "+fmtDateShort(dstr(w.mon))+": "+fmt1(w.km)+" km"+(w.partial?" (parcial)":""),
     onclick:"openWeek('"+dstr(w.mon)+"')"};});
   var rows=weeks.slice().reverse().map(function(w,i,arr){
     var base=arr.slice(i+1,i+5);var m4=base.length===4?sum(base,function(x){return x.km;})/4:null;
     var v=m4>0?(w.km-m4)/m4*100:null;
-    return '<tr class="clickable" onclick="openWeek(\''+dstr(w.mon)+'\')"><td><b>'+fmtDateShort(dstr(w.mon))+"</b>"+(w.partial?' <span class="tag tag-info">parcial</span>':"")+"</td><td>"+fmt1(w.km)+"</td><td>"+fmt1(w.runKm)+"</td><td>"+(m4!=null?fmt1(m4):"—")+"</td><td>"
+    var inP=dstr(addDays(w.mon,6))>=r.from&&dstr(w.mon)<=r.to;
+    return '<tr class="clickable" onclick="openWeek(\''+dstr(w.mon)+'\')"><td><b>'+fmtDateShort(dstr(w.mon))+"</b>"+(w.partial?' <span class="tag tag-info">parcial</span>':"")+(inP?"":' <span class="tag tag-info">base</span>')+"</td><td>"+fmt1(w.km)+"</td><td>"+fmt1(w.runKm)+"</td><td>"+(m4!=null?fmt1(m4):"—")+"</td><td>"
       +(v==null?"—":'<span class="tag '+(v>20?"tag-warn":"tag-info")+'">'+(v>0?"+":"")+fmt(v)+"%</span>")+"</td></tr>";}).join("");
   return '<div class="rowflex" style="margin-top:16px">'
     +[["all","Todas"],["run","Corrida"],["walk","Caminhada"],["hike","Trilha"]].map(function(t){
       return '<button class="chip'+(state.cargaType===t[0]?" on":"")+'" onclick="state.cargaType=\''+t[0]+'\';render()">'+t[1]+"</button>";}).join("")
-    +'<span class="period" style="margin-left:auto">Últimas 12 sem.</span></div>'
+    +'<span class="period" style="margin-left:auto">'+r.label+" · "+nShow+" sem.</span></div>"
     +'<div class="grid g3" style="margin-top:14px">'
-    +kpi("Semana atual",fmt1(cur.km)+" km","Parcial até hoje · "+cur.n+" atividades","#0e7c6b")
-    +kpi("Média 4 semanas",fmt1(media4)+" km","Semanas completas anteriores","#37659c")
+    +kpi("Última semana do período",fmt1(cur.km)+" km",(cur.partial?"Parcial até hoje · ":"Semana de "+fmtDateShort(dstr(cur.mon))+" · ")+cur.n+" atividades","#0e7c6b")
+    +kpi("Média 4 semanas",fmt1(media4)+" km","Semanas completas anteriores a ela","#37659c")
     +kpi("Variação",variacao!=null?(variacao>0?"+":"")+fmt(variacao)+"%":"—",
         variacao!=null?(cur.km-media4>=0?"+":"")+fmt1(cur.km-media4)+" km sobre a base":"base zerada","#b8621b")
     +"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Quilometragem semanal</h3><div class="small muted">Referência tracejada: média das quatro anteriores · clique numa semana</div>'
+    +'<div class="card" style="margin-top:14px"><h3>Quilometragem semanal</h3><div class="small muted">Referência tracejada: média das quatro anteriores à última semana · clique numa semana</div>'
     +barChart(bars,{ref:media4,refLabel:"Média 4 semanas: "+fmt1(media4)+" km",label:"Carga semanal"})+"</div>"
     +'<div class="card" style="margin-top:14px"><div class="spread"><h3>Detalhamento semanal</h3><span class="tag tag-warn">Só variações &gt;20% em destaque</span></div>'
-    +'<div class="small muted">Todas as semanas · sinal de variação descritivo, não é recomendação de treino</div>'
-    +'<div class="scroll-x"><table><thead><tr><th>Semana</th><th>Km total</th><th>Km corrida</th><th>Média 4 sem.</th><th>Variação</th></tr></thead><tbody>'
+    +'<div class="small muted">Semanas do período + 4 de base para a média móvel · sinal de variação descritivo, não é recomendação de treino</div>'
+    +'<div class="scroll-x" style="max-height:480px;overflow-y:auto"><table><thead><tr><th>Semana</th><th>Km total</th><th>Km corrida</th><th>Média 4 sem.</th><th>Variação</th></tr></thead><tbody>'
     +rows+"</tbody></table></div></div>";
 }
+
 function exProgresso(acts){
+  var r=periodRange(earliestOf(acts,actDate));
   var n=state.progWeeks;
-  var cur=weeklySeries(acts,n,state.progType);
-  var thisMon=mondayOf(new Date());
+  var endCap=r.to<dstr(new Date())?r.to:dstr(new Date());
+  var cur=weeklySeries(acts,n,state.progType,endCap);
+  var anchorMon=mondayOf(parseD(endCap));
   var prev=[];for(var i=2*n-1;i>=n;i--){
-    var mon=addDays(thisMon,-7*i),sun=addDays(mon,6);
+    var mon=addDays(anchorMon,-7*i),sun=addDays(mon,6);
     var rows=acts.filter(function(a){var d=actDate(a);
       return d>=dstr(mon)&&d<=dstr(sun)&&(state.progType==="all"||a.activity_type===state.progType);});
     prev.push({mon:mon,km:sum(rows,actKm),n:rows.length,sec:sum(rows,function(a){return a.moving_seconds||0;}),
@@ -730,19 +872,23 @@ function exProgresso(acts){
   function tot(ws,f){return sum(ws,f);}
   function delta(a,b){return b>0?((a-b)/b*100):null;}
   function dTxt(d){return d==null?"sem base anterior":(d>0?"+":"")+fmt(d)+"% vs. período anterior";}
-  var W=720,H=210,padL=34,padB=22,padT=12;
-  var max=Math.max.apply(null,cur.map(function(w){return w.km;}).concat(prev.map(function(w){return w.km;})).concat([1]))*1.15;
-  var bw=(W-padL-8)/n;
-  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução por semana">';
-  for(var g=0;g<=3;g++){var yy=padT+(H-padT-padB)*g/3;
-    svg+='<line class="grid-l" x1="'+padL+'" x2="'+(W-4)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(padL-5)+'" y="'+(yy+3)+'" text-anchor="end">'+fmt(max*(1-g/3))+'</text>';}
-  cur.forEach(function(w,i){
-    var x=padL+i*bw;
-    var h1=(H-padT-padB)*(w.km/max),h2=(H-padT-padB)*(prev[i].km/max);
-    svg+='<rect x="'+(x+bw*0.08)+'" y="'+(H-padB-h2)+'" width="'+(bw*0.36)+'" height="'+Math.max(h2,1)+'" rx="2" fill="#b9c9d2"><title>Período anterior · sem. de '+fmtDateShort(dstr(prev[i].mon))+": "+fmt1(prev[i].km)+" km</title></rect>";
-    svg+='<rect x="'+(x+bw*0.5)+'" y="'+(H-padB-h1)+'" width="'+(bw*0.36)+'" height="'+Math.max(h1,1)+'" rx="2" fill="#0e7c6b" style="cursor:pointer" onclick="openWeek(\''+dstr(w.mon)+'\')"><title>Semana de '+fmtDateShort(dstr(w.mon))+": "+fmt1(w.km)+" km</title></rect>";
-    svg+='<text x="'+(x+bw/2)+'" y="'+(H-7)+'" text-anchor="middle">S'+(i+1)+"</text>";});
-  svg+="</svg>";
+  /* gráfico em linhas estilo Strava: atual verde com área, anterior cinza */
+  var curPts=cur.map(function(w,i){
+    return {y:+w.km.toFixed(1),
+      tip:"S"+(i+1)+" · semana de "+fmtDateShort(dstr(w.mon))+": "+fmt1(w.km)+" km"
+        +" · anterior (sem. de "+fmtDateShort(dstr(prev[i].mon))+"): "+fmt1(prev[i].km)+" km"
+        +(w.partial?" · semana parcial":""),
+      onclick:"openWeek('"+dstr(w.mon)+"')"};});
+  var prevPts=prev.map(function(w,i){
+    return {y:+w.km.toFixed(1),
+      tip:"S"+(i+1)+" · período anterior, semana de "+fmtDateShort(dstr(w.mon))+": "+fmt1(w.km)+" km"
+        +" · atual: "+fmt1(cur[i].km)+" km"};});
+  var labels=cur.map(function(w,i){return "S"+(i+1);});
+  var svg=lineChart([
+      {pts:prevPts,color:"#9db4c0"},
+      {pts:curPts,color:"#0e7c6b",area:true,dots:true}
+    ],{labels:labels,min:0,h:230,yFmt:function(v){return fmt(v);},label:"Evolução por semana em linhas"});
+  var winLabel=fmtDateShort(dstr(cur[0].mon))+"–"+fmtDateShort(dstr(addDays(cur[n-1].mon,6)));
   return '<div class="rowflex" style="margin-top:16px">'
     +[["run","Corrida"],["walk","Caminhada"],["hike","Trilha"],["all","Todas"]].map(function(t){
       return '<button class="chip'+(state.progType===t[0]?" on":"")+'" onclick="state.progType=\''+t[0]+'\';render()">'+t[1]+"</button>";}).join("")
@@ -754,12 +900,14 @@ function exProgresso(acts){
     +kpi("Elevação",fmt(tot(cur,function(w){return w.elev;}))+" m",dTxt(delta(tot(cur,function(w){return w.elev;}),tot(prev,function(w){return w.elev;}))),"#b8621b")
     +kpi("Atividades",fmt(tot(cur,function(w){return w.n;})),dTxt(delta(tot(cur,function(w){return w.n;}),tot(prev,function(w){return w.n;}))),"#6554b9")
     +"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Evolução por semana</h3><div class="small muted">Distância (km) · período atual × anterior de mesma duração</div>'
-    +svg+'<div class="legend"><span><i style="background:#0e7c6b"></i>Período atual</span><span><i style="background:#b9c9d2"></i>Período anterior</span></div>'
-    +'<div class="note" style="margin-top:10px">A janela anterior usa o mesmo número de dias. A semana atual é parcial; compare com esse cuidado.</div></div>';
+    +'<div class="card" style="margin-top:14px"><h3>Evolução por semana</h3><div class="small muted">Distância (km) · últimas '+n+' semanas até o fim do período ('+r.label+') · '+winLabel+' × janela anterior de mesma duração · toque num ponto</div>'
+    +svg+'<div class="legend"><span><i style="background:#0e7c6b"></i>Período atual</span><span><i style="background:#9db4c0"></i>Período anterior</span></div>'
+    +'<div class="note" style="margin-top:10px">A janela anterior usa o mesmo número de semanas, imediatamente antes. Se a última semana ainda está em andamento, ela é parcial; compare com esse cuidado.</div></div>';
 }
 function exAtividades(acts){
+  var r=periodRange(earliestOf(acts,actDate));
   var rows=acts.slice().sort(function(a,b){return String(b.started_at).localeCompare(String(a.started_at));});
+  if(!state.actWeek)rows=filterRange(rows,actDate,r);
   if(state.actWeek){
     var mon=parseD(state.actWeek),sun=addDays(mon,6);
     rows=rows.filter(function(a){var d=actDate(a);return d>=state.actWeek&&d<=dstr(sun);});
@@ -781,7 +929,7 @@ function exAtividades(acts){
       return '<button class="chip'+(state.actType===t[0]?" on":"")+'" onclick="state.actType=\''+t[0]+'\';render()">'+t[1]+"</button>";}).join("")
     +(state.actWeek?'<button class="chip on" onclick="state.actWeek=null;render()">Semana de '+fmtDateShort(state.actWeek)+" ✕</button>":"")
     +'</div><div class="grid" style="margin-top:14px;grid-template-columns:1.5fr 1fr;align-items:start">'
-    +'<div class="card"><h3>Atividades do período</h3><div class="small muted">'+total+" atividades"+(total>120?" · mostrando as 120 mais recentes":"")+' · clique numa linha</div>'
+    +'<div class="card"><h3>Atividades do período</h3><div class="small muted">'+(state.actWeek?"Semana selecionada":r.label)+" · "+total+" atividades"+(total>120?" · mostrando as 120 mais recentes":"")+' · clique numa linha</div>'
     +(rows.length?'<div class="scroll-x" style="max-height:560px;overflow-y:auto"><table><thead><tr><th>Data</th><th>Tipo</th><th>Km</th><th>Pace</th></tr></thead><tbody>'+list+"</tbody></table></div>"
       :emptyState("Nada encontrado com esses filtros."))+"</div>"
     +'<div class="card" id="actDetail">'+detail+"</div></div>";
@@ -821,6 +969,14 @@ async function loadSplits(sourceId){
   }catch(e){box.innerHTML='<div class="note">Não foi possível carregar as parciais agora.</div>';}
 }
 /* ================= tela: Saúde ================= */
+function saudeEarliest(){
+  var cands=[earliestOf(DB.sleep,function(s){return s.night_date;}),
+    earliestOf(DB.steps,function(s){return s.day;}),
+    earliestOf(DB.heart,function(h){return h.day;}),
+    earliestOf(DB.weight,function(w){return String(w.measured_at).slice(0,10);})]
+    .filter(Boolean).sort();
+  return cands[0]||null;
+}
 function viewSaude(){
   var subs=[["geral","Visão geral"],["sono","Sono"],["coracao","Coração"],["passos","Passos"],["peso","Peso"],["analises","Análises"],["cobertura","Cobertura"]];
   var titles={geral:["Visão geral","Apple Health e registros de peso · interpretação descritiva"],
@@ -831,163 +987,202 @@ function viewSaude(){
     analises:["Análises cruzadas","Explore associações entre métricas, sem concluir causa."],
     cobertura:["Cobertura e qualidade","Entenda quais dados sustentam os indicadores."]};
   var t=titles[state.sub.saude];
-  var years=yearsOf(DB.sleep,function(s){return s.night_date;});
-  if(!state.saudeYear)state.saudeYear=years[years.length-1];
-  var yearSel='<select onchange="state.saudeYear=+this.value;render()" aria-label="Ano">'
-    +years.slice().reverse().map(function(y){return '<option value="'+y+'"'+(y===state.saudeYear?" selected":"")+">"+y+"</option>";}).join("")+"</select>";
-  var html=pageHead("Saúde / "+t[0],t[0],t[1],yearSel)+tabsHtml("saude",subs);
+  var years=yearsOf(DB.sleep.concat(DB.steps),function(s){return s.night_date||s.day;});
+  var html=pageHead("Saúde / "+t[0],t[0],t[1],periodControl(years))+tabsHtml("saude",subs);
   var fn={geral:saudeGeral,sono:saudeSono,coracao:saudeCoracao,passos:saudePassos,peso:saudePeso,analises:saudeAnalises,cobertura:saudeCobertura}[state.sub.saude];
   return html+fn();
 }
+
 function saudeGeral(){
-  var sl=last30Sleep(),st=last30Steps();
-  var cut=dstr(addDays(new Date(),-30));
-  var heart=DB.heart.filter(function(h){return h.day>=cut&&h.resting_bpm!=null;});
+  var r=periodRange(saudeEarliest());
+  var sl=filterRange(DB.sleep.filter(function(s){return s.in_bed_seconds;}),
+    function(s){return s.night_date;},r);
+  var st=filterRange(DB.steps,function(s){return s.day;},r);
+  var heart=filterRange(DB.heart.filter(function(h){return h.resting_bpm!=null;}),
+    function(h){return h.day;},r);
   var sleepMed=median(sl.map(function(s){return s.in_bed_seconds/3600;}));
   var heartMed=median(heart.map(function(h){return Number(h.resting_bpm);}));
   var stepsMed=median(st.map(function(s){return s.steps;}));
-  var w=DB.weight.slice().sort(function(a,b){return String(b.measured_at).localeCompare(String(a.measured_at));})[0];
+  var weights=filterRange(DB.weight,function(w){return String(w.measured_at).slice(0,10);},r)
+    .slice().sort(function(a,b){return String(b.measured_at).localeCompare(String(a.measured_at));});
+  var w=weights[0];
+  function sample(vals){ /* sparkline legível mesmo em períodos longos */
+    if(vals.length<=60)return vals;
+    var step=vals.length/60,out=[];
+    for(var i=0;i<60;i++)out.push(vals[Math.floor(i*step)]);
+    return out;
+  }
   function card(lbl,val,sub,vals,color,sub2){
     return '<div class="card kpi"><div class="lbl"><span style="width:3px;height:14px;border-radius:2px;background:'+color+';display:inline-block"></span>'+lbl+"</div>"
-      +spark(vals,color)+'<div class="val">'+val+'</div><div class="sub">'+sub+'</div>'
+      +spark(sample(vals),color)+'<div class="val">'+val+'</div><div class="sub">'+sub+'</div>'
       +'<button class="chip" style="margin-top:10px" onclick="setSub(\'saude\',\''+sub2+'\')">Ver detalhe ›</button></div>';}
-  var cov=[["Sono",sl.length,30,"#6554b9"],["FC",heart.length,30,"#b03a3a"],["Passos",st.length,30,"#0e7c6b"]];
+  var expected=Math.min(r.days,Math.max(1,Math.round((Math.min(parseD(r.to),new Date())-parseD(r.from))/864e5)+1));
+  var cov=[["Sono",sl.length,"#6554b9"],["FC",heart.length,"#b03a3a"],["Passos",st.length,"#0e7c6b"]];
   return '<div class="grid g2" style="margin-top:16px">'
-    +card("Sono na cama",sleepMed?fmtDur(sleepMed*3600):"—","Mediana · "+sl.length+" noites (30 dias)",
+    +card("Sono na cama",sleepMed?fmtDur(sleepMed*3600):"—","Mediana · "+sl.length+" noites · "+r.label,
         sl.map(function(s){return s.in_bed_seconds/3600;}),"#6554b9","sono")
-    +card("FC mínima diária",heartMed?fmt(heartMed)+" bpm":"—","Mediana · "+heart.length+" dias (30 dias)",
+    +card("FC mínima diária",heartMed?fmt(heartMed)+" bpm":"—","Mediana · "+heart.length+" dias · "+r.label,
         heart.map(function(h){return Number(h.resting_bpm);}),"#b03a3a","coracao")
-    +card("Passos",stepsMed?fmt(stepsMed):"—","Mediana/dia · "+st.length+" dias (30 dias)",
+    +card("Passos",stepsMed?fmt(stepsMed):"—","Mediana/dia · "+st.length+" dias · "+r.label,
         st.map(function(s){return s.steps;}),"#0e7c6b","passos")
-    +card("Peso",w?fmt1(w.weight_kg).replace(".",",")+" kg":"—",w?"Última pesagem · "+fmtDate(String(w.measured_at).slice(0,10)):"",
-        DB.weight.slice(-30).map(function(x){return Number(x.weight_kg);}),"#37659c","peso")
+    +card("Peso",w?fmt1(w.weight_kg).replace(".",",")+" kg":"—",w?"Última pesagem do período · "+fmtDate(String(w.measured_at).slice(0,10)):"Sem pesagem no período",
+        weights.slice().reverse().map(function(x){return Number(x.weight_kg);}),"#37659c","peso")
     +"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Qualidade das fontes</h3><div class="small muted">Registros presentes nos últimos 30 dias</div>'
-    +cov.map(function(c){return '<div style="margin:12px 0"><div class="spread"><b>'+c[0]+'</b><span class="muted small">'+c[1]+"/"+c[2]+' dias</span></div><div class="bar" style="margin-top:5px"><i style="width:'+(c[1]/c[2]*100)+'%;background:'+c[3]+'"></i></div></div>';}).join("")
+    +'<div class="card" style="margin-top:14px"><h3>Qualidade das fontes</h3><div class="small muted">Registros presentes no período · '+r.label+" ("+expected+" dias)</div>"
+    +cov.map(function(c){return '<div style="margin:12px 0"><div class="spread"><b>'+c[0]+'</b><span class="muted small">'+c[1]+"/"+expected+' dias</span></div><div class="bar" style="margin-top:5px"><i style="width:'+Math.min(c[1]/expected*100,100)+'%;background:'+c[2]+'"></i></div></div>';}).join("")
     +'<button class="btn" onclick="setSub(\'saude\',\'cobertura\')">Detalhar cobertura</button></div>';
 }
+
 function saudeSono(){
-  var y=state.saudeYear;
-  var rows=DB.sleep.filter(function(s){return +s.night_date.slice(0,4)===y&&s.in_bed_seconds;});
+  var r=periodRange(saudeEarliest());
+  var rows=filterRange(DB.sleep.filter(function(s){return s.in_bed_seconds;}),
+    function(s){return s.night_date;},r);
   var med=median(rows.map(function(s){return s.in_bed_seconds/3600;}));
   var eff=median(rows.filter(function(s){return s.efficiency_pct!=null;}).map(function(s){return Number(s.efficiency_pct);}));
   var bedtimes=rows.filter(function(s){return s.bedtime;}).map(function(s){
     var d=new Date(s.bedtime);var mins=d.getHours()*60+d.getMinutes();return mins<720?mins+1440:mins;});
   var bedMed=median(bedtimes);
-  var months=["J","F","M","A","M","J","J","A","S","O","N","D"];
-  var pts=months.map(function(_,m){
-    var r=rows.filter(function(s){return +s.night_date.slice(5,7)===m+1;});
-    var v=median(r.map(function(s){return s.in_bed_seconds/3600;}));
-    return {y:v,tip:months[m]+"/"+y+" · mediana "+(v?fmtDur(v*3600):"sem dados")+" · "+r.length+" noites"};});
-  /* estágios: últimos 3 meses com dados */
+  var buckets=timeBuckets(r);
+  var pts=buckets.map(function(b){
+    var rr=rows.filter(function(s){return s.night_date>=b.from&&s.night_date<=b.to;});
+    var v=median(rr.map(function(s){return s.in_bed_seconds/3600;}));
+    return {y:v,tip:b.tip+" · mediana "+(v?fmtDur(v*3600):"sem dados")+" · "+rr.length+" noites"};});
+  var labels=buckets.map(function(b,i){
+    return (buckets.length<=14||i%Math.ceil(buckets.length/12)===0)?b.label:"";});
+  /* estágios: últimos 3 meses com dados dentro do período */
   var withStages=rows.filter(function(s){return s.deep_seconds!=null||s.rem_seconds!=null;});
   var lastMonths={};withStages.forEach(function(s){lastMonths[s.night_date.slice(0,7)]=1;});
   var lm=Object.keys(lastMonths).sort().slice(-3);
   var stageBars=lm.map(function(ym){
-    var r=withStages.filter(function(s){return s.night_date.slice(0,7)===ym;});
-    var deep=median(r.map(function(s){return (s.deep_seconds||0)/3600;}))||0;
-    var rem=median(r.map(function(s){return (s.rem_seconds||0)/3600;}))||0;
-    return {ym:ym,deep:deep,rem:rem,n:r.length};});
+    var rr=withStages.filter(function(s){return s.night_date.slice(0,7)===ym;});
+    var deep=median(rr.map(function(s){return (s.deep_seconds||0)/3600;}))||0;
+    var rem=median(rr.map(function(s){return (s.rem_seconds||0)/3600;}))||0;
+    return {ym:ym,deep:deep,rem:rem,n:rr.length};});
   var maxStage=Math.max.apply(null,stageBars.map(function(s){return Math.max(s.deep,s.rem);}).concat([1]));
-  var curMonthRows=rows.filter(function(s){return s.night_date.slice(0,7)===dstr(new Date()).slice(0,7);});
+  var lastMonthRows=rows.filter(function(s){return s.night_date.slice(0,7)===r.to.slice(0,7);});
   return '<div class="grid g3" style="margin-top:16px">'
-    +kpi("Tempo na cama",med?fmtDur(med*3600):"—","Mediana de "+rows.length+" noites em "+y,"#6554b9")
+    +kpi("Tempo na cama",med?fmtDur(med*3600):"—","Mediana de "+rows.length+" noites · "+r.label,"#6554b9")
     +kpi("Eficiência",eff!=null?fmt(eff)+"%":"—","Mediana das noites com medição","#0e7c6b")
     +kpi("Horário de deitar",bedMed!=null?pad(Math.floor(bedMed/60)%24)+":"+pad(Math.round(bedMed%60)):"—","Mediana das noites válidas","#37659c")
     +"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Duração ao longo do ano</h3><div class="small muted">Mediana mensal em horas · lacunas não são zero</div>'
-    +lineChart([{pts:pts,color:"#6554b9"}],{labels:months,yFmt:function(v){return fmt1(v).replace(".",",")+"h";},label:"Sono mensal"})+"</div>"
+    +'<div class="card" style="margin-top:14px"><h3>Duração no período</h3><div class="small muted">Mediana '+(r.days<=45?"semanal":"mensal")+' em horas · '+r.label+' · lacunas não são zero</div>'
+    +lineChart([{pts:pts,color:"#6554b9"}],{labels:labels,yFmt:function(v){return fmt1(v).replace(".",",")+"h";},label:"Sono no período"})+"</div>"
     +'<div class="grid g2" style="margin-top:14px">'
-    +'<div class="card"><h3>Estágios do sono</h3><div class="small muted">Mediana · apenas noites com estágios</div>'
+    +'<div class="card"><h3>Estágios do sono</h3><div class="small muted">Mediana · últimos meses com estágios no período</div>'
     +(stageBars.length?stageBars.map(function(s){
-        return '<div style="margin:12px 0"><b>'+s.ym+'</b> <span class="muted small">'+s.n+' noites</span>'
+        return '<div style="margin:12px 0"><b>'+monthLabel(s.ym)+'</b> <span class="muted small">'+s.n+' noites</span>'
           +'<div class="spread small" style="margin-top:6px"><span>Profundo</span><span>'+fmtDur(s.deep*3600)+'</span></div><div class="bar"><i style="width:'+(s.deep/maxStage*100)+'%;background:#6554b9"></i></div>'
           +'<div class="spread small" style="margin-top:6px"><span>REM</span><span>'+fmtDur(s.rem*3600)+'</span></div><div class="bar"><i style="width:'+(s.rem/maxStage*100)+'%;background:#9a8fd6"></i></div></div>';}).join("")
-      :emptyState("Sem estágios registrados neste ano."))
-    +'</div><div class="card"><h3>Qualidade do período</h3><div class="small muted">'+y+" · cobertura por mês na aba Cobertura</div>"
-    +'<p><span class="tag tag-ok">'+rows.length+" noites válidas em "+y+'</span></p>'
+      :emptyState("Sem estágios registrados no período."))
+    +'</div><div class="card"><h3>Qualidade do período</h3><div class="small muted">'+r.label+" · cobertura por mês na aba Cobertura</div>"
+    +'<p><span class="tag tag-ok">'+rows.length+" noites válidas no período</span></p>"
     +'<p class="small muted">Tempo na cama não é o mesmo que tempo dormindo; a eficiência compara os dois quando há medição. Sem noites válidas, nenhuma mediana é calculada.</p>'
-    +(curMonthRows.length?'<p class="small">Mês atual: <b>'+curMonthRows.length+" noites</b> registradas até agora.</p>":"")
+    +(lastMonthRows.length?'<p class="small">Último mês do período ('+monthLabel(r.to.slice(0,7))+'): <b>'+lastMonthRows.length+" noites</b> registradas.</p>":"")
     +"</div></div>";
 }
+
 function saudeCoracao(){
-  var y=state.saudeYear;
-  var heart=DB.heart.filter(function(h){return +h.day.slice(0,4)===y&&h.resting_bpm!=null;});
+  var r=periodRange(saudeEarliest());
+  var heart=filterRange(DB.heart.filter(function(h){return h.resting_bpm!=null;}),
+    function(h){return h.day;},r);
   var med=median(heart.map(function(h){return Number(h.resting_bpm);}));
-  var vo2=DB.vo2.slice().sort(function(a,b){return String(a.measured_at).localeCompare(String(b.measured_at));});
+  var vo2=filterRange(DB.vo2,function(v){return String(v.measured_at).slice(0,10);},r)
+    .slice().sort(function(a,b){return String(a.measured_at).localeCompare(String(b.measured_at));});
   var lastVo2=vo2[vo2.length-1];
-  var months=["J","F","M","A","M","J","J","A","S","O","N","D"];
-  var pts=months.map(function(_,m){
-    var r=heart.filter(function(h){return +h.day.slice(5,7)===m+1;});
-    var v=median(r.map(function(h){return Number(h.resting_bpm);}));
-    return {y:v,tip:months[m]+"/"+y+" · FC mínima mediana "+(v?fmt(v)+" bpm":"sem dados")+" · "+r.length+" dias"};});
+  var buckets=timeBuckets(r);
+  var pts=buckets.map(function(b){
+    var rr=heart.filter(function(h){return h.day>=b.from&&h.day<=b.to;});
+    var v=median(rr.map(function(h){return Number(h.resting_bpm);}));
+    return {y:v,tip:b.tip+" · FC mínima mediana "+(v?fmt(v)+" bpm":"sem dados")+" · "+rr.length+" dias"};});
+  var labels=buckets.map(function(b,i){
+    return (buckets.length<=14||i%Math.ceil(buckets.length/12)===0)?b.label:"";});
   var vo2Pts=vo2.map(function(v){return {y:Number(v.vo2max),tip:fmtDate(String(v.measured_at).slice(0,10))+": "+fmt(v.vo2max)+" ml/kg/min"};});
   var vo2Labels=vo2.map(function(v,i){return i===0||i===vo2.length-1?fmtDateShort(String(v.measured_at).slice(0,10)):"";});
-  var hrRuns=stravaActs().filter(function(a){return a.activity_type==="run"&&a.hr_avg_bpm!=null;})
+  var hrRuns=filterRange(stravaActs().filter(function(a){return a.activity_type==="run"&&a.hr_avg_bpm!=null;}),actDate,r)
     .sort(function(a,b){return String(b.started_at).localeCompare(String(a.started_at));});
   return '<div class="grid g3" style="margin-top:16px">'
-    +kpi("FC mínima diária",med?fmt(med)+" bpm":"—","Mediana de "+heart.length+" dias em "+y,"#b03a3a")
-    +kpi("VO₂ máx",lastVo2?fmt(lastVo2.vo2max):"—",lastVo2?"Última medição · "+fmtDate(String(lastVo2.measured_at).slice(0,10))+" · ml/kg/min":"sem medições","#37659c")
-    +kpi("Amostra VO₂",fmt(vo2.length)+" registros","Janela total do histórico","#6554b9")+"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>FC mínima diária · mediana mensal</h3><div class="small muted">bpm · linha interrompida quando não existe dado · proxy de repouso, não é FC de treino</div>'
-    +lineChart([{pts:pts,color:"#b03a3a"}],{labels:months,yFmt:function(v){return fmt(v);},label:"FC mensal"})+"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>VO₂ máx · medições individuais</h3><div class="small muted">ml/kg/min · estimado pelo dispositivo · sem tendência de longo prazo com amostra curta</div>'
-    +lineChart([{pts:vo2Pts,color:"#37659c",dots:true}],{labels:vo2Labels,yFmt:function(v){return fmt(v);},label:"VO2 max"})+"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>FC por corrida</h3><div class="small muted">Sessões do Apple Health casadas com corridas do Strava · '+hrRuns.length+' corridas com FC · FC mínima da corrida não disponível</div>'
+    +kpi("FC mínima diária",med?fmt(med)+" bpm":"—","Mediana de "+heart.length+" dias · "+r.label,"#b03a3a")
+    +kpi("VO₂ máx",lastVo2?fmt(lastVo2.vo2max):"—",lastVo2?"Última medição do período · "+fmtDate(String(lastVo2.measured_at).slice(0,10))+" · ml/kg/min":"sem medições no período","#37659c")
+    +kpi("Amostra VO₂",fmt(vo2.length)+" registros","No período selecionado","#6554b9")+"</div>"
+    +'<div class="card" style="margin-top:14px"><h3>FC mínima diária · mediana '+(r.days<=45?"semanal":"mensal")+'</h3><div class="small muted">bpm · '+r.label+' · linha interrompida quando não existe dado · proxy de repouso, não é FC de treino</div>'
+    +lineChart([{pts:pts,color:"#b03a3a"}],{labels:labels,yFmt:function(v){return fmt(v);},label:"FC no período"})+"</div>"
+    +'<div class="card" style="margin-top:14px"><h3>VO₂ máx · medições individuais</h3><div class="small muted">ml/kg/min · estimado pelo dispositivo · '+r.label+'</div>'
+    +(vo2Pts.length?lineChart([{pts:vo2Pts,color:"#37659c",dots:true}],{labels:vo2Labels,yFmt:function(v){return fmt(v);},label:"VO2 max"}):emptyState("Sem medições de VO₂ máx no período."))+"</div>"
+    +'<div class="card" style="margin-top:14px"><h3>FC por corrida</h3><div class="small muted">Sessões do Apple Health casadas com corridas do Strava · '+hrRuns.length+' corridas com FC no período · FC mínima da corrida não disponível</div>'
     +(hrRuns.length?'<div class="scroll-x"><table><thead><tr><th>Data</th><th>Distância</th><th>Pace</th><th>FC média</th><th>FC máx</th></tr></thead><tbody>'
       +hrRuns.map(function(a){return "<tr><td>"+fmtDate(actDate(a))+"</td><td>"+fmt1(actKm(a))+" km</td><td>"+fmtPace(a.avg_pace_s_per_km)+"</td><td>"+fmt(a.hr_avg_bpm)+" bpm</td><td>"+(a.hr_max_bpm!=null?fmt(a.hr_max_bpm)+" bpm":"—")+"</td></tr>";}).join("")
-      +"</tbody></table></div>":emptyState("Nenhuma corrida com FC casada ainda."))
+      +"</tbody></table></div>":emptyState("Nenhuma corrida com FC casada no período."))
     +"</div>";
 }
+
 function saudePassos(){
-  var st=last30Steps().slice().sort(function(a,b){return String(a.day).localeCompare(String(b.day));});
+  var r=periodRange(saudeEarliest());
+  var st=filterRange(DB.steps,function(s){return s.day;},r)
+    .slice().sort(function(a,b){return String(a.day).localeCompare(String(b.day));});
   var med=median(st.map(function(s){return s.steps;}));
   var avg=st.length?sum(st,function(s){return s.steps;})/st.length:null;
-  var bars=st.map(function(s){return {v:s.steps,label:+s.day.slice(8,10)%5===1?String(+s.day.slice(8,10)):"",
-    tip:fmtDate(s.day)+": "+fmt(s.steps)+" passos"};});
+  var expected=Math.max(1,Math.round((Math.min(parseD(r.to),new Date())-parseD(r.from))/864e5)+1);
+  var bars,chartTitle;
+  if(r.days<=62){
+    chartTitle="Passos por dia";
+    bars=st.map(function(s){return {v:s.steps,label:+s.day.slice(8,10)%5===1?String(+s.day.slice(8,10)):"",
+      tip:fmtDate(s.day)+": "+fmt(s.steps)+" passos"};});
+  }else{
+    chartTitle="Passos · mediana mensal";
+    bars=timeBuckets(r).map(function(b){
+      var rr=st.filter(function(s){return s.day>=b.from&&s.day<=b.to;});
+      var v=median(rr.map(function(s){return s.steps;}));
+      return {v:Math.round(v||0),label:b.label,
+        tip:b.tip+" · mediana "+(v?fmt(v):"sem dados")+" passos/dia · "+rr.length+" dias"};});
+  }
   var years=yearsOf(DB.steps,function(s){return s.day;});
   var annual=years.map(function(y){
-    var r=DB.steps.filter(function(s){return +s.day.slice(0,4)===y;});
-    return {v:Math.round(median(r.map(function(s){return s.steps;}))||0),label:String(y),
-      tip:y+" · mediana "+fmt(median(r.map(function(s){return s.steps;})))+" passos/dia · "+r.length+" dias",color:"#37659c"};});
+    var rr=DB.steps.filter(function(s){return +s.day.slice(0,4)===y;});
+    return {v:Math.round(median(rr.map(function(s){return s.steps;}))||0),label:String(y),
+      tip:y+" · mediana "+fmt(median(rr.map(function(s){return s.steps;})))+" passos/dia · "+rr.length+" dias",color:"#37659c"};});
   return '<div class="grid g3" style="margin-top:16px">'
-    +kpi("Mediana diária",med?fmt(med):"—",st.length+" dias observados (30 dias)","#0e7c6b")
+    +kpi("Mediana diária",med?fmt(med):"—",st.length+" dias observados · "+r.label,"#0e7c6b")
     +kpi("Média diária",avg?fmt(avg):"—","Somente dias válidos","#37659c")
-    +kpi("Dias registrados",st.length+"/30",fmt(st.length/30*100)+"% da janela","#b8621b")+"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Passos por dia</h3><div class="small muted">Valores ausentes ficam vazios; zero só para dia válido sem passos</div>'
-    +(bars.length?barChart(bars,{label:"Passos por dia"}):emptyState("Sem registros nos últimos 30 dias."))+"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Comparação anual</h3><div class="small muted">Mediana de passos por dia registrado</div>'
+    +kpi("Dias registrados",st.length+"/"+expected,fmt(Math.min(st.length/expected*100,100))+"% do período","#b8621b")+"</div>"
+    +'<div class="card" style="margin-top:14px"><h3>'+chartTitle+'</h3><div class="small muted">'+r.label+' · valores ausentes ficam vazios; zero só para dia válido sem passos</div>'
+    +(bars.length?barChart(bars,{label:"Passos no período"}):emptyState("Sem registros no período."))+"</div>"
+    +'<div class="card" style="margin-top:14px"><h3>Comparação anual</h3><div class="small muted">Mediana de passos por dia registrado · histórico completo, independente do filtro</div>'
     +barChart(annual,{label:"Passos por ano"})+"</div>";
 }
+
 function saudePeso(){
-  var w=DB.weight.slice().sort(function(a,b){return String(a.measured_at).localeCompare(String(b.measured_at));});
+  var r=periodRange(saudeEarliest());
+  var w=filterRange(DB.weight,function(x){return String(x.measured_at).slice(0,10);},r)
+    .slice().sort(function(a,b){return String(a.measured_at).localeCompare(String(b.measured_at));});
   var last=w[w.length-1];
-  var curMonth=dstr(new Date()).slice(0,7);
-  var monthRows=w.filter(function(x){return String(x.measured_at).slice(0,7)===curMonth;});
-  var monthMed=median(monthRows.map(function(x){return Number(x.weight_kg);}));
-  var last6=w.filter(function(x){return String(x.measured_at).slice(0,10)>=dstr(addDays(new Date(),-183));});
-  var byMonth={};last6.forEach(function(x){var ym=String(x.measured_at).slice(0,7);(byMonth[ym]=byMonth[ym]||[]).push(Number(x.weight_kg));});
-  var keys=Object.keys(byMonth).sort();
-  var pts=keys.map(function(k){var v=median(byMonth[k]);return {y:v,tip:k+" · mediana "+fmt1(v).replace(".",",")+" kg · "+byMonth[k].length+" pesagens"};});
-  var labels=keys.map(function(k){return k.slice(5,7)+"/"+k.slice(2,4);});
+  var periodMed=median(w.map(function(x){return Number(x.weight_kg);}));
+  var buckets=timeBuckets(r);
+  var pts=buckets.map(function(b){
+    var rr=w.filter(function(x){var d=String(x.measured_at).slice(0,10);
+      return d>=b.from&&d<=b.to;});
+    var v=median(rr.map(function(x){return Number(x.weight_kg);}));
+    return {y:v,tip:b.tip+" · mediana "+(v?fmt1(v).replace(".",",")+" kg":"sem pesagem")+" · "+rr.length+" pesagens"};});
+  var labels=buckets.map(function(b,i){
+    return (buckets.length<=14||i%Math.ceil(buckets.length/12)===0)?b.label:"";});
   var recent=w.slice(-8).reverse();
   return '<div class="grid g3" style="margin-top:16px">'
-    +kpi("Última pesagem",last?fmt1(last.weight_kg).replace(".",",")+" kg":"—",last?fmtDate(String(last.measured_at).slice(0,10))+" · planilha":"","#37659c")
-    +kpi("Mediana do mês",monthMed?fmt1(monthMed).replace(".",",")+" kg":"—",monthRows.length+" pesagens no mês atual","#0e7c6b")
-    +kpi("Registros",fmt(w.length),"Histórico total da planilha (aba 2024)","#6554b9")+"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Evolução do peso</h3><div class="small muted">kg · mediana mensal dos últimos 6 meses</div>'
-    +(pts.length?lineChart([{pts:pts,color:"#37659c"}],{labels:labels,yFmt:function(v){return fmt1(v).replace(".",",");},label:"Peso mensal"}):emptyState("Sem pesagens recentes."))
+    +kpi("Última pesagem",last?fmt1(last.weight_kg).replace(".",",")+" kg":"—",last?fmtDate(String(last.measured_at).slice(0,10))+" · planilha":"sem pesagem no período","#37659c")
+    +kpi("Mediana do período",periodMed?fmt1(periodMed).replace(".",",")+" kg":"—",w.length+" pesagens · "+r.label,"#0e7c6b")
+    +kpi("Registros",fmt(w.length),"No período · fonte: planilha Controle (aba 2024)","#6554b9")+"</div>"
+    +'<div class="card" style="margin-top:14px"><h3>Evolução do peso</h3><div class="small muted">kg · mediana '+(r.days<=45?"semanal":"mensal")+' · '+r.label+'</div>'
+    +(w.length?lineChart([{pts:pts,color:"#37659c"}],{labels:labels,yFmt:function(v){return fmt1(v).replace(".",",");},label:"Peso no período"}):emptyState("Sem pesagens no período."))
     +"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Pesagens recentes</h3><div class="small muted">Fonte: planilha Controle, aba “2024”</div>'
-    +'<div class="scroll-x"><table><thead><tr><th>Data</th><th>Peso</th><th>Fonte</th><th>Qualidade</th></tr></thead><tbody>'
+    +'<div class="card" style="margin-top:14px"><h3>Pesagens recentes do período</h3><div class="small muted">Fonte: planilha Controle, aba “2024”</div>'
+    +(recent.length?'<div class="scroll-x"><table><thead><tr><th>Data</th><th>Peso</th><th>Fonte</th><th>Qualidade</th></tr></thead><tbody>'
     +recent.map(function(x){return "<tr><td>"+fmtDate(String(x.measured_at).slice(0,10))+"</td><td><b>"+fmt1(x.weight_kg).replace(".",",")+" kg</b></td><td>Planilha</td><td>Registro válido</td></tr>";}).join("")
-    +"</tbody></table></div></div>";
+    +"</tbody></table></div>":emptyState("Sem pesagens no período."))+"</div>";
 }
 function saudeAnalises(){
   var modes=[["sono-pace","Sono × pace"],["sono-fc","Sono × FC"],["fc-pace","FC × pace"],["peso-pace","Peso × pace"]];
   var head='<div class="rowflex" style="margin-top:16px">'+modes.map(function(m){
     return '<button class="chip'+(state.analise===m[0]?" on":"")+'" onclick="state.analise=\''+m[0]+'\';render()">'+m[1]+"</button>";}).join("")+"</div>";
-  var runs=stravaActs().filter(function(a){return a.activity_type==="run"&&a.avg_pace_s_per_km;});
+  var r=periodRange(saudeEarliest());
+  var runs=filterRange(stravaActs().filter(function(a){return a.activity_type==="run"&&a.avg_pace_s_per_km;}),actDate,r);
   var sleepByDate={};DB.sleep.forEach(function(s){sleepByDate[s.night_date]=s;});
   var heartByDate={};DB.heart.forEach(function(h){heartByDate[h.day]=h;});
   function prevNight(dateStr){return sleepByDate[dstr(addDays(parseD(dateStr),-1))];}
@@ -1007,7 +1202,8 @@ function saudeAnalises(){
     });
     var meds=data.map(function(d){return median(d.vals);});
     var maxV=Math.max.apply(null,meds.filter(Boolean).concat([1]));
-    body='<div class="grid g3" style="margin-top:14px">'
+    body='<div class="small muted" style="margin-top:10px">Período: '+r.label+"</div>"
+      +'<div class="grid g3" style="margin-top:10px">'
       +kpi("Corridas elegíveis",fmt(eligible),state.analise==="sono-pace"?"Com sono na noite anterior":"Com sono e FC no dia","#6554b9")
       +kpi("Sem par de dados",fmt(excluded),"Excluídas da comparação","#b8621b")
       +kpi("Grupos","4","Faixas de duração do sono","#37659c")+"</div>"
@@ -1021,9 +1217,11 @@ function saudeAnalises(){
       +'</div><div class="card"><h3>Como interpretar</h3><p class="small muted">Amostras por grupo; não é causalidade. A comparação usa a duração da noite anterior e corridas de distâncias diferentes.</p>'
       +'<div class="note">Correlação não implica causalidade. Grupos pequenos devem ser lidos com cautela.</div></div></div>';
   }else{
-    /* séries mensais alinhadas */
-    var months=[];for(var i=11;i>=0;i--){var d=new Date();d.setMonth(d.getMonth()-i);months.push(dstr(d).slice(0,7));}
-    var labels=months.map(function(m){return m.slice(5,7)+"/"+m.slice(2,4);});
+    /* séries mensais alinhadas dentro do período */
+    var months=timeBuckets(r).filter(function(b){return b.ym;}).map(function(b){return b.ym;});
+    if(!months.length)months=[r.from.slice(0,7)];
+    var labels=months.map(function(m,i){
+      return (months.length<=14||i%Math.ceil(months.length/12)===0)?m.slice(5,7)+"/"+m.slice(2,4):"";});
     var pacePts=months.map(function(ym){
       var r=runs.filter(function(a){return actDate(a).slice(0,7)===ym;});
       var meters=sum(r,function(a){return Number(a.distance_m||0);});
@@ -1045,7 +1243,7 @@ function saudeAnalises(){
         var v=median(r.map(function(x){return Number(x.weight_kg);}));
         return {y:v,tip:ym+" · peso "+(v?fmt1(v).replace(".",",")+" kg":"sem pesagem")};});
     }
-    body='<div class="card" style="margin-top:14px"><h3>'+otherTitle+'</h3><div class="small muted">Séries mensais alinhadas · últimos 12 meses</div>'
+    body='<div class="card" style="margin-top:14px"><h3>'+otherTitle+'</h3><div class="small muted">Séries mensais alinhadas · '+r.label+'</div>'
       +lineChart([{pts:otherPts,color:otherColor}],{labels:labels,yFmt:otherFmt,label:otherTitle})
       +'<h3 style="margin-top:14px">Pace de corrida · ponderado do mês</h3>'
       +lineChart([{pts:pacePts,color:"#6554b9"}],{labels:labels,yFmt:function(v){return fmtPace(v).replace("/km","");},label:"Pace mensal"})
@@ -1063,31 +1261,54 @@ function coveragePct(rows,dateKey,y,m){
     if(+d.slice(0,4)===y&&+d.slice(5,7)===m)present[d]=1;});
   return {pct:expected?Object.keys(present).length/expected*100:0,n:Object.keys(present).length,expected:expected};
 }
+
 function saudeCobertura(){
-  var y=state.saudeYear;
+  var r=periodRange(saudeEarliest());
   var series=[["Sono",DB.sleep.filter(function(s){return s.in_bed_seconds;}),"night_date","#6554b9"],
     ["FC",DB.heart.filter(function(h){return h.resting_bpm!=null;}),"day","#b03a3a"],
     ["Passos",DB.steps,"day","#0e7c6b"]];
-  var months=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
   function shade(p){if(p>=90)return"#0e7c6b";if(p>=70)return"#35a184";if(p>=40)return"#7cc7b2";if(p>0)return"#cfe8df";return"var(--card2)";}
-  var yearTotals=series.map(function(s){
-    var n=0,exp=0;for(var m=1;m<=12;m++){var c=coveragePct(s[1],s[2],y,m);
-      if(y===new Date().getFullYear()&&m>new Date().getMonth()+1)continue;n+=c.n;exp+=c.expected;}
-    return {name:s[0],pct:exp?n/exp*100:0,n:n,exp:exp,color:s[3]};});
-  var hrRuns=stravaActs().filter(function(a){return a.activity_type==="run"&&a.hr_avg_bpm!=null;}).length;
+  var expected=Math.max(1,Math.round((Math.min(parseD(r.to),new Date())-parseD(r.from))/864e5)+1);
+  var totals=series.map(function(s){
+    var present={};
+    filterRange(s[1],function(x){return String(x[s[2]]).slice(0,10);},r)
+      .forEach(function(x){present[String(x[s[2]]).slice(0,10)]=1;});
+    var n=Object.keys(present).length;
+    return {name:s[0],pct:Math.min(n/expected*100,100),n:n,exp:expected,color:s[3]};});
+  /* colunas: meses do período; se passar de 24 meses, agrega por ano */
+  var buckets=timeBuckets(r).filter(function(b){return b.ym;});
+  var cols;
+  if(buckets.length>24){
+    var years={};buckets.forEach(function(b){years[b.ym.slice(0,4)]=1;});
+    cols=Object.keys(years).sort().map(function(y){
+      return {label:y,from:y+"-01-01",to:y+"-12-31"};});
+  }else{
+    cols=buckets.map(function(b){return {label:MONTHS_SHORT[+b.ym.slice(5,7)-1]+"/"+b.ym.slice(2,4),
+      from:b.from,to:b.to};});
+  }
+  function colCov(s,col){
+    var present={};
+    s[1].forEach(function(x){var d=String(x[s[2]]).slice(0,10);
+      if(d>=col.from&&d<=col.to&&inRange(d,r))present[d]=1;});
+    var exp=Math.max(1,Math.round((Math.min(parseD(col.to),new Date())-
+      Math.max(parseD(col.from),parseD(r.from)))/864e5)+1);
+    var n=Object.keys(present).length;
+    return {pct:Math.min(n/exp*100,100),n:n,expected:exp};
+  }
+  var hrRuns=filterRange(stravaActs().filter(function(a){return a.activity_type==="run"&&a.hr_avg_bpm!=null;}),actDate,r).length;
   return '<div class="grid g3" style="margin-top:16px">'
-    +yearTotals.map(function(t){return kpi(t.name,fmt(t.pct)+"%",t.n+" de "+t.exp+" dias em "+y,t.color);}).join("")+"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Cobertura por mês</h3><div class="small muted">% de dias com registro válido · mês atual é parcial</div>'
-    +'<div class="scroll-x"><table><thead><tr><th></th>'+months.map(function(m){return "<th>"+m+"</th>";}).join("")+"</tr></thead><tbody>"
+    +totals.map(function(t){return kpi(t.name,fmt(t.pct)+"%",t.n+" de "+t.exp+" dias · "+r.label,t.color);}).join("")+"</div>"
+    +'<div class="card" style="margin-top:14px"><h3>Cobertura '+(buckets.length>24?"por ano":"por mês")+'</h3><div class="small muted">% de dias com registro válido · '+r.label+' · mês atual é parcial</div>'
+    +'<div class="scroll-x"><table><thead><tr><th></th>'+cols.map(function(c){return "<th>"+c.label+"</th>";}).join("")+"</tr></thead><tbody>"
     +series.map(function(s){
-        return "<tr><td><b>"+s[0]+"</b></td>"+months.map(function(_,i){
-          if(y===new Date().getFullYear()&&i>new Date().getMonth())return '<td class="muted">—</td>';
-          var c=coveragePct(s[1],s[2],y,i+1);
+        return "<tr><td><b>"+s[0]+"</b></td>"+cols.map(function(col){
+          if(col.from>dstr(new Date()))return '<td class="muted">—</td>';
+          var c=colCov(s,col);
           return '<td title="'+c.n+" de "+c.expected+' dias"><span class="tag" style="background:'+shade(c.pct)+';color:'+(c.pct>=40?"#fff":"var(--muted)")+'">'+fmt(c.pct)+"%</span></td>";}).join("")+"</tr>";}).join("")
     +"</tbody></table></div></div>"
     +'<div class="card" style="margin-top:14px"><h3>Disponibilidade de métricas</h3><div class="small muted">O que existe e o que ainda não pode ser calculado</div>'
     +'<div class="scroll-x"><table><thead><tr><th>Métrica</th><th>Estado</th><th>Fonte / motivo</th></tr></thead><tbody>'
-    +"<tr><td>FC por corrida</td><td>"+(hrRuns?'<span class="tag tag-ok">Disponível ('+hrRuns+' corridas)</span>':'<span class="tag tag-warn">Não disponível</span>')+"</td><td>Sessões do Apple Health casadas com o Strava</td></tr>"
+    +"<tr><td>FC por corrida</td><td>"+(hrRuns?'<span class="tag tag-ok">Disponível ('+hrRuns+' corridas no período)</span>':'<span class="tag tag-warn">Sem corridas com FC no período</span>')+"</td><td>Sessões do Apple Health casadas com o Strava</td></tr>"
     +"<tr><td>HRV</td><td><span class='tag tag-warn'>Não disponível</span></td><td>Não consta nos agregados sincronizados</td></tr>"
     +"<tr><td>Peso</td><td><span class='tag tag-ok'>Disponível</span></td><td>Planilha Controle, aba “2024”</td></tr>"
     +"<tr><td>Recordes / melhores trechos</td><td><span class='tag tag-ok'>Disponível</span></td><td>Tabela best_efforts ("+(DB.counts.best_efforts||DB.best.length)+" linhas)</td></tr>"
