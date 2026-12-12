@@ -132,6 +132,17 @@ input[type=range]{width:100%;accent-color:var(--teal);padding:0;border:0}
 .rowflex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .spread{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .scroll-x{overflow-x:auto}
+/* ===== detalhe da atividade: parciais em barras (estilo Strava) ===== */
+.split-row{display:grid;grid-template-columns:42px 1fr 82px;gap:4px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.split-row:last-child{border-bottom:0}
+.split-km{font-weight:800;text-align:right;line-height:1.15}
+.split-km .tiny{font-weight:600;color:var(--muted);display:block}
+.split-track{height:20px;background:var(--card2);border-radius:6px;overflow:hidden}
+.split-fill{height:100%;background:var(--teal);opacity:.5;border-radius:6px;min-width:10px}
+.split-fill.fast{background:var(--orange);opacity:1}
+.split-pace{font-weight:800;text-align:right;white-space:nowrap}
+.split-meta{grid-column:2/4;font-size:11px;color:var(--muted);margin-top:-2px}
+.split-meta .fast-tag{color:var(--orange);font-weight:800}
 @media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}.tool-grid{grid-template-columns:1fr 1fr}.theme-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
   .shell{grid-template-columns:1fr}.side{display:none}
@@ -983,10 +994,90 @@ function exAtividades(acts){
 }
 function renderKeepFocus(el){var v=el.value,pos=el.selectionStart;render();
   var n=$('input[type=search]');if(n){n.focus();n.setSelectionRange(pos,pos);}}
+var SPLITS_CACHE={},SPLITS_LOADING={};
+function elevChart(rows){
+  var pts=[{x:0,y:0,tip:"Início · 0 m"}],cumKm=0,cumElev=0,anyElev=false;
+  rows.forEach(function(s){
+    cumKm+=Number(s.distance_m||0)/1000;
+    if(s.elev_delta_m!=null){anyElev=true;cumElev+=Number(s.elev_delta_m);}
+    pts.push({x:cumKm,y:cumElev,tip:"km "+fmt1(cumKm)+" · "+(cumElev>=0?"+":"")+fmt(cumElev)+" m no acumulado"
+      +(s.elev_delta_m!=null?" · trecho "+(Number(s.elev_delta_m)>=0?"+":"")+fmt(s.elev_delta_m)+" m":"")});
+  });
+  if(!anyElev||cumKm<=0)return null;
+  var W=400,H=190,padL=36,padR=10,padT=12,padB=26;
+  var ys=pts.map(function(p){return p.y;});
+  var min=Math.min.apply(null,ys.concat([0])),max=Math.max.apply(null,ys.concat([0]));
+  if(max===min){max+=2;min-=2;}
+  var padY=Math.max(2,(max-min)*0.12);min-=padY;max+=padY;
+  function X(km){return padL+(W-padL-padR)*(km/cumKm);}
+  function Y(v){return padT+(H-padT-padB)*(1-(v-min)/(max-min));}
+  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Perfil de elevação por km">';
+  for(var g=0;g<=3;g++){var v=min+(max-min)*g/3,y=Y(v);
+    s+='<line class="grid-l" x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>'
+      +'<text x="'+(padL-5)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end">'+fmt(v)+'</text>';}
+  s+='<text x="'+(padL-5)+'" y="'+(padT-2)+'" text-anchor="end">m</text>';
+  var area="M"+X(0).toFixed(1)+" "+Y(pts[0].y).toFixed(1)+" ";
+  pts.forEach(function(p){area+="L"+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)+" ";});
+  area+="L"+X(cumKm).toFixed(1)+" "+Y(min).toFixed(1)+" L"+X(0).toFixed(1)+" "+Y(min).toFixed(1)+" Z";
+  s+='<path d="'+area+'" fill="#b8621b" opacity="0.14" stroke="none"/>';
+  var d="";pts.forEach(function(p,i){d+=(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)+" ";});
+  s+='<path d="'+d+'" fill="none" stroke="#b8621b" stroke-width="2.2" stroke-linejoin="round"/>';
+  pts.forEach(function(p){
+    s+='<circle cx="'+X(p.x).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="3" fill="#b8621b"><title>'+esc(p.tip)+'</title></circle>';});
+  var step=cumKm<=12?1:Math.ceil(cumKm/8);
+  for(var km=0;km<=cumKm;km+=step){
+    s+='<text x="'+X(km).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+km+'</text>';}
+  if(Math.abs(cumKm-Math.round(cumKm/step)*step)>0.01)
+    s+='<text x="'+X(cumKm).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+fmt1(cumKm)+'</text>';
+  s+='<text x="'+(W-padR)+'" y="'+(H-8)+'" text-anchor="end" dy="-12">km</text>';
+  return s+"</svg>";
+}
+function splitsHtml(rows,elevM){
+  if(!rows.length)
+    return '<div class="note">Sem parciais registradas para esta atividade.</div>';
+  var paces=rows.map(function(s){return Number(s.pace_s_per_km);})
+    .filter(function(p){return p>0&&isFinite(p);});
+  var fastest=paces.length?Math.min.apply(null,paces):null;
+  var gain=sum(rows,function(s){return s.elev_delta_m!=null&&Number(s.elev_delta_m)>0?Number(s.elev_delta_m):0;});
+  var net=sum(rows,function(s){return Number(s.elev_delta_m||0);});
+  var chart=elevChart(rows);
+  var html='<h3 style="margin-top:16px">Elevação</h3>'
+    +'<div class="small muted">Elevação por km (acumulado líquido dos trechos)'
+    +(chart?" · ganho líquido nos trechos "+fmt(gain)+" m · saldo "+(Math.round(net)>0?"+":"")+fmt(Math.round(net))+" m":"")
+    +'</div>'
+    +(chart||'<div class="note" style="margin-top:8px">Sem dados de elevação por trecho para esta atividade.</div>');
+  html+='<h3 style="margin-top:16px">Parciais por km</h3>'
+    +'<div class="small muted">Barra maior = trecho mais rápido · laranja = km mais rápido</div>'
+    +'<div style="margin-top:6px">'
+    +rows.map(function(s,i){
+      var km=Number(s.distance_m||0)/1000;
+      var pace=Number(s.pace_s_per_km);
+      var isFast=fastest!=null&&pace===fastest;
+      var width=(fastest&&pace>0)?Math.max(8,fastest/pace*100):8;
+      var label=String(s.km_index!=null?s.km_index:i+1);
+      var distLbl=km<0.95?'<span class="tiny">'+fmt1(km)+' km</span>':"";
+      var meta="tempo "+fmtTime(s.moving_seconds)
+        +(s.elev_delta_m!=null?" · elevação "+(Number(s.elev_delta_m)>=0?"+":"")+fmt(s.elev_delta_m)+" m":"")
+        +(isFast?' · <span class="fast-tag">mais rápido</span>':"");
+      return '<div class="split-row"><div class="split-km">'+esc(label)+distLbl+'</div>'
+        +'<div class="split-track"><div class="split-fill'+(isFast?" fast":"")+'" style="width:'+width.toFixed(1)+'%"></div></div>'
+        +'<div class="split-pace">'+fmtPace(pace)+'</div>'
+        +'<div class="split-meta">'+meta+'</div></div>';
+    }).join("")
+    +"</div>";
+  return html;
+}
 function activityDetail(a){
   var hr=(a.hr_avg_bpm!=null)?fmt(a.hr_avg_bpm)+" bpm":"sem FC neste treino";
   var stravaLink=/^\d+$/.test(a.source_activity_id||"")
     ?'<a class="btn" target="_blank" rel="noopener" href="https://www.strava.com/activities/'+a.source_activity_id+'">Abrir no Strava ↗</a>':"";
+  var sourceId=String(a.source_activity_id||"");
+  var cached=sourceId&&Object.prototype.hasOwnProperty.call(SPLITS_CACHE,sourceId);
+  var splitsBox='<div id="splitsBox" data-source="'+esc(sourceId)+'" data-elev="'+(a.elevation_m!=null?Number(a.elevation_m):"")+'" style="margin-top:4px">'
+    +(cached?splitsHtml(SPLITS_CACHE[sourceId],a.elevation_m)
+      :sourceId?'<div class="small muted" style="margin-top:14px">Carregando parciais…</div><div class="skel"></div><div class="skel" style="width:70%"></div>'
+      :'<div class="note" style="margin-top:14px">Sem parciais registradas para esta atividade.</div>')
+    +"</div>";
   return "<h3>Detalhe da atividade</h3><div class='small muted'>"+typeLabel(a.activity_type)+" · "+fmtDate(actDate(a))+"</div>"
     +'<div style="font-size:30px;font-weight:800;margin:8px 0 0">'+fmt1(actKm(a))+' km</div>'
     +'<div class="small muted">'+fmtDur(a.moving_seconds)+" em movimento</div>"
@@ -996,24 +1087,31 @@ function activityDetail(a){
     +"<tr><td class='muted'>FC média / máx</td><td style='text-align:right'><b>"+hr+(a.hr_max_bpm!=null?" / "+fmt(a.hr_max_bpm)+" bpm":"")+"</b></td></tr>"
     +"<tr><td class='muted'>Fonte</td><td style='text-align:right'><b>Strava</b></td></tr>"
     +"</tbody></table>"
-    +'<div id="splitsBox" style="margin-top:12px"><button class="btn" onclick="loadSplits(\''+esc(a.source_activity_id||"")+'\')">Ver parciais por km</button></div>'
-    +(stravaLink?'<div style="margin-top:12px">'+stravaLink+"</div>":"");
+    +splitsBox
+    +(stravaLink?'<div style="margin-top:14px">'+stravaLink+"</div>":"");
 }
 function selActivity(id){state.actSel=id;render();}
 async function loadSplits(sourceId){
-  var box=$("#splitsBox");if(!box)return;
-  box.innerHTML='<div class="skel"></div><div class="skel" style="width:70%"></div>';
+  if(!sourceId||SPLITS_LOADING[sourceId])return;
+  if(Object.prototype.hasOwnProperty.call(SPLITS_CACHE,sourceId))return;
+  SPLITS_LOADING[sourceId]=true;
   try{
     var res=await client.from("activity_splits")
-      .select("distance_m,moving_seconds,pace_s_per_km,elev_delta_m")
-      .eq("source_activity_id",sourceId).order("distance_m",{ascending:true});
+      .select("km_index,distance_m,moving_seconds,pace_s_per_km,elev_delta_m")
+      .eq("source_activity_id",sourceId).order("km_index",{ascending:true});
     if(res.error)throw res.error;
     var rows=res.data||[];
-    if(!rows.length){box.innerHTML='<div class="note">Sem parciais registradas para esta atividade.</div>';return;}
-    box.innerHTML="<h3>Parciais</h3><div class='scroll-x'><table><thead><tr><th>Trecho</th><th>Tempo</th><th>Pace</th><th>Elevação</th></tr></thead><tbody>"
-      +rows.map(function(s,i){return "<tr><td>"+(i+1)+" · "+fmt1(s.distance_m/1000)+" km</td><td>"+fmtTime(s.moving_seconds)+"</td><td>"+fmtPace(s.pace_s_per_km)+"</td><td>"+(s.elev_delta_m!=null?fmt(s.elev_delta_m)+" m":"—")+"</td></tr>";}).join("")
-      +"</tbody></table></div>";
-  }catch(e){box.innerHTML='<div class="note">Não foi possível carregar as parciais agora.</div>';}
+    SPLITS_CACHE[sourceId]=rows;
+    /* só pinta se o detalhe aberto ainda é desta atividade
+       (troca rápida de seleção não é sobrescrita por resposta antiga) */
+    var box=$("#splitsBox");
+    if(box&&box.dataset.source===sourceId)
+      box.innerHTML=splitsHtml(rows,box.dataset.elev===""?null:Number(box.dataset.elev));
+  }catch(e){
+    var box2=$("#splitsBox");
+    if(box2&&box2.dataset.source===sourceId)
+      box2.innerHTML='<div class="note" style="margin-top:14px">Não foi possível carregar as parciais agora.</div>';
+  }finally{delete SPLITS_LOADING[sourceId];}
 }
 /* ================= tela: Saúde ================= */
 function saudeEarliest(){
@@ -1599,7 +1697,9 @@ async function loadData(){
 function render(){
   renderNav();
   var views={inicio:viewInicio,uso:viewUso,ex:viewEx,saude:viewSaude,ferr:viewFerr,config:viewConfig};
-  try{$("#main").innerHTML=views[state.view]();}
+  try{$("#main").innerHTML=views[state.view]();
+    var sb=$("#splitsBox");
+    if(sb&&sb.dataset.source)loadSplits(sb.dataset.source);}
   catch(e){$("#main").innerHTML='<div class="card"><h3>Algo falhou ao montar esta tela</h3><p class="muted small">'+esc(e.message)+'</p><button class="btn" onclick="render()">Tentar novamente</button></div>';}
   window.scrollTo(0,0);
 }
