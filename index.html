@@ -143,6 +143,11 @@ input[type=range]{width:100%;accent-color:var(--teal);padding:0;border:0}
 .split-pace{font-weight:800;text-align:right;white-space:nowrap}
 .split-meta{grid-column:2/4;font-size:11px;color:var(--muted);margin-top:-2px}
 .split-meta .fast-tag{color:var(--orange);font-weight:800}
+/* ===== detalhe da atividade: mapa do percurso (SVG proprio, sem tiles) ===== */
+.route-map{margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--card2);overflow:hidden}
+.route-map svg{display:block;width:100%;height:auto}
+.route-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+.route-legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 @media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}.tool-grid{grid-template-columns:1fr 1fr}.theme-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
   .shell{grid-template-columns:1fr}.side{display:none}
@@ -1067,6 +1072,95 @@ function splitsHtml(rows,elevM){
     +"</div>";
   return html;
 }
+
+/* ===== mapa do percurso: polilinha do banco, desenho SVG proprio =====
+   Sem biblioteca de mapa nem tiles externos: o tracado vem de
+   public.activity_routes (RLS, apos login) e e desenhado aqui, entao a
+   rota nao vaza para servidor de tiles nem fica no HTML publico. */
+var ROUTE_CACHE={},ROUTE_LOADING={};
+function decodePolyline(str){
+  var pts=[],i=0,lat=0,lng=0;
+  while(i<str.length){
+    var shift=0,result=0,b;
+    do{b=str.charCodeAt(i++)-63;result|=(b&0x1f)<<shift;shift+=5;}while(b>=0x20);
+    lat+=((result&1)?~(result>>1):(result>>1));
+    shift=0;result=0;
+    do{b=str.charCodeAt(i++)-63;result|=(b&0x1f)<<shift;shift+=5;}while(b>=0x20);
+    lng+=((result&1)?~(result>>1):(result>>1));
+    pts.push([lat/1e5,lng/1e5]);
+  }
+  return pts;
+}
+function routeMapHtml(row){
+  if(!row||!row.polyline)
+    return '<div class="note" style="margin-top:8px">Sem mapa registrado para esta atividade.</div>';
+  var pts;
+  try{pts=decodePolyline(row.polyline);}catch(e){pts=[];}
+  if(pts.length<2)
+    return '<div class="note" style="margin-top:8px">Sem mapa registrado para esta atividade.</div>';
+  var minLat=Math.min.apply(null,pts.map(function(p){return p[0];})),
+      maxLat=Math.max.apply(null,pts.map(function(p){return p[0];})),
+      minLng=Math.min.apply(null,pts.map(function(p){return p[1];})),
+      maxLng=Math.max.apply(null,pts.map(function(p){return p[1];}));
+  var midLat=(minLat+maxLat)/2;
+  var kx=Math.cos(midLat*Math.PI/180); /* corrige a longitude pela latitude */
+  var spanX=Math.max((maxLng-minLng)*kx,1e-6),spanY=Math.max(maxLat-minLat,1e-6);
+  var W=400,pad=18;
+  var H=Math.round(Math.min(360,Math.max(190,(W-2*pad)*spanY/spanX+2*pad)));
+  var scale=Math.min((W-2*pad)/spanX,(H-2*pad)/spanY);
+  var ox=(W-spanX*scale)/2,oy=(H-spanY*scale)/2;
+  function X(p){return ox+(p[1]-minLng)*kx*scale;}
+  function Y(p){return oy+(maxLat-p[0])*scale;}
+  var d=pts.map(function(p,i){return (i?"L":"M")+X(p).toFixed(1)+" "+Y(p).toFixed(1);}).join(" ");
+  var first=pts[0],last=pts[pts.length-1];
+  /* barra de escala: maior valor redondo que cabe em ~90px */
+  var mPerPx=111320/scale; /* graus->m aproximado na latitude media */
+  var nice=[100,200,500,1000,2000,5000,10000],barM=nice[0];
+  nice.forEach(function(v){if(v/mPerPx<=90)barM=v;});
+  var barPx=barM/mPerPx,barLbl=barM>=1000?fmt1(barM/1000)+" km":barM+" m";
+  return '<div class="route-map"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mapa do percurso da atividade">'
+    +'<path d="'+d+'" fill="none" stroke="var(--orange)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/>'
+    +'<circle cx="'+X(first).toFixed(1)+'" cy="'+Y(first).toFixed(1)+'" r="6" fill="var(--teal)" stroke="var(--card)" stroke-width="2"><title>Início</title></circle>'
+    +'<circle cx="'+X(last).toFixed(1)+'" cy="'+Y(last).toFixed(1)+'" r="6" fill="var(--red)" stroke="var(--card)" stroke-width="2"><title>Fim</title></circle>'
+    +'<g stroke="var(--muted)" stroke-width="2"><line x1="14" y1="'+(H-14)+'" x2="'+(14+barPx).toFixed(1)+'" y2="'+(H-14)+'"/>'
+    +'<line x1="14" y1="'+(H-19)+'" x2="14" y2="'+(H-9)+'"/>'
+    +'<line x1="'+(14+barPx).toFixed(1)+'" y1="'+(H-19)+'" x2="'+(14+barPx).toFixed(1)+'" y2="'+(H-9)+'"/></g>'
+    +'<text x="14" y="'+(H-24)+'" font-size="11" fill="var(--muted)">'+barLbl+'</text>'
+    +'<text x="'+(W-14)+'" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="var(--muted)">N ↑</text>'
+    +'</svg></div>'
+    +'<div class="route-legend small muted">'
+    +'<span><span class="dot" style="background:var(--teal)"></span>Início</span>'
+    +'<span><span class="dot" style="background:var(--red)"></span>Fim</span>'
+    +'<span>Traçado do GPS (simplificado)</span></div>';
+}
+function routeBoxHtml(sourceId){
+  var cached=sourceId&&Object.prototype.hasOwnProperty.call(ROUTE_CACHE,sourceId);
+  return '<h3 style="margin-top:16px">Mapa do percurso</h3>'
+    +'<div id="routeBox" data-source="'+esc(sourceId||"")+'">'
+    +(cached?routeMapHtml(ROUTE_CACHE[sourceId])
+      :sourceId?'<div class="small muted" style="margin-top:8px">Carregando mapa…</div><div class="skel"></div><div class="skel" style="width:70%"></div>'
+      :'<div class="note" style="margin-top:8px">Sem mapa registrado para esta atividade.</div>')
+    +'</div>';
+}
+async function loadRoute(sourceId){
+  if(!sourceId||ROUTE_LOADING[sourceId])return;
+  if(Object.prototype.hasOwnProperty.call(ROUTE_CACHE,sourceId))return;
+  ROUTE_LOADING[sourceId]=true;
+  try{
+    var res=await client.from("activity_routes")
+      .select("polyline,points_count,min_lat,max_lat,min_lng,max_lng")
+      .eq("source_activity_id",sourceId).limit(1);
+    if(res.error)throw res.error;
+    var row=(res.data&&res.data[0])||null;
+    ROUTE_CACHE[sourceId]=row;
+    var box=$("#routeBox");
+    if(box&&box.dataset.source===sourceId)box.innerHTML=routeMapHtml(row);
+  }catch(e){
+    var box2=$("#routeBox");
+    if(box2&&box2.dataset.source===sourceId)
+      box2.innerHTML='<div class="note" style="margin-top:8px">Não foi possível carregar o mapa agora.</div>';
+  }finally{delete ROUTE_LOADING[sourceId];}
+}
 function activityDetail(a){
   var hr=(a.hr_avg_bpm!=null)?fmt(a.hr_avg_bpm)+" bpm":"sem FC neste treino";
   var stravaLink=/^\d+$/.test(a.source_activity_id||"")
@@ -1087,6 +1181,7 @@ function activityDetail(a){
     +"<tr><td class='muted'>FC média / máx</td><td style='text-align:right'><b>"+hr+(a.hr_max_bpm!=null?" / "+fmt(a.hr_max_bpm)+" bpm":"")+"</b></td></tr>"
     +"<tr><td class='muted'>Fonte</td><td style='text-align:right'><b>Strava</b></td></tr>"
     +"</tbody></table>"
+    +routeBoxHtml(sourceId)
     +splitsBox
     +(stravaLink?'<div style="margin-top:14px">'+stravaLink+"</div>":"");
 }
@@ -1688,7 +1783,7 @@ async function loadData(){
     n.efficiency_pct=n._effT?n._effW/n._effT:null;return n;});
   DB.vo2=tables[4];DB.weight=tables[5];DB.muse=tables[6];DB.best=tables[7];
   var names=["activities","sleep_nights","heart_daily","steps_daily","vo2max_samples",
-    "weight_measurements","muse_usage_snapshots","activity_splits","best_efforts","imports"];
+    "weight_measurements","muse_usage_snapshots","activity_splits","best_efforts","activity_routes","imports"];
   var counts=await Promise.all(names.map(countTable));
   names.forEach(function(n,i){if(counts[i]!=null)DB.counts[n]=counts[i];});
 }
@@ -1699,7 +1794,9 @@ function render(){
   var views={inicio:viewInicio,uso:viewUso,ex:viewEx,saude:viewSaude,ferr:viewFerr,config:viewConfig};
   try{$("#main").innerHTML=views[state.view]();
     var sb=$("#splitsBox");
-    if(sb&&sb.dataset.source)loadSplits(sb.dataset.source);}
+    if(sb&&sb.dataset.source)loadSplits(sb.dataset.source);
+    var rb=$("#routeBox");
+    if(rb&&rb.dataset.source)loadRoute(rb.dataset.source);}
   catch(e){$("#main").innerHTML='<div class="card"><h3>Algo falhou ao montar esta tela</h3><p class="muted small">'+esc(e.message)+'</p><button class="btn" onclick="render()">Tentar novamente</button></div>';}
   window.scrollTo(0,0);
 }
