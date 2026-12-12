@@ -207,7 +207,7 @@ var DB={activities:[],sleep:[],heart:[],steps:[],vo2:[],weight:[],muse:[],best:[
 var state={view:"inicio",sub:{uso:"consumo",ex:"geral",saude:"geral",ferr:"catalogo",config:"conta"},
   exYear:null,heatYear:null,heatDay:null,actType:"all",actQuery:"",actSel:null,actWeek:null,
   recMode:"trechos",recSel:null,metaKm:+(localStorage.getItem("spms-meta-km")||750),
-  progType:"run",progWeeks:12,cargaType:"all",saudeYear:null,sonoYear:null,corYear:null,
+  progType:"run",cargaType:"all",saudeYear:null,sonoYear:null,corYear:null,
   covYear:null,ferrFilter:"todas",compCat:"imagem",cenario:null,analise:"sono-pace",
   period:{mode:"last12",year:null,month:null,from:null,to:null}};
 /* padrão ao abrir: último ano inteiro; a escolha vale pela sessão */
@@ -233,6 +233,7 @@ function sum(a,f){return a.reduce(function(t,x){return t+(f?f(x):x);},0);}
 function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var dow=(x.getDay()+6)%7;x.setDate(x.getDate()-dow);return x;}
 function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
 var TYPE={run:"Corrida",walk:"Caminhada",hike:"Trilha"};
+function typeLabel(t){return TYPE[t]||(t?t.charAt(0).toUpperCase()+t.slice(1):"Outra");}
 var TYPE_COLOR={run:"#0e7c6b",walk:"#37659c",hike:"#b8621b"};
 function stravaActs(){return DB.activities.filter(function(a){return a.source==="strava";});}
 function actKm(a){return Number(a.distance_m||0)/1000;}
@@ -363,7 +364,8 @@ function lineChart(series,opts){
   var all=[];series.forEach(function(sr){sr.pts.forEach(function(p){if(p.y!=null)all.push(p.y);});});
   if(!all.length)return emptyState("Sem dados no período.");
   var min=opts.min!=null?opts.min:Math.min.apply(null,all),max=opts.max!=null?opts.max:Math.max.apply(null,all);
-  if(max===min){max+=1;min-=1;} var span=max-min;min-=span*0.08;max+=span*0.08;
+  if(max===min){max+=1;if(opts.min==null)min-=1;} var span=max-min;
+  if(opts.min==null)min-=span*0.08; if(opts.max==null)max+=span*0.08;
   var n=Math.max.apply(null,series.map(function(sr){return sr.pts.length;}));
   function X(i){return padL+(W-padL-padR)*(n<=1?0.5:i/(n-1));}
   function Y(v){return padT+(H-padT-padB)*(1-(v-min)/(max-min));}
@@ -593,7 +595,7 @@ function viewEx(){
   var subs=[["geral","Visão geral"],["calendario","Calendário"],["recordes","Recordes"],["metas","Metas"],["carga","Carga"],["progresso","Progresso"],["atividades","Atividades"]];
   var titles={geral:["Visão geral","Strava · corrida, caminhada e trilha"],calendario:["Calendário de atividades","Escolha um dia para explorar o seu histórico."],
     recordes:["Recordes e melhores tempos","Trechos calculados por GPS · não são marcas oficiais"],metas:["Metas e projeções","Defina seus próprios objetivos e veja seu avanço."],
-    carga:["Carga semanal","Volume por semana · segunda a domingo"],progresso:["Progresso","Veja a evolução por modalidade e janela de tempo."],
+    carga:["Carga semanal","Volume por semana · segunda a domingo"],progresso:["Progresso","Veja a evolução por modalidade no período selecionado."],
     atividades:["Atividades","Histórico detalhado · lista, mês ou semana"]};
   var t=titles[state.sub.ex];
   var html=pageHead("Exercícios / "+t[0],t[0],t[1],periodControl(years))+tabsHtml("ex",subs);
@@ -622,7 +624,7 @@ function exGeral(acts){
     var x=padL+i*bw+bw*0.2,w=bw*0.6,base=H-padB;
     [["run",m.run],["walk",m.walk],["hike",m.hike]].forEach(function(seg){
       var h=(H-padT-padB)*(seg[1]/maxM);if(h<=0)return;
-      svg+='<rect x="'+x+'" y="'+(base-h)+'" width="'+w+'" height="'+h+'" fill="'+TYPE_COLOR[seg[0]]+'" style="cursor:pointer" onclick="openBucket(\''+buckets[i].from+'\',\''+buckets[i].to+'\')"><title>'+buckets[i].tip+" · "+TYPE[seg[0]]+": "+fmt1(seg[1])+" km</title></rect>";
+      svg+='<rect x="'+x+'" y="'+(base-h)+'" width="'+w+'" height="'+h+'" fill="'+(TYPE_COLOR[seg[0]]||"#8a97a3")+'" style="cursor:pointer" onclick="openBucket(\''+buckets[i].from+'\',\''+buckets[i].to+'\')"><title>'+buckets[i].tip+" · "+typeLabel(seg[0])+": "+fmt1(seg[1])+" km</title></rect>";
       base-=h;});
     if(buckets.length<=14||i%Math.ceil(buckets.length/12)===0)
       svg+='<text x="'+(x+w/2)+'" y="'+(H-7)+'" text-anchor="middle">'+buckets[i].label+"</text>";});
@@ -647,7 +649,7 @@ function exGeral(acts){
     +'<div class="card"><h3>Distância '+(r.days<=45?"semanal":"mensal")+'</h3><div class="small muted">km por modalidade · '+r.label+' · clique para abrir as atividades</div>'+svg
     +'<div class="legend"><span><i style="background:#0e7c6b"></i>Corrida</span><span><i style="background:#37659c"></i>Caminhada</span><span><i style="background:#b8621b"></i>Trilha</span></div></div>'
     +'<div class="card"><h3>Distribuição</h3><div class="small muted">Total por tipo · '+r.label+"</div>"
-    +dist.map(function(d){return '<div style="margin:13px 0"><div class="spread"><b>'+TYPE[d.tp]+'</b><span class="muted small">'+fmt(d.km)+" km · "+d.n+' atividades</span></div><div class="bar" style="margin-top:5px"><i style="width:'+(km?d.km/km*100:0)+'%;background:'+TYPE_COLOR[d.tp]+'"></i></div></div>';}).join("")
+    +dist.map(function(d){return '<div style="margin:13px 0"><div class="spread"><b>'+typeLabel(d.tp)+'</b><span class="muted small">'+fmt(d.km)+" km · "+d.n+' atividades</span></div><div class="bar" style="margin-top:5px"><i style="width:'+(km?d.km/km*100:0)+'%;background:'+(TYPE_COLOR[d.tp]||"#8a97a3")+'"></i></div></div>';}).join("")
     +"</div></div>"
     +'<div class="card" style="margin-top:14px"><h3>Pace médio de corrida</h3><div class="small muted">min/km · menor valor representa maior velocidade · ponderado por distância · '+r.label+'</div>'
     +lineChart([{pts:pacePts,color:"#6554b9"}],{labels:paceLabels,yFmt:function(v){return fmtPace(v).replace("/km","");},label:"Pace médio do período"})+"</div>";
@@ -681,7 +683,7 @@ function exCalendario(acts){
     detail='<div class="card" style="margin-top:14px"><h3>Dia selecionado · '+fmtDate(sel)+'</h3><div class="small muted">'
       +(rows.length?rows.length+" atividades · "+fmt1(sum(rows,actKm))+" km":"Nenhuma atividade registrada neste dia.")+"</div>"
       +(rows.length?'<div class="scroll-x"><table><thead><tr><th>Modalidade</th><th>Distância</th><th>Tempo</th><th>Pace</th></tr></thead><tbody>'
-        +rows.map(function(a){return "<tr><td>"+TYPE[a.activity_type]+"</td><td>"+fmt1(actKm(a))+" km</td><td>"+fmtDur(a.moving_seconds)+"</td><td>"+fmtPace(a.avg_pace_s_per_km)+"</td></tr>";}).join("")
+        +rows.map(function(a){return "<tr><td>"+typeLabel(a.activity_type)+"</td><td>"+fmt1(actKm(a))+" km</td><td>"+fmtDur(a.moving_seconds)+"</td><td>"+fmtPace(a.avg_pace_s_per_km)+"</td></tr>";}).join("")
         +"</tbody></table></div>":"")+"</div>";
   }
   return '<div class="grid g3" style="margin-top:16px">'
@@ -858,51 +860,96 @@ function exCarga(acts){
 }
 
 function exProgresso(acts){
-  var r=periodRange(earliestOf(acts,actDate));
-  var n=state.progWeeks;
-  var endCap=r.to<dstr(new Date())?r.to:dstr(new Date());
-  var cur=weeklySeries(acts,n,state.progType,endCap);
-  var anchorMon=mondayOf(parseD(endCap));
-  var prev=[];for(var i=2*n-1;i>=n;i--){
-    var mon=addDays(anchorMon,-7*i),sun=addDays(mon,6);
-    var rows=acts.filter(function(a){var d=actDate(a);
-      return d>=dstr(mon)&&d<=dstr(sun)&&(state.progType==="all"||a.activity_type===state.progType);});
-    prev.push({mon:mon,km:sum(rows,actKm),n:rows.length,sec:sum(rows,function(a){return a.moving_seconds||0;}),
-      elev:sum(rows,function(a){return Number(a.elevation_m||0);})});}
-  function tot(ws,f){return sum(ws,f);}
+  /* O filtro de período manda: KPIs = período inteiro × período
+     imediatamente anterior de mesma duração; gráfico = evolução dentro
+     do período × anterior, baldes alinhados por posição. Granularidade:
+     semana (até ~6 meses) · quinzena (até ~18 meses) · mês (até ~6 anos)
+     · ano (acima disso). Fim do período limitado a hoje (sem cauda de
+     zeros no futuro). */
+  var r0=periodRange(earliestOf(acts,actDate));
+  var today=dstr(new Date());
+  var capped=r0.to>today;
+  var r={from:r0.from,to:capped?today:r0.to,label:r0.label,mode:r0.mode};
+  if(r.to<r.from)r.to=r.from;
+  r.days=Math.round((parseD(r.to)-parseD(r.from))/864e5)+1;
+  var p=prevRange(r);
+  function rowsIn(range){return acts.filter(function(a){
+    return inRange(actDate(a),range)
+      &&(state.progType==="all"||a.activity_type===state.progType);});}
+  function tot(rows){return {km:sum(rows,actKm),
+    sec:sum(rows,function(a){return a.moving_seconds||0;}),
+    elev:sum(rows,function(a){return Number(a.elevation_m||0);}),
+    n:rows.length};}
+  var cur=tot(rowsIn(r)),prev=tot(rowsIn(p));
   function delta(a,b){return b>0?((a-b)/b*100):null;}
-  function dTxt(d){return d==null?"sem base anterior":(d>0?"+":"")+fmt(d)+"% vs. período anterior";}
+  function dTxt(d,prevTxt){return (d==null?"sem base anterior"
+    :(d>0?"+":"")+fmt(d)+"% vs. período anterior")+" · anterior: "+prevTxt;}
+  /* baldes do período */
+  var gran,buckets=[];
+  if(r.days<=183||r.days<=548){
+    var chunk=r.days<=183?7:14;
+    gran=chunk===7?{unit:"semana",title:"Evolução por semana"}
+                  :{unit:"quinzena",title:"Evolução por quinzena"};
+    var start=parseD(r.from);
+    while(dstr(start)<=r.to){
+      var end=addDays(start,chunk-1);if(dstr(end)>r.to)end=parseD(r.to);
+      buckets.push({from:dstr(start),to:dstr(end),
+        xLabel:chunk===7?fmtDateShort(dstr(start))
+          :MONTHS_SHORT[start.getMonth()]+"/"+String(start.getFullYear()).slice(2)});
+      start=addDays(end,1);
+    }
+  }else if(r.days<=2190){
+    gran={unit:"mês",title:"Evolução por mês"};
+    buckets=timeBuckets(r).map(function(b){
+      return {from:b.from,to:b.to,xLabel:b.label};});
+  }else{
+    gran={unit:"ano",title:"Evolução por ano"};
+    for(var y=+r.from.slice(0,4);y<=+r.to.slice(0,4);y++){
+      var yFrom=y+"-01-01",yTo=y+"-12-31";
+      buckets.push({from:yFrom<r.from?r.from:yFrom,to:yTo>r.to?r.to:yTo,
+        xLabel:String(y)});
+    }
+  }
+  /* baldes anteriores: mesma posição/duração, deslocados um período */
+  var prevBuckets=buckets.map(function(b){return {
+    from:dstr(addDays(parseD(b.from),-r.days)),
+    to:dstr(addDays(parseD(b.to),-r.days))};});
+  function kmIn(b){return sum(rowsIn(b),actKm);}
+  var curKm=buckets.map(kmIn),prevKm=prevBuckets.map(kmIn);
+  function rangeTxt(b){return fmtDate(b.from)+"–"+fmtDate(b.to);}
   /* gráfico em linhas estilo Strava: atual verde com área, anterior cinza */
-  var curPts=cur.map(function(w,i){
-    return {y:+w.km.toFixed(1),
-      tip:"S"+(i+1)+" · semana de "+fmtDateShort(dstr(w.mon))+": "+fmt1(w.km)+" km"
-        +" · anterior (sem. de "+fmtDateShort(dstr(prev[i].mon))+"): "+fmt1(prev[i].km)+" km"
-        +(w.partial?" · semana parcial":""),
-      onclick:"openWeek('"+dstr(w.mon)+"')"};});
-  var prevPts=prev.map(function(w,i){
-    return {y:+w.km.toFixed(1),
-      tip:"S"+(i+1)+" · período anterior, semana de "+fmtDateShort(dstr(w.mon))+": "+fmt1(w.km)+" km"
-        +" · atual: "+fmt1(cur[i].km)+" km"};});
-  var labels=cur.map(function(w,i){return "S"+(i+1);});
+  var curPts=buckets.map(function(b,i){
+    return {y:+curKm[i].toFixed(1),
+      tip:rangeTxt(b)+": "+fmt1(curKm[i])+" km"
+        +" · anterior ("+rangeTxt(prevBuckets[i])+"): "+fmt1(prevKm[i])+" km",
+      onclick:"openBucket('"+b.from+"','"+b.to+"')"};});
+  var prevPts=prevBuckets.map(function(b,i){
+    return {y:+prevKm[i].toFixed(1),
+      tip:"Período anterior · "+rangeTxt(b)+": "+fmt1(prevKm[i])+" km"
+        +" · atual: "+fmt1(curKm[i])+" km"};});
+  var step=Math.max(1,Math.ceil(buckets.length/12));
+  var labels=buckets.map(function(b,i){
+    return (i%step===0||i===buckets.length-1)?b.xLabel:"";});
   var svg=lineChart([
       {pts:prevPts,color:"#9db4c0"},
       {pts:curPts,color:"#0e7c6b",area:true,dots:true}
-    ],{labels:labels,min:0,h:230,yFmt:function(v){return fmt(v);},label:"Evolução por semana em linhas"});
-  var winLabel=fmtDateShort(dstr(cur[0].mon))+"–"+fmtDateShort(dstr(addDays(cur[n-1].mon,6)));
+    ],{labels:labels,min:0,h:230,yFmt:function(v){return fmt(v);},
+       label:gran.title+" em linhas"});
   return '<div class="rowflex" style="margin-top:16px">'
     +[["run","Corrida"],["walk","Caminhada"],["hike","Trilha"],["all","Todas"]].map(function(t){
       return '<button class="chip'+(state.progType===t[0]?" on":"")+'" onclick="state.progType=\''+t[0]+'\';render()">'+t[1]+"</button>";}).join("")
-    +'<span style="margin-left:auto" class="rowflex">'+[8,12,26].map(function(w){
-      return '<button class="chip'+(state.progWeeks===w?" on":"")+'" onclick="state.progWeeks='+w+';render()">'+w+" sem.</button>";}).join("")+"</span></div>"
+    +'<span class="period" style="margin-left:auto">'+esc(r.label)+"</span></div>"
     +'<div class="grid g4" style="margin-top:14px">'
-    +kpi("Distância",fmt(tot(cur,function(w){return w.km;}))+" km",dTxt(delta(tot(cur,function(w){return w.km;}),tot(prev,function(w){return w.km;}))),"#0e7c6b")
-    +kpi("Tempo",fmtDur(tot(cur,function(w){return w.sec;})),dTxt(delta(tot(cur,function(w){return w.sec;}),tot(prev,function(w){return w.sec;}))),"#37659c")
-    +kpi("Elevação",fmt(tot(cur,function(w){return w.elev;}))+" m",dTxt(delta(tot(cur,function(w){return w.elev;}),tot(prev,function(w){return w.elev;}))),"#b8621b")
-    +kpi("Atividades",fmt(tot(cur,function(w){return w.n;})),dTxt(delta(tot(cur,function(w){return w.n;}),tot(prev,function(w){return w.n;}))),"#6554b9")
+    +kpi("Distância",fmt(cur.km)+" km",dTxt(delta(cur.km,prev.km),fmt(prev.km)+" km"),"#0e7c6b")
+    +kpi("Tempo",fmtDur(cur.sec),dTxt(delta(cur.sec,prev.sec),fmtDur(prev.sec)),"#37659c")
+    +kpi("Elevação",fmt(cur.elev)+" m",dTxt(delta(cur.elev,prev.elev),fmt(prev.elev)+" m"),"#b8621b")
+    +kpi("Atividades",fmt(cur.n),dTxt(delta(cur.n,prev.n),fmt(prev.n)),"#6554b9")
     +"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Evolução por semana</h3><div class="small muted">Distância (km) · últimas '+n+' semanas até o fim do período ('+r.label+') · '+winLabel+' × janela anterior de mesma duração · toque num ponto</div>'
+    +'<div class="card" style="margin-top:14px"><h3>'+gran.title+'</h3><div class="small muted">Distância (km) por '+gran.unit+" · "
+    +rangeTxt(r)+(capped?" (até hoje)":"")+" × "+rangeTxt(p)
+    +" · toque num ponto para abrir as atividades</div>"
     +svg+'<div class="legend"><span><i style="background:#0e7c6b"></i>Período atual</span><span><i style="background:#9db4c0"></i>Período anterior</span></div>'
-    +'<div class="note" style="margin-top:10px">A janela anterior usa o mesmo número de semanas, imediatamente antes. Se a última semana ainda está em andamento, ela é parcial; compare com esse cuidado.</div></div>';
+    +'<div class="note" style="margin-top:10px">O período anterior tem a mesma duração e termina na véspera do período selecionado; os baldes são alinhados por posição. Se o período inclui hoje, o último balde ainda está em andamento e é parcial; compare com esse cuidado.</div></div>';
 }
 function exAtividades(acts){
   var r=periodRange(earliestOf(acts,actDate));
@@ -915,12 +962,12 @@ function exAtividades(acts){
   if(state.actType!=="all")rows=rows.filter(function(a){return a.activity_type===state.actType;});
   if(state.actQuery){
     var q=state.actQuery.toLowerCase();
-    rows=rows.filter(function(a){return (a.name||"").toLowerCase().indexOf(q)>=0||actDate(a).indexOf(q)>=0||TYPE[a.activity_type].toLowerCase().indexOf(q)>=0;});
+    rows=rows.filter(function(a){return (a.name||"").toLowerCase().indexOf(q)>=0||actDate(a).indexOf(q)>=0||typeLabel(a.activity_type).toLowerCase().indexOf(q)>=0;});
   }
   var total=rows.length;rows=rows.slice(0,120);
   var sel=state.actSel?acts.filter(function(a){return a.id===state.actSel;})[0]:rows[0];
   var list=rows.map(function(a){
-    return '<tr class="clickable'+(sel&&sel.id===a.id?" sel":"")+'" onclick="selActivity(\''+a.id+"','"+esc(a.source_activity_id||"")+'\')"><td>'+fmtDateShort(actDate(a))+"<br><span class='tiny muted'>"+actDate(a).slice(0,4)+"</span></td><td>"+TYPE[a.activity_type]
+    return '<tr class="clickable'+(sel&&sel.id===a.id?" sel":"")+'" onclick="selActivity(\''+a.id+"','"+esc(a.source_activity_id||"")+'\')"><td>'+fmtDateShort(actDate(a))+"<br><span class='tiny muted'>"+actDate(a).slice(0,4)+"</span></td><td>"+typeLabel(a.activity_type)
       +(a.name?"<br><span class='tiny muted'>"+esc(a.name)+"</span>":"")+"</td><td><b>"+fmt1(actKm(a))+"</b></td><td>"+fmtPace(a.avg_pace_s_per_km)+"</td></tr>";}).join("");
   var detail=sel?activityDetail(sel):emptyState("Nenhuma atividade no recorte.");
   return '<div class="rowflex" style="margin-top:16px">'
@@ -940,7 +987,7 @@ function activityDetail(a){
   var hr=(a.hr_avg_bpm!=null)?fmt(a.hr_avg_bpm)+" bpm":"sem FC neste treino";
   var stravaLink=/^\d+$/.test(a.source_activity_id||"")
     ?'<a class="btn" target="_blank" rel="noopener" href="https://www.strava.com/activities/'+a.source_activity_id+'">Abrir no Strava ↗</a>':"";
-  return "<h3>Detalhe da atividade</h3><div class='small muted'>"+TYPE[a.activity_type]+" · "+fmtDate(actDate(a))+"</div>"
+  return "<h3>Detalhe da atividade</h3><div class='small muted'>"+typeLabel(a.activity_type)+" · "+fmtDate(actDate(a))+"</div>"
     +'<div style="font-size:30px;font-weight:800;margin:8px 0 0">'+fmt1(actKm(a))+' km</div>'
     +'<div class="small muted">'+fmtDur(a.moving_seconds)+" em movimento</div>"
     +'<table style="margin-top:10px"><tbody>'
