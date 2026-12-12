@@ -993,11 +993,11 @@ function exAtividades(acts){
     +(state.actWeek?'<button class="chip on" onclick="state.actWeek=null;render()">Semana de '+fmtDateShort(state.actWeek)+" ✕</button>":"")
     +'</div><div class="grid" style="margin-top:14px;grid-template-columns:1.5fr 1fr;align-items:start">'
     +'<div class="card"><h3>Atividades do período</h3><div class="small muted">'+(state.actWeek?"Semana selecionada":r.label)+" · "+total+" atividades"+(total>120?" · mostrando as 120 mais recentes":"")+' · clique numa linha</div>'
-    +(rows.length?'<div class="scroll-x" style="max-height:560px;overflow-y:auto"><table><thead><tr><th>Data</th><th>Tipo</th><th>Km</th><th>Pace</th></tr></thead><tbody>'+list+"</tbody></table></div>"
+    +(rows.length?'<div class="scroll-x" id="actListBox" style="max-height:560px;overflow-y:auto"><table><thead><tr><th>Data</th><th>Tipo</th><th>Km</th><th>Pace</th></tr></thead><tbody>'+list+"</tbody></table></div>"
       :emptyState("Nada encontrado com esses filtros."))+"</div>"
     +'<div class="card" id="actDetail">'+detail+"</div></div>";
 }
-function renderKeepFocus(el){var v=el.value,pos=el.selectionStart;render();
+function renderKeepFocus(el){var v=el.value,pos=el.selectionStart;render(true);
   var n=$('input[type=search]');if(n){n.focus();n.setSelectionRange(pos,pos);}}
 var SPLITS_CACHE={},SPLITS_LOADING={};
 function elevChart(rows){
@@ -1185,7 +1185,7 @@ function activityDetail(a){
     +splitsBox
     +(stravaLink?'<div style="margin-top:14px">'+stravaLink+"</div>":"");
 }
-function selActivity(id){state.actSel=id;render();}
+function selActivity(id){state.actSel=id;render(true);}
 async function loadSplits(sourceId){
   if(!sourceId||SPLITS_LOADING[sourceId])return;
   if(Object.prototype.hasOwnProperty.call(SPLITS_CACHE,sourceId))return;
@@ -1789,7 +1789,10 @@ async function loadData(){
 }
 
 /* ================= render / auth ================= */
-function render(){
+function render(keepScroll){
+  var savedY=keepScroll?window.scrollY:0;
+  var lb0=keepScroll?$("#actListBox"):null;
+  var savedList=lb0?lb0.scrollTop:0;
   renderNav();
   var views={inicio:viewInicio,uso:viewUso,ex:viewEx,saude:viewSaude,ferr:viewFerr,config:viewConfig};
   try{$("#main").innerHTML=views[state.view]();
@@ -1798,7 +1801,9 @@ function render(){
     var rb=$("#routeBox");
     if(rb&&rb.dataset.source)loadRoute(rb.dataset.source);}
   catch(e){$("#main").innerHTML='<div class="card"><h3>Algo falhou ao montar esta tela</h3><p class="muted small">'+esc(e.message)+'</p><button class="btn" onclick="render()">Tentar novamente</button></div>';}
-  window.scrollTo(0,0);
+  if(keepScroll){window.scrollTo(0,savedY);
+    var lb=$("#actListBox");if(lb)lb.scrollTop=savedList;}
+  else window.scrollTo(0,0);
 }
 function showApp(){
   $("#loginView").style.display="none";$("#appView").style.display="block";
