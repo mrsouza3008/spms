@@ -219,7 +219,7 @@ input[type=range]{width:100%;accent-color:var(--teal);padding:0;border:0}
 var SUPABASE_URL="https://yefetoxfscoyrtktonnm.supabase.co";
 var SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllZmV0b3hmc2NveXJ0a3Rvbm5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTg1MTksImV4cCI6MjExMjIzNDUxOX0.MvirEXjm5YBKBj2YiUZcv7hZm7DEYmRsVWxAKzC03ps";
 var client=null, sessionUser=null;
-var DB={activities:[],sleep:[],heart:[],steps:[],vo2:[],weight:[],muse:[],best:[],counts:{}};
+var DB={activities:[],sleep:[],heart:[],steps:[],vo2:[],weight:[],muse:[],best:[],tendon:[],counts:{}};
 var state={view:"inicio",sub:{uso:"consumo",ex:"geral",saude:"geral",ferr:"catalogo",config:"conta"},
   exYear:null,heatYear:null,heatDay:null,actType:"all",actQuery:"",actSel:null,actWeek:null,
   recMode:"trechos",recSel:null,metaKm:+(localStorage.getItem("spms-meta-km")||750),
@@ -1218,18 +1218,19 @@ function saudeEarliest(){
   return cands[0]||null;
 }
 function viewSaude(){
-  var subs=[["geral","Visão geral"],["sono","Sono"],["coracao","Coração"],["passos","Passos"],["peso","Peso"],["analises","Análises"],["cobertura","Cobertura"]];
+  var subs=[["geral","Visão geral"],["sono","Sono"],["coracao","Coração"],["passos","Passos"],["peso","Peso"],["tendao","Tendão"],["analises","Análises"],["cobertura","Cobertura"]];
   var titles={geral:["Visão geral","Apple Health e registros de peso · interpretação descritiva"],
     sono:["Sono","Horas na cama, eficiência e estágios · Apple Health"],
     coracao:["Coração e capacidade aeróbica","FC mínima diária e VO₂ máx estimado, com unidades e limitações"],
     passos:["Passos","Movimento cotidiano · Apple Health"],
     peso:["Peso","Histórico de pesagens · fonte: planilha Controle (aba 2024)"],
+    tendao:["Tendinopatia insercional do calcâneo","Teste de 3 pontos da manhã × carga do dia anterior"],
     analises:["Análises cruzadas","Explore associações entre métricas, sem concluir causa."],
     cobertura:["Cobertura e qualidade","Entenda quais dados sustentam os indicadores."]};
   var t=titles[state.sub.saude];
   var years=yearsOf(DB.sleep.concat(DB.steps),function(s){return s.night_date||s.day;});
   var html=pageHead("Saúde / "+t[0],t[0],t[1],periodControl(years))+tabsHtml("saude",subs);
-  var fn={geral:saudeGeral,sono:saudeSono,coracao:saudeCoracao,passos:saudePassos,peso:saudePeso,analises:saudeAnalises,cobertura:saudeCobertura}[state.sub.saude];
+  var fn={geral:saudeGeral,sono:saudeSono,coracao:saudeCoracao,passos:saudePassos,peso:saudePeso,tendao:saudeTendon,analises:saudeAnalises,cobertura:saudeCobertura}[state.sub.saude];
   return html+fn();
 }
 
@@ -1416,6 +1417,106 @@ function saudePeso(){
     +(recent.length?'<div class="scroll-x"><table><thead><tr><th>Data</th><th>Peso</th><th>Fonte</th><th>Qualidade</th></tr></thead><tbody>'
     +recent.map(function(x){return "<tr><td>"+fmtDate(String(x.measured_at).slice(0,10))+"</td><td><b>"+fmt1(x.weight_kg).replace(".",",")+" kg</b></td><td>Planilha</td><td>Registro válido</td></tr>";}).join("")
     +"</tbody></table></div>":emptyState("Sem pesagens no período."))+"</div>";
+}
+function saudeTendon(){
+  var all=(DB.tendon||[]).slice().sort(function(a,b){return String(a.day).localeCompare(String(b.day));});
+  var earliest=all.length?all[0].day:saudeEarliest();
+  var r=periodRange(earliest);
+  var rows=filterRange(all,function(x){return x.day;},r);
+  var byDay={};all.forEach(function(x){byDay[x.day]=x;});
+  var ACT={descanso:"Descanso",caminhada:"Caminhada",corrida:"Corrida",trilha:"Trilha",exercicios:"Exercícios",isometria:"Isometria"};
+  function actLabel(x){return (x.activities&&x.activities.length)?
+    x.activities.map(function(a){return ACT[a]||a;}).join(" + "):"—";}
+  function prevLoad(x){var p=byDay[dstr(addDays(parseD(x.day),-1))];
+    if(!p)return "véspera sem registro";
+    var s=actLabel(p);
+    if(p.run_distance_km!=null)s+=" "+fmt1(p.run_distance_km).replace(".",",")+" km";
+    if(p.exercise_load_kg!=null)s+=" · carga "+fmt1(p.exercise_load_kg).replace(".",",")+" kg";
+    return "véspera: "+s;}
+  var pains=rows.filter(function(x){return x.morning_pain!=null;});
+  var lastPain=pains[pains.length-1];
+  var painAvg=pains.length?sum(pains,function(x){return Number(x.morning_pain);})/pains.length:null;
+  var loads=rows.filter(function(x){return x.exercise_load_kg!=null;});
+  var maxLoad=loads.length?Math.max.apply(null,loads.map(function(x){return Number(x.exercise_load_kg);})):null;
+  var runKm=sum(rows,function(x){return Number(x.run_distance_km||0);});
+  var painPts=pains.map(function(x){return {y:Number(x.morning_pain),
+    tip:fmtDate(x.day)+" · dor da manhã "+(Number(x.morning_pain)%1===0?fmt(x.morning_pain):fmt1(x.morning_pain).replace(".",","))+"/10 · "+prevLoad(x)};});
+  var painLabels=pains.map(function(x,i){
+    return (pains.length<=10||i%Math.ceil(pains.length/8)===0||i===pains.length-1)?fmtDateShort(x.day):"";});
+  /* semanas (segunda a domingo) do período */
+  var weeks={},weekOrder=[];
+  rows.forEach(function(x){
+    var mon=dstr(mondayOf(parseD(x.day)));
+    if(!weeks[mon]){weeks[mon]={mon:mon,pains:[],maxLoad:null,runKm:0,n:0};weekOrder.push(mon);}
+    var w=weeks[mon];w.n++;
+    if(x.morning_pain!=null)w.pains.push(Number(x.morning_pain));
+    if(x.exercise_load_kg!=null)w.maxLoad=w.maxLoad==null?Number(x.exercise_load_kg):Math.max(w.maxLoad,Number(x.exercise_load_kg));
+    w.runKm+=Number(x.run_distance_km||0);
+  });
+  weekOrder.sort();
+  var loadBars=weekOrder.map(function(mon){var w=weeks[mon];
+    return {v:w.maxLoad||0,label:fmtDateShort(mon),color:"#b8621b",
+      tip:"Semana de "+fmtDate(mon)+" · carga máxima "+(w.maxLoad!=null?fmt1(w.maxLoad).replace(".",",")+" kg":"sem registro")};});
+  var runBars=weekOrder.map(function(mon){var w=weeks[mon];
+    return {v:Math.round(w.runKm*10)/10,label:fmtDateShort(mon),color:"#0e7c6b",
+      tip:"Semana de "+fmtDate(mon)+" · "+fmt1(w.runKm).replace(".",",")+" km corridos"};});
+  function yn(v){return v==null?"—":(v?"sim":"não");}
+  function num(v,suf){return v==null?"—":(Number(v)%1===0?fmt(v):fmt1(v).replace(".",","))+(suf||"");}
+  var list=rows.slice().reverse().map(function(x){
+    var stiff=x.morning_stiffness==="solta_rapido"?"solta rápido":
+      x.morning_stiffness==="demora"?"demora":"—";
+    var run=x.run_distance_km!=null?num(x.run_distance_km," km")
+      +(x.run_seconds?" · "+fmtTime(x.run_seconds):"")
+      +(x.run_walk_intervals?" · intercalando caminhada":"")
+      +(x.run_pain_max!=null?" · dor máx "+num(x.run_pain_max):"")
+      +(x.run_pain_end!=null?" · dor no fim "+num(x.run_pain_end):""):"—";
+    var ex=[x.exercise_types,x.exercise_load_kg!=null?"carga "+num(x.exercise_load_kg," kg"):null,
+      x.exercise_sets_reps,x.exercise_pain!=null?"dor "+num(x.exercise_pain):null,
+      x.isometry_sessions!=null?x.isometry_sessions+" sessões de isometria":null]
+      .filter(Boolean).join(" · ")||"—";
+    return "<tr><td><b>"+fmtDate(x.day)+"</b></td>"
+      +"<td>dor <b>"+num(x.morning_pain)+"</b> · pontadas "+yn(x.morning_shocks)
+      +" · rigidez "+stiff+"<br><span class='tiny muted'>"+esc(prevLoad(x))+"</span></td>"
+      +"<td>"+(x.heel_bottom_pain==null?"—":yn(x.heel_bottom_pain)
+        +(x.heel_bottom_pain_level!=null?" ("+num(x.heel_bottom_pain_level)+")":""))+"</td>"
+      +"<td>"+esc(actLabel(x))+"</td><td>"+run+"</td><td>"+esc(ex)+"</td>"
+      +"<td class='small'>"+(x.notes?esc(x.notes):"—")+"</td></tr>";}).join("");
+  var weekRows=weekOrder.slice().reverse().map(function(mon){var w=weeks[mon];
+    var avg=w.pains.length?sum(w.pains)/w.pains.length:null;
+    return "<tr><td>Semana de <b>"+fmtDate(mon)+"</b></td><td>"
+      +(avg!=null?fmt1(avg).replace(".",",")+" ("+w.pains.length+" manhãs)":"—")+"</td><td>"
+      +(w.maxLoad!=null?fmt1(w.maxLoad).replace(".",",")+" kg":"—")+"</td><td>"
+      +fmt1(w.runKm).replace(".",",")+" km</td><td>"+w.n+"</td></tr>";}).join("");
+  return '<div class="note" style="margin-top:16px">O <b>teste de 3 pontos da manhã</b> (dor nos primeiros passos, pontadas, rigidez) é a <b>resposta à carga do dia anterior</b> — por isso cada dia mostra a véspera logo abaixo do teste. Início do quadro: setembro/2026, dor forte 2–3 dias após a subida do Pico do Itaguaré, a ponto de não conseguir colocar o pé no chão (sem data exata registrada). Campo vazio = não registrado, nunca zero.</div>'
+    +'<div class="grid g3" style="margin-top:14px">'
+    +kpi("Dor da manhã (última)",lastPain?num(lastPain.morning_pain)+"/10":"—",
+        lastPain?fmtDate(lastPain.day)+" · "+prevLoad(lastPain):"sem teste no período","#b03a3a")
+    +kpi("Dor média da manhã",painAvg!=null?fmt1(painAvg).replace(".",",")+"/10":"—",
+        pains.length+" manhãs com teste · "+r.label,"#b8621b")
+    +kpi("Carga máxima dos exercícios",maxLoad!=null?fmt1(maxLoad).replace(".",",")+" kg":"—",
+        loads.length?"mochila · "+loads.length+" dias com carga · "+r.label:"sem carga registrada no período","#6554b9")
+    +'</div><div class="grid g3" style="margin-top:14px">'
+    +kpi("Km corridos",fmt1(runKm).replace(".",",")+" km","No período · "+r.label,"#0e7c6b")
+    +kpi("Dias registrados",fmt(rows.length),"No período selecionado","#37659c")
+    +kpi("Pontadas na manhã",fmt(rows.filter(function(x){return x.morning_shocks;}).length),
+        "Dias com pontadas · de "+rows.filter(function(x){return x.morning_shocks!=null;}).length+" testes","#b03a3a")
+    +"</div>"
+    +'<div class="card" style="margin-top:14px"><h3>Dor da manhã no tempo</h3><div class="small muted">Teste de 3 pontos · 0–10 · cada ponto é uma manhã registrada · passe o dedo/mouse para ver a carga da véspera · '+r.label+'</div>'
+    +(painPts.length?lineChart([{pts:painPts,color:"#b03a3a",dots:true,area:true}],
+        {labels:painLabels,min:0,max:10,yFmt:function(v){return fmt(v);},label:"Dor da manhã"})
+      :emptyState("Sem teste de 3 pontos registrado no período."))
+    +"</div>"
+    +'<div class="grid g2" style="margin-top:14px">'
+    +'<div class="card"><h3>Carga máxima dos exercícios por semana</h3><div class="small muted">kg (mochila) · progressão de carga × dor da manhã · '+r.label+'</div>'
+    +(loads.length?barChart(loadBars,{label:"Carga máxima semanal"}):emptyState("Sem carga de exercícios registrada no período."))+"</div>"
+    +'<div class="card"><h3>Distância de corrida por semana</h3><div class="small muted">km corridos · '+r.label+'</div>'
+    +(runKm>0?barChart(runBars,{label:"Km corridos por semana"}):emptyState("Sem corrida registrada no período."))+"</div></div>"
+    +'<div class="card" style="margin-top:14px"><h3>Resumo semanal</h3><div class="small muted">Semana de segunda a domingo · '+r.label+'</div>'
+    +(weekRows?'<div class="scroll-x"><table><thead><tr><th>Semana</th><th>Dor média da manhã</th><th>Carga máxima</th><th>Km corridos</th><th>Dias</th></tr></thead><tbody>'
+      +weekRows+"</tbody></table></div>":emptyState("Sem registros no período."))+"</div>"
+    +'<div class="card" style="margin-top:14px"><h3>Dia a dia</h3><div class="small muted">Mais recente primeiro · '+rows.length+' dias · '+r.label+' · exercício padrão de referência: elevação unilateral até o chão 4×15 com mochila de 7 kg, sentado com mochila na perna, isometria na parede 45 s (lista @harry.the.physio)</div>'
+    +(list?'<div class="scroll-x"><table><thead><tr><th>Data</th><th>Manhã (resposta à véspera)</th><th>Embaixo do calcanhar</th><th>Atividade</th><th>Corrida</th><th>Exercícios / isometria</th><th>Observações</th></tr></thead><tbody>'
+      +list+"</tbody></table></div>":emptyState("Sem registros do tendão no período."))+"</div>";
 }
 function saudeAnalises(){
   var modes=[["sono-pace","Sono × pace"],["sono-fc","Sono × FC"],["fc-pace","FC × pace"],["peso-pace","Peso × pace"]];
@@ -1763,7 +1864,8 @@ async function loadData(){
     paged("vo2max_samples","id,measured_at,vo2max","measured_at"),
     paged("weight_measurements","id,measured_at,weight_kg","measured_at"),
     paged("muse_usage_snapshots","id,checked_at,used_pct,projected_pct,pace_per_day,renews_at,status","checked_at"),
-    paged("best_efforts","id,scope,year,target_km,best_time_s,pace_s_per_km,effort_date,source_activity_id,activity_name,activity_total_distance_km,valid,note","target_km")
+    paged("best_efforts","id,scope,year,target_km,best_time_s,pace_s_per_km,effort_date,source_activity_id,activity_name,activity_total_distance_km,valid,note","target_km"),
+    paged("tendon_daily","id,day,morning_pain,morning_shocks,morning_stiffness,heel_bottom_pain,heel_bottom_pain_level,activities,run_distance_km,run_seconds,run_walk_intervals,run_pain_max,run_pain_end,exercise_types,exercise_load_kg,exercise_sets_reps,exercise_pain,isometry_sessions,notes","day").catch(function(){return [];})
   ]);
   DB.activities=tables[0];DB.heart=tables[2];DB.steps=tables[3];
   /* noites fragmentadas viram uma linha por night_date (soma dos trechos) */
@@ -1781,9 +1883,9 @@ async function loadData(){
   });
   DB.sleep=Object.keys(byNight).sort().map(function(k){var n=byNight[k];
     n.efficiency_pct=n._effT?n._effW/n._effT:null;return n;});
-  DB.vo2=tables[4];DB.weight=tables[5];DB.muse=tables[6];DB.best=tables[7];
+  DB.vo2=tables[4];DB.weight=tables[5];DB.muse=tables[6];DB.best=tables[7];DB.tendon=tables[8]||[];
   var names=["activities","sleep_nights","heart_daily","steps_daily","vo2max_samples",
-    "weight_measurements","muse_usage_snapshots","activity_splits","best_efforts","activity_routes","imports"];
+    "weight_measurements","muse_usage_snapshots","activity_splits","best_efforts","activity_routes","tendon_daily","imports"];
   var counts=await Promise.all(names.map(countTable));
   names.forEach(function(n,i){if(counts[i]!=null)DB.counts[n]=counts[i];});
 }
