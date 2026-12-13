@@ -3,104 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Peça sua música personalizada</title>
-<meta name="description" content="Música personalizada com humor: zoeira de amigo, bar, churrasco, aniversário e pet. Prévia grátis, pague só para baixar.">
+<title>Toca Aí — peça sua música personalizada</title>
+<meta name="description" content="Toca Aí: música personalizada pra zoar, homenagear e tocar pra galera. Ouça no player ou baixe o MP3.">
 <style>
-:root{
-  --bg:#101418; --card:#1a2129; --card2:#222c37; --text:#f2f5f7; --muted:#a7b4c0;
-  --accent:#ffb703; --accent2:#2ec4b6; --border:#33404d; --danger:#ff7b72;
-}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2a3b2e 0,var(--bg) 55%);color:var(--text);line-height:1.45}
-main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
-.badge{display:inline-block;background:rgba(255,183,3,.15);color:var(--accent);border:1px solid rgba(255,183,3,.4);padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600}
-h1{font-size:2rem;line-height:1.15;margin:14px 0 8px}
-h1 .hl{color:var(--accent)}
-.sub{color:var(--muted);margin:0 0 20px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 22px}
-.step{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;font-size:.88rem}
-.step b{display:block;color:var(--accent2);margin-bottom:4px}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 22px}
-.plan{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:14px;cursor:pointer}
-.plan.sel{border-color:var(--accent)}
-.plan .name{font-weight:700}
-.plan .price{font-size:1.35rem;font-weight:800;color:var(--accent);margin:4px 0}
-.plan .desc{color:var(--muted);font-size:.86rem}
-form{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
-label{display:block;font-weight:600;margin:14px 0 6px;font-size:.94rem}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f8fb;color:#16324a;line-height:1.5;font-size:18px}
+main{max-width:620px;margin:0 auto;padding:28px 18px 48px}
+.logo{font-size:22px;font-weight:800;color:#0e7c86;letter-spacing:.5px}
+.logo span{color:#16324a}
+.badge{display:inline-block;background:#e3f2f4;color:#0e5a62;border:1px solid #bfe0e4;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:700;margin:14px 6px 0 0}
+h1{font-size:34px;line-height:1.2;margin:16px 0 8px}
+.sub{color:#44617a;margin:0 0 24px;font-size:19px}
+h2{font-size:23px;margin:30px 0 12px}
+.plan{background:#fff;border:3px solid #d7e5ee;border-radius:18px;padding:18px;margin-bottom:12px;cursor:pointer}
+.plan.sel{border-color:#0e7c86;background:#eef7f8}
+.plan .name{font-weight:800;font-size:20px}
+.plan .price{font-size:30px;font-weight:800;color:#0e7c86;margin:2px 0}
+.plan .desc{color:#44617a;font-size:17px}
+.plan .check{float:right;width:28px;height:28px;border-radius:50%;border:3px solid #b9cfdd;text-align:center;line-height:24px;color:#fff;font-weight:800}
+.plan.sel .check{background:#0e7c86;border-color:#0e7c86}
+.nota{background:#fff;border:1px solid #d7e5ee;border-radius:14px;padding:14px 16px;color:#44617a;font-size:17px}
+form{background:#fff;border:1px solid #d7e5ee;border-radius:18px;padding:20px;margin-top:8px}
+label{display:block;font-weight:700;margin:20px 0 8px;font-size:19px}
 label:first-of-type{margin-top:0}
-.hint{color:var(--muted);font-weight:400;font-size:.84rem}
-input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 12px;font:inherit}
-textarea{min-height:84px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--accent2);border-color:transparent}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{width:100%;margin-top:20px;background:var(--accent);color:#1a1400;border:0;border-radius:12px;padding:15px;font:inherit;font-weight:800;font-size:1.02rem;cursor:pointer}
+.hint{color:#6b87a0;font-weight:400;font-size:16px}
+input,select,textarea{width:100%;background:#fbfdff;border:2px solid #c4d8e6;border-radius:12px;color:#16324a;padding:14px;font:inherit;font-size:18px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid #9fd3da;border-color:#0e7c86}
+button{width:100%;margin-top:24px;background:#0e7c86;color:#fff;border:0;border-radius:14px;padding:18px;font:inherit;font-weight:800;font-size:20px;cursor:pointer}
 button:active{transform:scale(.99)}
-.privacy{color:var(--muted);font-size:.82rem;margin:12px 0 0;text-align:center}
-#ok{display:none;background:var(--card);border:1px solid var(--accent2);border-radius:16px;padding:18px;margin-top:18px}
-#ok h2{margin:0 0 8px;color:var(--accent2)}
-#resumo{white-space:pre-wrap;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.92rem}
-#copiar{background:var(--accent2);color:#04211d}
-.audiobar{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.audiobar button{width:auto;margin-top:0;padding:10px 14px;font-size:.92rem}
-#gravar{background:var(--accent2);color:#04211d}
-#anexar{background:var(--card2);color:var(--text);border:1px solid var(--border)}
-#audioStatus{color:var(--muted);font-size:.86rem;margin:8px 0 0}
+button:disabled{background:#9db8c8}
+.privacy{color:#6b87a0;font-size:15px;margin:12px 0 0;text-align:center}
+#ok{display:none;background:#fff;border:2px solid #0e7c86;border-radius:18px;padding:20px;margin-top:20px}
+#ok h2{margin-top:0;color:#0e7c86}
+#resumo{white-space:pre-wrap;background:#f4f8fb;border:1px solid #d7e5ee;border-radius:12px;padding:14px;font-size:16px}
+.audiobar{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.audiobar button{width:auto;margin-top:0;padding:13px 16px;font-size:17px}
+#gravar{background:#2a9d8f}
+#anexar{background:#eef4f8;color:#16324a;border:2px solid #c4d8e6}
+#audioStatus{color:#6b87a0;font-size:16px;margin:10px 0 0}
 .timeline{list-style:none;margin:14px 0;padding:0}
-.timeline li{padding:8px 0 8px 28px;position:relative;color:var(--muted)}
-.timeline li::before{content:"";position:absolute;left:4px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--border)}
-.timeline li.done{color:var(--text)}
-.timeline li.done::before{background:var(--accent2)}
-.timeline li.now{color:var(--accent);font-weight:700}
-.timeline li.now::before{background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+.timeline li{padding:9px 0 9px 32px;position:relative;color:#6b87a0}
+.timeline li::before{content:"";position:absolute;left:4px;top:16px;width:12px;height:12px;border-radius:50%;background:#c4d8e6}
+.timeline li.done{color:#16324a}
+.timeline li.done::before{background:#2a9d8f}
+.timeline li.now{color:#0e7c86;font-weight:800}
+.timeline li.now::before{background:#0e7c86;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.55}}
-#statusBox{background:rgba(255,183,3,.1);border:1px solid rgba(255,183,3,.45);border-radius:12px;padding:12px 14px;margin:14px 0}
-#statusBox b{color:var(--accent)}
-#statusBox p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
-.err{color:var(--danger);font-size:.88rem;margin-top:10px;display:none}
-footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
-@media(max-width:560px){.steps,.plans,.row{grid-template-columns:1fr}h1{font-size:1.65rem}}
+#statusBox{background:#eef7f8;border:1px solid #bfe0e4;border-radius:14px;padding:14px 16px;margin:14px 0}
+#statusBox b{color:#0e5a62}
+#statusBox p{margin:4px 0 0;color:#44617a}
+.err{color:#c0392b;font-weight:700;margin-top:12px;display:none}
+footer{color:#6b87a0;font-size:15px;text-align:center;margin-top:28px}
 </style>
 </head>
 <body>
 <main>
-  <span class="badge">Prévia grátis · pague só para baixar</span>
-  <span class="badge" id="vagasBadge">Teste com amigos: conferindo vagas...</span>
-  <h1>Sua história virando <span class="hl">música de verdade</span></h1>
-  <p class="sub">Zoeira de amigo, bar, churrasco, aniversário, pet: conte a história, a gente transforma em música com nome, piada interna e refrão pra cantar junto.</p>
+  <div class="logo">♪ Toca <span>Aí</span></div>
+  <span class="badge" id="vagasBadge">Conferindo vagas...</span>
+  <h1>Sua história virando música</h1>
+  <p class="sub">Conte a história de um amigo, de um aniversário ou do seu pet. A gente transforma em música, com nome e refrão pra cantar junto.</p>
 
-  <div class="steps">
-    <div class="step"><b>1. Conte a ideia</b>Preencha o pedido aqui embaixo, leva 2 minutos.</div>
-    <div class="step"><b>2. Ouça a prévia</b>Você escuta um trecho grátis, sem compromisso.</div>
-    <div class="step"><b>3. Baixe a música</b>Gostou? Pague no Pix e receba o MP3 completo.</div>
+  <h2>1. Escolha como quer receber</h2>
+  <div role="radiogroup" aria-label="Opção">
+    <div class="plan sel" data-plano="ouvir" tabindex="0">
+      <div class="check">✓</div>
+      <div class="name">Só ouvir</div>
+      <div class="price">R$ 12,00</div>
+      <div class="desc">Você recebe um link e escuta a música inteira no nosso player, por 48 horas. Perfeito pra mostrar pra galera.
+    <div class="plan" data-plano="ouvir-download" tabindex="0">
+      <div class="check">✓</div>
+      <div class="name">Ouvir + baixar</div>
+      <div class="price">R$ 18,00</div>
+      <div class="desc">O link pra ouvir e também o arquivo MP3 pra guardar pra sempre e mandar pra quem quiser.
   </div>
+  <p class="nota">Escolheu só ouvir e depois quis guardar? Dá pra baixar depois por <b>R$ 10,00</b>.</p>
 
-  <div class="plans" role="radiogroup" aria-label="Plano">
-    <div class="plan sel" data-plano="padrao" tabindex="0">
-      <div class="name">Padrão</div>
-      <div class="price">R$ 29,90</div>
-      <div class="desc">Entrega em até 24 horas. Ideal para aniversário e homenagem planejada.</div>
-    </div>
-    <div class="plan" data-plano="expresso" tabindex="0">
-      <div class="name">Expresso</div>
-      <div class="price">R$ 59,90</div>
-      <div class="desc">Cerca de 15 minutos, em janela combinada e com vagas limitadas. Pra mostrar na hora, no bar ou no churrasco.</div>
-    </div>
-  </div>
-
+  <h2>2. Conte pra gente</h2>
   <form id="pedido" novalidate>
     <label for="nome">Seu nome</label>
     <input id="nome" name="nome" autocomplete="name" required>
 
-    <label for="contato">Seu WhatsApp <span class="hint">(é por onde a prévia e a música chegam)</span></label>
+    <label for="contato">Seu WhatsApp <span class="hint">(é por onde a música chega)</span></label>
     <input id="contato" name="contato" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" required>
 
-    <div class="row">
-      <div>
+    
         <label for="protagonista">A música é sobre quem?</label>
         <input id="protagonista" name="protagonista" placeholder="Nome da pessoa ou do pet" required>
-      </div>
-      <div>
+      
         <label for="ocasiao">Ocasião</label>
         <select id="ocasiao" name="ocasiao">
           <option>Zoeira de amigo</option>
@@ -110,11 +100,9 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
           <option>Homenagem</option>
           <option>Outra</option>
         </select>
-      </div>
-    </div>
+      
 
-    <div class="row">
-      <div>
+    
         <label for="estilo">Estilo musical</label>
         <select id="estilo" name="estilo">
           <option>Sertanejo</option>
@@ -126,12 +114,10 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
           <option>Forró</option>
           <option>Outro (conto na história)</option>
         </select>
-      </div>
-      <div>
+      
         <label for="titulo">Título <span class="hint">(opcional)</span></label>
         <input id="titulo" name="titulo" placeholder="Se deixar vazio, a gente propõe">
-      </div>
-    </div>
+      
 
     <label for="historia">A história e as piadas que têm que entrar</label>
     <textarea id="historia" name="historia" placeholder="Ex.: ele sempre chega atrasado, perdeu a aposta do jogo, o bordão dele é..." required></textarea>
@@ -146,13 +132,13 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
     <input id="codigo" name="codigo" placeholder="Se você ouviu a música de alguém, o código veio com ela">
 
     <p class="err" id="erro"></p>
-    <button type="submit">Pedir minha prévia grátis</button>
+    <button type="submit">Pedir minha música</button>
     <p class="privacy">Seus dados são usados só para produzir e entregar a sua música.</p>
   </form>
 
   <section id="ok" aria-live="polite">
     <h2>Pedido anotado!</h2>
-    <p>É assim que você acompanha: se faltar alguma coisa, a pergunta aparece aqui e no seu WhatsApp. A prévia e, depois do pagamento, a música completa chegam nesta mesma página.</p>
+    <p>Se faltar alguma coisa, a pergunta aparece aqui e no seu WhatsApp. O link da sua música chega no WhatsApp e também fica nesta página.</p>
     <div id="statusBox">
       <b id="statusTitulo">⏳ Em produção</b>
       <p id="statusTexto">Seu pedido entrou na fila e já está sendo conferido.</p>
@@ -161,15 +147,14 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
     <ol class="timeline">
       <li class="done">Pedido recebido</li>
       <li class="now">Conferindo a ideia (perguntas de acerto, se precisar)</li>
-      <li>Prévia grátis para ouvir</li>
-      <li>Pagamento no Pix</li>
-      <li>Música completa para baixar</li>
+      <li>Música pronta pra ouvir</li>
+      <li>Download do MP3 (se você escolheu)</li>
     </ol>
     <div id="resumo"></div>
     <button id="copiar" type="button">Copiar pedido</button>
   </section>
 
-  <footer>Músicas personalizadas · prévia grátis, MP3 completo após o pagamento</footer>
+  <footer>Toca Aí ♪ música personalizada pra tocar pra galera</footer>
 </main>
 <script>
 (function(){
@@ -253,8 +238,8 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
       ok.scrollIntoView({behavior:"smooth"});
     }).catch(function(){});
   }
-  var plano = "padrao";
-  var precos = {padrao:"R$ 29,90 (até 24h)", expresso:"R$ 59,90 (~15 min, janela combinada)"};
+  var plano = "ouvir";
+  var precos = {"ouvir":"R$ 12,00 (ouvir por 48 horas)", "ouvir-download":"R$ 18,00 (ouvir + baixar o MP3)"};
   var cards = document.querySelectorAll(".plan");
   function selecionar(card){
     cards.forEach(function(c){c.classList.remove("sel")});
@@ -306,7 +291,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
     })
     .catch(function(){
       btnEnviar.disabled = false;
-      btnEnviar.textContent = "Pedir minha prévia grátis";
+      btnEnviar.textContent = "Pedir minha música";
       atualizarVagas().then(function(n){
         erro.textContent = (n === 0)
           ? "As 10 vagas do teste acabaram de ser preenchidas. Obrigado pelo interesse!"
@@ -316,8 +301,8 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
     });
     function mostrarOk(token){
     var linhas = [
-      "PEDIDO DE MÚSICA PERSONALIZADA",
-      "Plano: " + (plano==="padrao" ? "Padrão" : "Expresso") + " — " + precos[plano],
+      "PEDIDO TOCA AÍ",
+      "Opção: " + (plano==="ouvir" ? "Só ouvir" : "Ouvir + baixar") + " — " + precos[plano],
       "Nome: " + v("nome"),
       "WhatsApp: " + v("contato"),
       "Sobre: " + v("protagonista"),
@@ -327,9 +312,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
       "História/piadas: " + v("historia")
     ];
     if(v("codigo")) linhas.push("Código de indicação: " + v("codigo"));
-    var previsao = plano==="expresso"
-      ? "Plano Expresso: prévia em cerca de 15 minutos. Fique por perto, o aviso chega no seu WhatsApp."
-      : "Plano Padrão: prévia em até 24 horas, geralmente bem antes. Você pode fechar esta página; o aviso chega no seu WhatsApp.";
+    var previsao = "Assim que ficar pronta, o link chega no seu WhatsApp. Você pode fechar esta página.";
     document.getElementById("statusTexto").textContent =
       "Seu pedido entrou na fila e já está sendo conferido. " + previsao;
     var inicio = Date.now();
