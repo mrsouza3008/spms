@@ -65,6 +65,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
 <body>
 <main>
   <span class="badge">Prévia grátis · pague só para baixar</span>
+  <span class="badge" id="vagasBadge">Teste com amigos: conferindo vagas...</span>
   <h1>Sua história virando <span class="hl">música de verdade</span></h1>
   <p class="sub">Zoeira de amigo, bar, churrasco, aniversário, pet: conte a história, a gente transforma em música com nome, piada interna e refrão pra cantar junto.</p>
 
@@ -172,6 +173,61 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
 </main>
 <script>
 (function(){
+  var SB_URL = "https://yefetoxfscoyrtktonnm.supabase.co";
+  var SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllZmV0b3hmc2NveXJ0a3Rvbm5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTg1MTksImV4cCI6MjExMjIzNDUxOX0.MvirEXjm5YBKBj2YiUZcv7hZm7DEYmRsVWxAKzC03ps";
+  function sbFetch(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({"apikey":SB_ANON,"Authorization":"Bearer "+SB_ANON,"Content-Type":"application/json"}, opts.headers||{});
+    return fetch(SB_URL + path, opts);
+  }
+  var vagasRestantes = null;
+  function atualizarVagas(){
+    return sbFetch("/rest/v1/rpc/pedidos_musica_vagas", {method:"POST", body:"{}"})
+      .then(function(r){ return r.ok ? r.json() : Promise.reject(new Error("vagas")); })
+      .then(function(n){
+        vagasRestantes = n;
+        var badge = document.getElementById("vagasBadge");
+        if(n > 0){
+          badge.textContent = "Teste com amigos: " + n + " de 10 vagas restantes";
+        } else {
+          badge.textContent = "Vagas do teste encerradas (10 de 10)";
+          var btn = document.querySelector("#pedido button[type=submit]");
+          btn.disabled = true;
+          btn.textContent = "Vagas do teste encerradas";
+        }
+        return n;
+      })
+      .catch(function(){
+        document.getElementById("vagasBadge").textContent = "Teste com amigos: 10 vagas";
+        return null;
+      });
+  }
+  atualizarVagas();
+  var tokenUrl = new URLSearchParams(location.search).get("pedido");
+  if(tokenUrl){
+    sbFetch("/rest/v1/rpc/pedido_musica_status", {method:"POST", body:JSON.stringify({p_token:tokenUrl})})
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){
+      if(!rows.length) return;
+      var st = rows[0];
+      var nomes = {novo:"Pedido recebido, na fila", acertando:"Precisamos de um acerto seu",
+        "letra-pronta":"Letra pronta, entrando em produção", gerando:"Gerando a música",
+        conferindo:"Conferindo a música", refazer:"Ajustando e gerando de novo",
+        "previa-pronta":"Prévia pronta para ouvir", "aguardando-pagamento":"Aguardando pagamento",
+        entregue:"Música completa liberada", parado:"Pedido pausado, fale com a gente",
+        cancelado:"Pedido cancelado"};
+      var ok = document.getElementById("ok");
+      ok.style.display = "block";
+      document.getElementById("statusTitulo").textContent = "⏳ " + (nomes[st.status] || st.status);
+      var txt = st.pergunta ? ("Pergunta para você: " + st.pergunta) :
+        "Acompanhe por esta página; o aviso também chega no seu WhatsApp.";
+      if(st.previa_url) txt += " Prévia: " + st.previa_url;
+      if(st.completa_url) txt += " Música completa: " + st.completa_url;
+      document.getElementById("statusTexto").textContent = txt;
+      document.getElementById("resumo").textContent = "Pedido " + tokenUrl;
+      ok.scrollIntoView({behavior:"smooth"});
+    }).catch(function(){});
+  }
   var plano = "padrao";
   var precos = {padrao:"R$ 29,90 (até 24h)", expresso:"R$ 59,90 (~15 min, janela combinada)"};
   var cards = document.querySelectorAll(".plan");
@@ -189,6 +245,11 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
   var erro = document.getElementById("erro");
   form.addEventListener("submit", function(e){
     e.preventDefault();
+    if(vagasRestantes === 0){
+      erro.textContent = "As 10 vagas do teste já foram preenchidas. Obrigado pelo interesse!";
+      erro.style.display = "block";
+      return;
+    }
     var v = function(id){return document.getElementById(id).value.trim()};
     var obrigatorios = [["nome","seu nome"],["contato","seu WhatsApp"],["protagonista","sobre quem é a música"],["historia","a história"]];
     for (var i=0;i<obrigatorios.length;i++){
@@ -200,6 +261,35 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
       }
     }
     erro.style.display = "none";
+    var token = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
+      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){
+        var r = Math.random()*16|0; return (c==="x" ? r : (r&0x3|0x8)).toString(16); });
+    var dados = {
+      token: token, nome: v("nome"), contato: v("contato"),
+      protagonista: v("protagonista"), ocasiao: v("ocasiao"), estilo: v("estilo"),
+      titulo: v("titulo") || null, historia: v("historia"), plano: plano,
+      codigo: v("codigo") || null
+    };
+    var btnEnviar = document.querySelector("#pedido button[type=submit]");
+    btnEnviar.disabled = true;
+    btnEnviar.textContent = "Enviando pedido...";
+    sbFetch("/rest/v1/pedidos_musica", {method:"POST", headers:{"Prefer":"return=minimal"}, body:JSON.stringify(dados)})
+    .then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error(t); });
+      mostrarOk(token);
+      atualizarVagas();
+    })
+    .catch(function(){
+      btnEnviar.disabled = false;
+      btnEnviar.textContent = "Pedir minha prévia grátis";
+      atualizarVagas().then(function(n){
+        erro.textContent = (n === 0)
+          ? "As 10 vagas do teste acabaram de ser preenchidas. Obrigado pelo interesse!"
+          : "Não consegui registrar o pedido agora. Confira a conexão e tente de novo.";
+        erro.style.display = "block";
+      });
+    });
+    function mostrarOk(token){
     var linhas = [
       "PEDIDO DE MÚSICA PERSONALIZADA",
       "Plano: " + (plano==="padrao" ? "Padrão" : "Expresso") + " — " + precos[plano],
@@ -212,7 +302,6 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
       "História/piadas: " + v("historia")
     ];
     if(v("codigo")) linhas.push("Código de indicação: " + v("codigo"));
-    document.getElementById("resumo").textContent = linhas.join("\n");
     var previsao = plano==="expresso"
       ? "Plano Expresso: prévia em cerca de 15 minutos. Fique por perto, o aviso chega no seu WhatsApp."
       : "Plano Padrão: prévia em até 24 horas, geralmente bem antes. Você pode fechar esta página; o aviso chega no seu WhatsApp.";
@@ -227,9 +316,12 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
     }
     tick();
     setInterval(tick, 1000);
+    linhas.push("Acompanhar pedido: " + location.origin + location.pathname + "?pedido=" + token);
+    document.getElementById("resumo").textContent = linhas.join("\n");
     var ok = document.getElementById("ok");
     ok.style.display = "block";
     ok.scrollIntoView({behavior:"smooth"});
+    }
   });
 
   var gravarBtn = document.getElementById("gravar");
