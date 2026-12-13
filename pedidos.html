@@ -221,9 +221,30 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
       document.getElementById("statusTitulo").textContent = "⏳ " + (nomes[st.status] || st.status);
       var txt = st.pergunta ? ("Pergunta para você: " + st.pergunta) :
         "Acompanhe por esta página; o aviso também chega no seu WhatsApp.";
-      if(st.previa_url) txt += " Prévia: " + st.previa_url;
-      if(st.completa_url) txt += " Música completa: " + st.completa_url;
-      document.getElementById("statusTexto").textContent = txt;
+      var statusTexto = document.getElementById("statusTexto");
+      statusTexto.textContent = txt;
+      if(st.previa_url){
+        var rotulo = document.createElement("div");
+        rotulo.textContent = "Ouça a prévia:";
+        rotulo.style.marginTop = "10px";
+        statusTexto.appendChild(rotulo);
+        var player = document.createElement("audio");
+        player.controls = true;
+        player.preload = "metadata";
+        player.src = st.previa_url;
+        player.style.width = "100%";
+        player.style.marginTop = "6px";
+        statusTexto.appendChild(player);
+      }
+      if(st.completa_url){
+        var baixar = document.createElement("a");
+        baixar.href = st.completa_url;
+        baixar.textContent = "Baixar a música completa";
+        baixar.style.display = "inline-block";
+        baixar.style.marginTop = "10px";
+        statusTexto.appendChild(document.createElement("br"));
+        statusTexto.appendChild(baixar);
+      }
       document.getElementById("resumo").textContent = "Pedido " + tokenUrl;
       ok.scrollIntoView({behavior:"smooth"});
     }).catch(function(){});
