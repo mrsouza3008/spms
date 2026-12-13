@@ -237,13 +237,17 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
         statusTexto.appendChild(player);
       }
       if(st.completa_url){
-        var baixar = document.createElement("a");
-        baixar.href = st.completa_url;
-        baixar.textContent = "Baixar a música completa";
-        baixar.style.display = "inline-block";
-        baixar.style.marginTop = "10px";
-        statusTexto.appendChild(document.createElement("br"));
-        statusTexto.appendChild(baixar);
+        var rotulo2 = document.createElement("div");
+        rotulo2.textContent = st.status === "entregue" ? "Sua música completa:" : "Ouvir inteira:";
+        rotulo2.style.marginTop = "10px";
+        statusTexto.appendChild(rotulo2);
+        var player2 = document.createElement("audio");
+        player2.controls = true;
+        player2.preload = "metadata";
+        player2.src = st.completa_url;
+        player2.style.width = "100%";
+        player2.style.marginTop = "6px";
+        statusTexto.appendChild(player2);
       }
       document.getElementById("resumo").textContent = "Pedido " + tokenUrl;
       ok.scrollIntoView({behavior:"smooth"});
