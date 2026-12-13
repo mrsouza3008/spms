@@ -41,6 +41,18 @@ button:active{transform:scale(.99)}
 #ok h2{margin:0 0 8px;color:var(--accent2)}
 #resumo{white-space:pre-wrap;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.92rem}
 #copiar{background:var(--accent2);color:#04211d}
+.audiobar{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.audiobar button{width:auto;margin-top:0;padding:10px 14px;font-size:.92rem}
+#gravar{background:var(--accent2);color:#04211d}
+#anexar{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+#audioStatus{color:var(--muted);font-size:.86rem;margin:8px 0 0}
+.timeline{list-style:none;margin:14px 0;padding:0}
+.timeline li{padding:8px 0 8px 28px;position:relative;color:var(--muted)}
+.timeline li::before{content:"";position:absolute;left:4px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--border)}
+.timeline li.done{color:var(--text)}
+.timeline li.done::before{background:var(--accent2)}
+.timeline li.now{color:var(--accent);font-weight:700}
+.timeline li.now::before{background:var(--accent)}
 .err{color:var(--danger);font-size:.88rem;margin-top:10px;display:none}
 footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
 @media(max-width:560px){.steps,.plans,.row{grid-template-columns:1fr}h1{font-size:1.65rem}}
@@ -118,6 +130,12 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
 
     <label for="historia">A história e as piadas que têm que entrar</label>
     <textarea id="historia" name="historia" placeholder="Ex.: ele sempre chega atrasado, perdeu a aposta do jogo, o bordão dele é..." required></textarea>
+    <div class="audiobar">
+      <button id="gravar" type="button">🎙 Gravar áudio e transcrever</button>
+      <button id="anexar" type="button">Anexar áudio</button>
+      <input id="audioFile" type="file" accept="audio/*" hidden>
+    </div>
+    <p id="audioStatus">Prefere falar? Grave contando a história: a transcrição cai na caixa acima e você confere antes de enviar.</p>
 
     <label for="codigo">Código de quem te indicou <span class="hint">(opcional)</span></label>
     <input id="codigo" name="codigo" placeholder="Se você ouviu a música de alguém, o código veio com ela">
@@ -129,7 +147,14 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
 
   <section id="ok" aria-live="polite">
     <h2>Pedido anotado!</h2>
-    <p>Confira o resumo. Na versão de teste, copie o pedido e envie para a gente pelo WhatsApp para a prévia entrar na fila.</p>
+    <p>É assim que você acompanha: se faltar alguma coisa, a pergunta aparece aqui e no seu WhatsApp. A prévia e, depois do pagamento, a música completa chegam nesta mesma página.</p>
+    <ol class="timeline">
+      <li class="done">Pedido recebido</li>
+      <li class="now">Conferindo a ideia (perguntas de acerto, se precisar)</li>
+      <li>Prévia grátis para ouvir</li>
+      <li>Pagamento no Pix</li>
+      <li>Música completa para baixar</li>
+    </ol>
     <div id="resumo"></div>
     <button id="copiar" type="button">Copiar pedido</button>
   </section>
@@ -182,6 +207,53 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
     var ok = document.getElementById("ok");
     ok.style.display = "block";
     ok.scrollIntoView({behavior:"smooth"});
+  });
+
+  var gravarBtn = document.getElementById("gravar");
+  var audioStatus = document.getElementById("audioStatus");
+  var historiaEl = document.getElementById("historia");
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, gravando = false;
+  gravarBtn.addEventListener("click", function(){
+    if(!Recognition){
+      audioStatus.textContent = "Este navegador não transcreve áudio direto na página. Use o microfone do teclado do celular na caixa acima, ou anexe um áudio gravado.";
+      return;
+    }
+    if(gravando){ rec.stop(); return; }
+    rec = new Recognition();
+    rec.lang = "pt-BR";
+    rec.interimResults = false;
+    rec.continuous = true;
+    rec.onresult = function(ev){
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        if(ev.results[i].isFinal){
+          var trecho = ev.results[i][0].transcript.trim();
+          historiaEl.value = (historiaEl.value ? historiaEl.value.replace(/\s+$/,"") + " " : "") + trecho;
+        }
+      }
+    };
+    rec.onend = function(){
+      gravando = false;
+      gravarBtn.textContent = "🎙 Gravar áudio e transcrever";
+      audioStatus.textContent = "Transcrição na caixa acima. Confira e corrija o que precisar antes de enviar.";
+    };
+    rec.onerror = function(){
+      gravando = false;
+      gravarBtn.textContent = "🎙 Gravar áudio e transcrever";
+      audioStatus.textContent = "Não consegui ouvir o microfone. Confira a permissão do navegador ou escreva na caixa acima.";
+    };
+    rec.start();
+    gravando = true;
+    gravarBtn.textContent = "⏹ Parar gravação";
+    audioStatus.textContent = "Gravando... conte a história com calma e toque em parar quando terminar.";
+  });
+
+  var audioFile = document.getElementById("audioFile");
+  document.getElementById("anexar").addEventListener("click", function(){ audioFile.click(); });
+  audioFile.addEventListener("change", function(){
+    if(audioFile.files.length){
+      audioStatus.textContent = "Áudio anexado: " + audioFile.files[0].name + " (na versão de teste ele ainda não é enviado; a transcrição automática é o caminho principal).";
+    }
   });
 
   document.getElementById("copiar").addEventListener("click", function(){
