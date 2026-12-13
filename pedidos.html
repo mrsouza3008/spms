@@ -52,7 +52,11 @@ button:active{transform:scale(.99)}
 .timeline li.done{color:var(--text)}
 .timeline li.done::before{background:var(--accent2)}
 .timeline li.now{color:var(--accent);font-weight:700}
-.timeline li.now::before{background:var(--accent)}
+.timeline li.now::before{background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.55}}
+#statusBox{background:rgba(255,183,3,.1);border:1px solid rgba(255,183,3,.45);border-radius:12px;padding:12px 14px;margin:14px 0}
+#statusBox b{color:var(--accent)}
+#statusBox p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
 .err{color:var(--danger);font-size:.88rem;margin-top:10px;display:none}
 footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
 @media(max-width:560px){.steps,.plans,.row{grid-template-columns:1fr}h1{font-size:1.65rem}}
@@ -148,6 +152,11 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
   <section id="ok" aria-live="polite">
     <h2>Pedido anotado!</h2>
     <p>É assim que você acompanha: se faltar alguma coisa, a pergunta aparece aqui e no seu WhatsApp. A prévia e, depois do pagamento, a música completa chegam nesta mesma página.</p>
+    <div id="statusBox">
+      <b id="statusTitulo">⏳ Em produção</b>
+      <p id="statusTexto">Seu pedido entrou na fila e já está sendo conferido.</p>
+      <p id="statusTempo"></p>
+    </div>
     <ol class="timeline">
       <li class="done">Pedido recebido</li>
       <li class="now">Conferindo a ideia (perguntas de acerto, se precisar)</li>
@@ -204,6 +213,20 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:26px}
     ];
     if(v("codigo")) linhas.push("Código de indicação: " + v("codigo"));
     document.getElementById("resumo").textContent = linhas.join("\n");
+    var previsao = plano==="expresso"
+      ? "Plano Expresso: prévia em cerca de 15 minutos. Fique por perto, o aviso chega no seu WhatsApp."
+      : "Plano Padrão: prévia em até 24 horas, geralmente bem antes. Você pode fechar esta página; o aviso chega no seu WhatsApp.";
+    document.getElementById("statusTexto").textContent =
+      "Seu pedido entrou na fila e já está sendo conferido. " + previsao;
+    var inicio = Date.now();
+    var tempoEl = document.getElementById("statusTempo");
+    function tick(){
+      var s = Math.floor((Date.now()-inicio)/1000);
+      var m = Math.floor(s/60), r = s%60;
+      tempoEl.textContent = "Tempo desde o pedido: " + (m>0 ? m+" min " : "") + r + " s";
+    }
+    tick();
+    setInterval(tick, 1000);
     var ok = document.getElementById("ok");
     ok.style.display = "block";
     ok.scrollIntoView({behavior:"smooth"});
