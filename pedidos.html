@@ -22,6 +22,7 @@ h2{font-size:23px;margin:30px 0 12px}
 .plan .desc{color:#44617a;font-size:17px}
 .plan .check{float:right;width:28px;height:28px;border-radius:50%;border:3px solid #b9cfdd;text-align:center;line-height:24px;color:transparent;font-weight:800}
 .plan.sel .check{background:#0e7c86;border-color:#0e7c86;color:#fff}
+.selo{display:inline-block;background:#0e7c86;color:#fff;font-size:14px;font-weight:800;padding:4px 12px;border-radius:999px;margin-bottom:8px}
 .nota{background:#fff;border:1px solid #d7e5ee;border-radius:14px;padding:14px 16px;color:#44617a;font-size:17px}
 form{background:#fff;border:1px solid #d7e5ee;border-radius:18px;padding:20px;margin-top:8px}
 label{display:block;font-weight:700;margin:20px 0 8px;font-size:19px}
@@ -69,17 +70,18 @@ footer{color:#6b87a0;font-size:15px;text-align:center;margin-top:28px}
     <div class="plan sel" data-plano="ouvir" tabindex="0">
       <div class="check">✓</div>
       <div class="name">Só ouvir</div>
-      <div class="price">R$ 12,00</div>
-      <div class="desc">Você recebe um link e escuta a música inteira no nosso player, por 48 horas. Perfeito pra mostrar pra galera.</div>
+      <div class="price">R$ 14,00</div>
+      <div class="desc">Pra zoar hoje: você recebe um link e escuta a música inteira no nosso player, pra tocar no churrasco, no bar, onde estiver. O link fica ativo por 48 horas pra galera ouvir.</div>
     </div>
     <div class="plan" data-plano="ouvir-download" tabindex="0">
       <div class="check">✓</div>
+      <span class="selo">★ Mais vendida</span>
       <div class="name">Ouvir + baixar</div>
-      <div class="price">R$ 18,00</div>
-      <div class="desc">O link pra ouvir e também o arquivo MP3 pra guardar pra sempre e mandar pra quem quiser.</div>
+      <div class="price">R$ 19,00</div>
+      <div class="desc">O link pra ouvir e também o arquivo MP3 pra guardar pra sempre e mandar pra quem quiser. Quer guardar pra sempre? Adicione o MP3 por apenas R$ 5,00 a mais.</div>
     </div>
   </div>
-  <p class="nota">Escolheu só ouvir e depois quis guardar? Dá pra baixar depois por <b>R$ 10,00</b>.</p>
+  <p class="nota">Escolheu só ouvir e depois quis guardar? Dá pra baixar depois por <b>R$ 12,00</b>.</p>
 
   <h2>2. Conte pra gente</h2>
   <form id="pedido" novalidate>
@@ -241,7 +243,7 @@ footer{color:#6b87a0;font-size:15px;text-align:center;margin-top:28px}
     }).catch(function(){});
   }
   var plano = "ouvir";
-  var precos = {"ouvir":"R$ 12,00 (ouvir por 48 horas)", "ouvir-download":"R$ 18,00 (ouvir + baixar o MP3)"};
+  var precos = {"ouvir":"R$ 14,00 (ouvir por 48 horas)", "ouvir-download":"R$ 19,00 (ouvir + baixar o MP3)"};
   var cards = document.querySelectorAll(".plan");
   function selecionar(card){
     cards.forEach(function(c){c.classList.remove("sel")});
