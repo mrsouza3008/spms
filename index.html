@@ -1344,20 +1344,24 @@ function saudeGeral(){
     return '<div class="card kpi"><div class="lbl"><span style="width:3px;height:14px;border-radius:2px;background:'+color+';display:inline-block"></span>'+lbl+"</div>"
       +spark(sample(vals),color)+'<div class="val">'+val+'</div><div class="sub">'+sub+'</div>'
       +'<button class="chip" style="margin-top:10px" onclick="setSub(\'saude\',\''+sub2+'\')">Ver detalhe ›</button></div>';}
+  /* última atualização = max(created_at) da fonte no banco (histórico completo carregado, independente do filtro) */
+  function latest(rows){var m=null;rows.forEach(function(x){var d=x.created_at;if(d&&(!m||d>m))m=d;});return m;}
+  var updSleep=latest(DB.sleep),updHeart=latest(DB.heart),updSteps=latest(DB.steps),updWeight=latest(DB.weight);
+  function updTxt(d){return d?"Atualizado em "+new Date(d).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"sem dados";}
   var expected=Math.min(r.days,Math.max(1,Math.round((Math.min(parseD(r.to),new Date())-parseD(r.from))/864e5)+1));
-  var cov=[["Sono",sl.length,"#6554b9"],["FC",heart.length,"#b03a3a"],["Passos",st.length,"#0e7c6b"]];
+  var cov=[["Sono",sl.length,"#6554b9",updSleep],["FC",heart.length,"#b03a3a",updHeart],["Passos",st.length,"#0e7c6b",updSteps]];
   return '<div class="grid g2" style="margin-top:16px">'
-    +card("Sono na cama",sleepMed?fmtDur(sleepMed*3600):"—","Mediana · "+sl.length+" noites · "+r.label,
+    +card("Sono na cama",sleepMed?fmtDur(sleepMed*3600):"—","Mediana · "+sl.length+" noites · "+r.label+" · "+updTxt(updSleep),
         sl.map(function(s){return s.in_bed_seconds/3600;}),"#6554b9","sono")
-    +card("FC mínima diária",heartMed?fmt(heartMed)+" bpm":"—","Mediana · "+heart.length+" dias · "+r.label,
+    +card("FC mínima diária",heartMed?fmt(heartMed)+" bpm":"—","Mediana · "+heart.length+" dias · "+r.label+" · "+updTxt(updHeart),
         heart.map(function(h){return Number(h.resting_bpm);}),"#b03a3a","coracao")
-    +card("Passos",stepsMed?fmt(stepsMed):"—","Mediana/dia · "+st.length+" dias · "+r.label,
+    +card("Passos",stepsMed?fmt(stepsMed):"—","Mediana/dia · "+st.length+" dias · "+r.label+" · "+updTxt(updSteps),
         st.map(function(s){return s.steps;}),"#0e7c6b","passos")
-    +card("Peso",w?fmt1(w.weight_kg).replace(".",",")+" kg":"—",w?"Última pesagem do período · "+fmtDate(String(w.measured_at).slice(0,10)):"Sem pesagem no período",
+    +card("Peso",w?fmt1(w.weight_kg).replace(".",",")+" kg":"—",w?"Última pesagem do período · "+fmtDate(String(w.measured_at).slice(0,10))+" · "+updTxt(updWeight):"Sem pesagem no período · "+updTxt(updWeight),
         weights.slice().reverse().map(function(x){return Number(x.weight_kg);}),"#37659c","peso")
     +"</div>"
     +'<div class="card" style="margin-top:14px"><h3>Qualidade das fontes</h3><div class="small muted">Registros presentes no período · '+r.label+" ("+expected+" dias)</div>"
-    +cov.map(function(c){return '<div style="margin:12px 0"><div class="spread"><b>'+c[0]+'</b><span class="muted small">'+c[1]+"/"+expected+' dias</span></div><div class="bar" style="margin-top:5px"><i style="width:'+Math.min(c[1]/expected*100,100)+'%;background:'+c[2]+'"></i></div></div>';}).join("")
+    +cov.map(function(c){return '<div style="margin:12px 0"><div class="spread"><b>'+c[0]+'</b><span class="muted small">'+c[1]+"/"+expected+' dias · '+updTxt(c[3])+'</span></div><div class="bar" style="margin-top:5px"><i style="width:'+Math.min(c[1]/expected*100,100)+'%;background:'+c[2]+'"></i></div></div>';}).join("")
     +'<button class="btn" onclick="setSub(\'saude\',\'cobertura\')">Detalhar cobertura</button></div>';
 }
 
@@ -1945,11 +1949,11 @@ async function countTable(table){
 async function loadData(){
   var tables=await Promise.all([
     paged("activities","id,source,source_activity_id,activity_type,started_at,distance_m,moving_seconds,elevation_m,calories_kcal,avg_pace_s_per_km,hr_avg_bpm,hr_max_bpm,name","started_at"),
-    paged("sleep_nights","id,night_date,bedtime,wake_time,in_bed_seconds,deep_seconds,rem_seconds,core_seconds,awake_seconds,efficiency_pct,awakenings","night_date"),
-    paged("heart_daily","id,day,resting_bpm,avg_bpm,max_bpm,has_data","day"),
-    paged("steps_daily","id,day,steps,distance_m,flights,active_kcal","day"),
+    paged("sleep_nights","id,created_at,night_date,bedtime,wake_time,in_bed_seconds,deep_seconds,rem_seconds,core_seconds,awake_seconds,efficiency_pct,awakenings","night_date"),
+    paged("heart_daily","id,created_at,day,resting_bpm,avg_bpm,max_bpm,has_data","day"),
+    paged("steps_daily","id,created_at,day,steps,distance_m,flights,active_kcal","day"),
     paged("vo2max_samples","id,measured_at,vo2max","measured_at"),
-    paged("weight_measurements","id,measured_at,weight_kg","measured_at"),
+    paged("weight_measurements","id,created_at,measured_at,weight_kg","measured_at"),
     paged("muse_usage_snapshots","id,checked_at,used_pct,projected_pct,pace_per_day,renews_at,status,extra_used_pct,extra_remaining_tokens,extra_total_tokens","checked_at").catch(function(){return paged("muse_usage_snapshots","id,checked_at,used_pct,projected_pct,pace_per_day,renews_at,status","checked_at");}),
     paged("best_efforts","id,scope,year,target_km,best_time_s,pace_s_per_km,effort_date,source_activity_id,activity_name,activity_total_distance_km,valid,note","target_km"),
     paged("tendon_daily","id,day,morning_pain,morning_shocks,morning_stiffness,heel_bottom_pain,heel_bottom_pain_level,activities,run_distance_km,run_seconds,run_walk_intervals,run_pain_max,run_pain_end,exercise_types,exercise_load_kg,exercise_sets_reps,exercise_pain,isometry_sessions,notes","day").catch(function(){return [];})
@@ -1960,12 +1964,13 @@ async function loadData(){
   tables[1].forEach(function(s){
     var n=byNight[s.night_date]||(byNight[s.night_date]={night_date:s.night_date,bedtime:s.bedtime,
       wake_time:s.wake_time,in_bed_seconds:0,deep_seconds:0,rem_seconds:0,core_seconds:0,
-      awake_seconds:0,awakenings:0,_effW:0,_effT:0});
+      awake_seconds:0,awakenings:0,_effW:0,_effT:0,created_at:s.created_at||null});
     n.in_bed_seconds+=s.in_bed_seconds||0;n.deep_seconds+=s.deep_seconds||0;
     n.rem_seconds+=s.rem_seconds||0;n.core_seconds+=s.core_seconds||0;
     n.awake_seconds+=s.awake_seconds||0;n.awakenings+=s.awakenings||0;
     if(s.bedtime&&(!n.bedtime||s.bedtime<n.bedtime))n.bedtime=s.bedtime;
     if(s.wake_time&&(!n.wake_time||s.wake_time>n.wake_time))n.wake_time=s.wake_time;
+    if(s.created_at&&(!n.created_at||s.created_at>n.created_at))n.created_at=s.created_at;
     if(s.efficiency_pct!=null&&s.in_bed_seconds){n._effW+=Number(s.efficiency_pct)*s.in_bed_seconds;n._effT+=s.in_bed_seconds;}
   });
   DB.sleep=Object.keys(byNight).sort().map(function(k){var n=byNight[k];
