@@ -574,10 +574,94 @@ function viewUso(){
     +kpi("Renovação",u.daysLeft!=null?Math.floor(u.daysLeft)+"d "+Math.round((u.daysLeft%1)*24)+"h":"—",
         u.renews?u.renews.toLocaleString("pt-BR",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"","#6554b9")
     +"</div>"
+    +extraTokensHtml(u)
     +'<div class="card" style="margin-top:14px"><h3>Evolução e projeção</h3><div class="small muted">Medido até hoje · projeção tracejada pelo ritmo das últimas 24h</div>'
     +lineChart([{pts:pts,color:"#0e7c6b"},{pts:projPts,color:"#b8621b",dash:true}],
       {labels:labels,min:0,max:Math.max(110,(u.proj||0)*1.05),yFmt:function(v){return fmt(v)+"%";},label:"Evolução do uso"})
     +"</div>";
+}
+
+/* ===== tokens adicionais adquiridos ===== */
+function fmtTokens(n){
+  if(n==null||isNaN(n))return "—";
+  var a=Math.abs(n);
+  if(a>=1e9)return fmt1(n/1e9).replace(".",",")+" bi";
+  if(a>=1e6)return fmt1(n/1e6).replace(".",",")+" mi";
+  if(a>=1e3)return fmt1(n/1e3).replace(".",",")+" mil";
+  return fmt(n);
+}
+function extraCalc(rows){
+  var ex=rows.filter(function(r){return r.extra_remaining_tokens!=null||r.extra_used_pct!=null;});
+  if(!ex.length)return null;
+  var last=ex[ex.length-1];
+  var remaining=last.extra_remaining_tokens!=null?Number(last.extra_remaining_tokens):null;
+  var usedPct=last.extra_used_pct!=null?Number(last.extra_used_pct):null;
+  var total=last.extra_total_tokens!=null?Number(last.extra_total_tokens):null;
+  if(total==null&&remaining!=null&&usedPct!=null&&usedPct<100)total=Math.round(remaining/(1-usedPct/100));
+  var usedTokens=(total!=null&&remaining!=null)?Math.max(0,total-remaining):null;
+  /* consumo por ciclo de renovacao: queda do restante dentro do ciclo,
+     usando o snapshot anterior ao ciclo como base quando existir */
+  var cycles={},order=[];
+  ex.forEach(function(r,i){
+    var key=r.renews_at?String(r.renews_at):"sem-renovacao";
+    if(!cycles[key]){cycles[key]={renews:r.renews_at,rows:[],base:i>0?ex[i-1]:null};order.push(key);}
+    cycles[key].rows.push(r);
+  });
+  var perCycle=order.map(function(k){
+    var c=cycles[k],rs=c.rows;
+    var first=c.base||rs[0],lastR=rs[rs.length-1];
+    var drop=null;
+    if(first.extra_remaining_tokens!=null&&lastR.extra_remaining_tokens!=null)
+      drop=Math.max(0,Number(first.extra_remaining_tokens)-Number(lastR.extra_remaining_tokens));
+    var pctDrop=null;
+    if(first.extra_used_pct!=null&&lastR.extra_used_pct!=null)
+      pctDrop=Math.max(0,Number(lastR.extra_used_pct)-Number(first.extra_used_pct));
+    return {renews:c.renews,drop:drop,pctDrop:pctDrop,
+      remaining:lastR.extra_remaining_tokens!=null?Number(lastR.extra_remaining_tokens):null};
+  }).reverse();
+  /* previsao de esgotamento (so o dia), pelo ritmo medio registrado */
+  var forecast=null,ratePerDay=null;
+  var withRem=ex.filter(function(r){return r.extra_remaining_tokens!=null;});
+  if(withRem.length>=2&&remaining!=null){
+    var f=withRem[0],l=withRem[withRem.length-1];
+    var dropTotal=Number(f.extra_remaining_tokens)-Number(l.extra_remaining_tokens);
+    var days=(new Date(l.checked_at)-new Date(f.checked_at))/864e5;
+    if(dropTotal>0&&days>0){ratePerDay=dropTotal/days;
+      forecast=new Date(new Date(l.checked_at).getTime()+(remaining/ratePerDay)*864e5);}
+  }
+  return {total:total,remaining:remaining,usedPct:usedPct,usedTokens:usedTokens,
+    perCycle:perCycle,forecast:forecast,ratePerDay:ratePerDay,last:last};
+}
+function extraTokensHtml(u){
+  var e=extraCalc(u.rows);
+  var head='<div class="card" style="margin-top:14px"><h3>Tokens adicionais</h3>'
+    +'<div class="small muted">Tokens adquiridos além do limite semanal gratuito</div>';
+  if(!e)return head+'<p class="small muted" style="margin-top:10px">Sem registro de tokens adicionais no banco ainda. '
+    +'O controle começa quando a coleta de 4 horas passar a registrar o saldo.</p></div>';
+  var forecastHtml=e.forecast
+    ?'<b>'+e.forecast.toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})+'</b>'
+      +' <span class="muted small">(ritmo médio de '+fmtTokens(e.ratePerDay)+' tokens/dia)</span>'
+    :'<span class="muted">sem consumo registrado ainda — a previsão aparece quando começar a usar</span>';
+  var cycleRows=e.perCycle.map(function(c){
+    var label=c.renews?("ciclo que renova em "+new Date(c.renews).toLocaleDateString("pt-BR")):"ciclo sem data de renovação";
+    return "<tr><td>"+label+"</td><td>"+(c.drop!=null?fmtTokens(c.drop)+" tokens":"—")+"</td><td>"
+      +(c.pctDrop!=null?fmt1(c.pctDrop).replace(".",",")+" p.p.":"—")+"</td><td>"
+      +(c.remaining!=null?fmtTokens(c.remaining):"—")+"</td></tr>";}).join("");
+  return head
+    +'<div class="grid g4" style="margin-top:12px">'
+    +kpi("Total adquirido",fmtTokens(e.total),"tokens adicionais","#6554b9")
+    +kpi("Usados",(e.usedTokens!=null?fmtTokens(e.usedTokens):"—"),
+        e.usedPct!=null?fmt1(e.usedPct).replace(".",",")+"% do total":"percentual não registrado","#b8621b")
+    +kpi("Restantes",fmtTokens(e.remaining),
+        "leitura de "+new Date(e.last.checked_at).toLocaleString("pt-BR"),"#0e7c6b")
+    +kpi("Previsão de esgotamento",e.forecast?e.forecast.toLocaleDateString("pt-BR"):"—",
+        e.forecast?"mantido o ritmo de consumo":"sem consumo registrado ainda","#37659c")
+    +"</div>"
+    +(e.usedPct!=null?'<div class="bar" style="margin-top:12px"><i style="width:'+Math.min(e.usedPct,100)+'%;background:var(--orange)"></i></div>':"")
+    +'<p class="small" style="margin-top:10px">Esgotamento total previsto: '+forecastHtml+"</p>"
+    +'<div class="scroll-x" style="margin-top:8px"><table><thead><tr><th>Período de renovação</th>'
+    +'<th>Consumido no ciclo</th><th>Variação</th><th>Restante ao fim da leitura</th></tr></thead><tbody>'
+    +cycleRows+"</tbody></table></div></div>";
 }
 function usoCenarios(u){
   var atual=u.ritmo!=null?u.ritmo:0;
@@ -602,6 +686,7 @@ function usoCenarios(u){
     +'<div class="small" style="color:'+(folga<0?"var(--red)":"var(--teal-d)")+'"><b>'+(folga>=0?fmt(folga)+"% de folga":"passa "+fmt(-folga)+"% do limite")+"</b></div>"
     +'<div class="bar" style="margin:12px 0"><i style="width:'+Math.min(previsto,100)+'%;background:'+(previsto>100?"var(--red)":"var(--teal)")+'"></i></div>'
     +'<div class="small muted">Ritmo atual (24h): projeção de '+fmt(u.proj)+'% · Cenário: '+fmt(previsto)+'%</div></div></div>'
+    +extraTokensHtml(u)
     +'<div class="card" style="margin-top:14px"><h3>Histórico de snapshots</h3><div class="small muted">Leituras coletadas a cada 4 horas</div>'
     +'<div class="scroll-x"><table><thead><tr><th>Data e hora</th><th>Uso</th><th>Variação</th><th>Projeção registrada</th><th>Fonte</th></tr></thead><tbody>'
     +rows+"</tbody></table></div></div>";
@@ -1865,7 +1950,7 @@ async function loadData(){
     paged("steps_daily","id,day,steps,distance_m,flights,active_kcal","day"),
     paged("vo2max_samples","id,measured_at,vo2max","measured_at"),
     paged("weight_measurements","id,measured_at,weight_kg","measured_at"),
-    paged("muse_usage_snapshots","id,checked_at,used_pct,projected_pct,pace_per_day,renews_at,status","checked_at"),
+    paged("muse_usage_snapshots","id,checked_at,used_pct,projected_pct,pace_per_day,renews_at,status,extra_used_pct,extra_remaining_tokens,extra_total_tokens","checked_at").catch(function(){return paged("muse_usage_snapshots","id,checked_at,used_pct,projected_pct,pace_per_day,renews_at,status","checked_at");}),
     paged("best_efforts","id,scope,year,target_km,best_time_s,pace_s_per_km,effort_date,source_activity_id,activity_name,activity_total_distance_km,valid,note","target_km"),
     paged("tendon_daily","id,day,morning_pain,morning_shocks,morning_stiffness,heel_bottom_pain,heel_bottom_pain_level,activities,run_distance_km,run_seconds,run_walk_intervals,run_pain_max,run_pain_end,exercise_types,exercise_load_kg,exercise_sets_reps,exercise_pain,isometry_sessions,notes","day").catch(function(){return [];})
   ]);
