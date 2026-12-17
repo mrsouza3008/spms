@@ -701,7 +701,7 @@ function viewEx(){
     carga:["Carga semanal","Volume por semana · segunda a domingo"],progresso:["Progresso","Veja a evolução por modalidade no período selecionado."],
     atividades:["Atividades","Histórico detalhado · lista, mês ou semana"]};
   var t=titles[state.sub.ex];
-  var html=pageHead("Exercícios / "+t[0],t[0],t[1],periodControl(years))+tabsHtml("ex",subs);
+  var html=pageHead("Exercícios / "+t[0],t[0],t[1]+" · "+exUpdFor(state.sub.ex),periodControl(years))+tabsHtml("ex",subs);
   var fn={geral:exGeral,calendario:exCalendario,recordes:exRecordes,metas:exMetas,carga:exCarga,progresso:exProgresso,atividades:exAtividades}[state.sub.ex];
   return html+fn(acts);
 }
@@ -1312,6 +1312,11 @@ function saudeUpdFor(sub){
     tendao:[DB.tendon],analises:[DB.sleep,DB.heart,DB.steps,DB.weight,DB.vo2],
     cobertura:[DB.sleep,DB.heart,DB.steps,DB.weight,DB.vo2]};
   var srcs=map[sub];if(!srcs)return null;
+  var m=null;srcs.forEach(function(rows){var d=saudeLatest(rows);if(d&&(!m||d>m))m=d;});
+  return saudeUpdTxt(m);
+}
+function exUpdFor(sub){
+  var srcs=sub==="recordes"?[DB.best]:[DB.activities];
   var m=null;srcs.forEach(function(rows){var d=saudeLatest(rows);if(d&&(!m||d>m))m=d;});
   return saudeUpdTxt(m);
 }
@@ -1958,14 +1963,14 @@ async function countTable(table){
 }
 async function loadData(){
   var tables=await Promise.all([
-    paged("activities","id,source,source_activity_id,activity_type,started_at,distance_m,moving_seconds,elevation_m,calories_kcal,avg_pace_s_per_km,hr_avg_bpm,hr_max_bpm,name","started_at"),
+    paged("activities","id,created_at,source,source_activity_id,activity_type,started_at,distance_m,moving_seconds,elevation_m,calories_kcal,avg_pace_s_per_km,hr_avg_bpm,hr_max_bpm,name","started_at"),
     paged("sleep_nights","id,created_at,night_date,bedtime,wake_time,in_bed_seconds,deep_seconds,rem_seconds,core_seconds,awake_seconds,efficiency_pct,awakenings","night_date"),
     paged("heart_daily","id,created_at,day,resting_bpm,avg_bpm,max_bpm,has_data","day"),
     paged("steps_daily","id,created_at,day,steps,distance_m,flights,active_kcal","day"),
     paged("vo2max_samples","id,created_at,measured_at,vo2max","measured_at"),
     paged("weight_measurements","id,created_at,measured_at,weight_kg","measured_at"),
     paged("muse_usage_snapshots","id,checked_at,used_pct,projected_pct,pace_per_day,renews_at,status,extra_used_pct,extra_remaining_tokens,extra_total_tokens","checked_at").catch(function(){return paged("muse_usage_snapshots","id,checked_at,used_pct,projected_pct,pace_per_day,renews_at,status","checked_at");}),
-    paged("best_efforts","id,scope,year,target_km,best_time_s,pace_s_per_km,effort_date,source_activity_id,activity_name,activity_total_distance_km,valid,note","target_km"),
+    paged("best_efforts","id,created_at,scope,year,target_km,best_time_s,pace_s_per_km,effort_date,source_activity_id,activity_name,activity_total_distance_km,valid,note","target_km"),
     paged("tendon_daily","id,created_at,day,morning_pain,morning_shocks,morning_stiffness,heel_bottom_pain,heel_bottom_pain_level,activities,run_distance_km,run_seconds,run_walk_intervals,run_pain_max,run_pain_end,exercise_types,exercise_load_kg,exercise_sets_reps,exercise_pain,isometry_sessions,notes","day").catch(function(){return [];})
   ]);
   DB.activities=tables[0];DB.heart=tables[2];DB.steps=tables[3];
