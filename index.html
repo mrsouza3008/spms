@@ -161,6 +161,10 @@ input[type=range]{width:100%;accent-color:var(--teal);padding:0;border:0}
 }
 /* ===== Pendências ===== */
 .pend-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pend-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.pend-chip{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;cursor:pointer;font:inherit}
+.pend-chip:hover{border-color:var(--teal);color:var(--ink)}
+.pend-chip.on{background:linear-gradient(135deg,rgba(14,116,233,.92),rgba(13,148,136,.92));color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(13,148,136,.35)}
 .pend-sec{margin:4px 0 10px}
 .pend-card{padding:14px 16px}
 .pend-recado{border-left:3px solid var(--teal)}
@@ -2635,7 +2639,8 @@ function brainInit(){
    Fonte da verdade: public.pendencias + pendencias_historico + recados
    (RLS own-rows, só após login). Nada embutido neste arquivo. */
 var pend={loaded:false,loading:false,error:null,items:[],recados:[],hist:{},
-  openHist:null,showDone:false,creating:false,saving:false,msg:null,loadedAt:null,editId:null};
+  openHist:null,showDone:false,creating:false,saving:false,msg:null,loadedAt:null,editId:null,filter:"todas"};
+function pendSetFilter(f){pend.filter=f;render(true);}
 function pendFmtDt(s){return s?new Date(s).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";}
 function pendQuem(v){return {muse:"Muse",chatgpt:"ChatGPT",marcelo:"Marcelo",ambos:"Muse e ChatGPT"}[v]||(v||"—");}
 async function loadPend(force){
@@ -2762,6 +2767,11 @@ function viewPendencias(){
   if(!pend.loaded)return head+'<div class="card"><h3>Carregando pendências…</h3><div class="skel"></div><div class="skel" style="width:75%"></div></div>';
   var s=head;
   if(pend.msg)s+='<div class="alert '+(pend.msg.ok?"alert-ok":"alert-bad")+'" style="margin-bottom:14px"><div>'+esc(pend.msg.text)+'</div></div>';
+  var f=pend.filter||"todas";
+  s+='<div class="pend-filtros" role="group" aria-label="Filtrar pendências por tipo">'
+    +[["todas","Todas"],["pessoal","Pessoais"],["profissional","Profissionais"]].map(function(o){
+      return '<button class="pend-chip'+(f===o[0]?" on":"")+'" aria-pressed="'+(f===o[0])+'" onclick="pendSetFilter(\''+o[0]+'\')">'+o[1]+'</button>';}).join("")
+    +'</div>';
   if(pend.recados.length){
     s+='<h2 class="pend-sec">Recados para você · '+pend.recados.length+'</h2><div class="grid" style="margin-bottom:18px">'
       +pend.recados.map(function(r){
@@ -2773,7 +2783,7 @@ function viewPendencias(){
   }
   if(pend.creating){
     s+='<div class="card" style="margin-bottom:18px"><h3>Nova pendência</h3><div class="pend-form">'
-      +'<label>Tipo<select id="pendNewTipo"><option value="pessoal">Pessoal</option><option value="profissional">Profissional</option></select></label>'
+      +'<label>Tipo<select id="pendNewTipo"><option value="pessoal"'+(f==="pessoal"?" selected":"")+'>Pessoal</option><option value="profissional"'+(f==="profissional"?" selected":"")+'>Profissional</option></select></label>'
       +'<label>Título<input id="pendNewTitulo" type="text" placeholder="O que precisa ser feito"></label>'
       +'<label>Descrição<textarea id="pendNewDesc" rows="3"></textarea></label>'
       +'<label>Responsável<input id="pendNewResp" type="text" placeholder="marcelo, muse ou chatgpt"></label>'
@@ -2781,17 +2791,26 @@ function viewPendencias(){
       +'<div class="pend-actions"><button class="btn btn-primary" '+(pend.saving?"disabled":"")+' onclick="pendCreate()">Criar pendência</button>'
       +'<button class="btn" onclick="pend.creating=false;render(true)">Cancelar</button></div></div></div>';
   }
+  /* Contadores sempre mostram os totais gerais; o filtro manda nas listas abaixo. */
   s+='<div class="grid g4" style="margin-bottom:18px">'
-    +kpi("Abertas",abertas.length,"pessoais e profissionais","#d99a3d")
-    +kpi("Pessoais",pes.length,"em aberto","#2dd4bf")
-    +kpi("Profissionais",pro.length,"em aberto","#f59e0b")
-    +kpi("Concluídas",concluidas.length,"histórico abaixo","#0e7c6b")+'</div>';
-  if(!abertas.length)s+='<div class="card empty">Nenhuma pendência aberta.</div>';
-  if(pes.length)s+='<h2 class="pend-sec">Pessoais · '+pes.length+'</h2><div class="grid" style="margin-bottom:18px">'+pes.map(pendCard).join("")+'</div>';
-  if(pro.length)s+='<h2 class="pend-sec">Profissionais · '+pro.length+'</h2><div class="grid" style="margin-bottom:18px">'+pro.map(pendCard).join("")+'</div>';
-  if(concluidas.length){
-    s+='<button class="btn" onclick="pend.showDone=!pend.showDone;render(true)">'+(pend.showDone?"Ocultar concluídas":"Mostrar concluídas · "+concluidas.length)+'</button>';
-    if(pend.showDone)s+='<div class="grid" style="margin-top:14px">'+concluidas.map(pendCard).join("")+'</div>';
+    +kpi("Abertas",abertas.length,"total: pessoais e profissionais","#d99a3d")
+    +kpi("Pessoais",pes.length,"em aberto (total)","#2dd4bf")
+    +kpi("Profissionais",pro.length,"em aberto (total)","#f59e0b")
+    +kpi("Concluídas",concluidas.length,"total, histórico abaixo","#0e7c6b")+'</div>';
+  var showPes=f==="todas"||f==="pessoal",showPro=f==="todas"||f==="profissional";
+  if(f==="todas"&&!abertas.length)s+='<div class="card empty">Nenhuma pendência aberta.</div>';
+  if(showPes){
+    if(pes.length)s+='<h2 class="pend-sec">Pessoais · '+pes.length+'</h2><div class="grid" style="margin-bottom:18px">'+pes.map(pendCard).join("")+'</div>';
+    else if(f==="pessoal")s+='<div class="card empty">Nenhuma pendência pessoal aberta.</div>';
+  }
+  if(showPro){
+    if(pro.length)s+='<h2 class="pend-sec">Profissionais · '+pro.length+'</h2><div class="grid" style="margin-bottom:18px">'+pro.map(pendCard).join("")+'</div>';
+    else if(f==="profissional")s+='<div class="card empty">Nenhuma pendência profissional aberta.</div>';
+  }
+  var doneF=concluidas.filter(function(p){return f==="todas"||p.tipo===f;});
+  if(doneF.length){
+    s+='<button class="btn" onclick="pend.showDone=!pend.showDone;render(true)">'+(pend.showDone?"Ocultar concluídas":"Mostrar concluídas · "+doneF.length)+'</button>';
+    if(pend.showDone)s+='<div class="grid" style="margin-top:14px">'+doneF.map(pendCard).join("")+'</div>';
   }
   return s;
 }
