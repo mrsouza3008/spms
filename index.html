@@ -154,11 +154,27 @@ input[type=range]{width:100%;accent-color:var(--teal);padding:0;border:0}
   main{padding:18px 14px 96px}
   #loginView{grid-template-columns:1fr}.login-hero{padding:26px}.login-hero h1{font-size:30px;margin-top:34px}
   .g2,.g3{grid-template-columns:1fr}.tool-grid{grid-template-columns:1fr}
-  .bottombar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:40;padding-bottom:env(safe-area-inset-bottom)}
+  .bottombar{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:40;padding-bottom:env(safe-area-inset-bottom)}
   .bottombar button{border:0;background:none;padding:9px 2px 7px;font-size:10.5px;font-weight:700;color:var(--muted);display:grid;justify-items:center;gap:2px}
   .bottombar button.on{color:var(--teal)}
   h1{font-size:21px}.kpi .val{font-size:25px}
 }
+/* ===== Pendências ===== */
+.pend-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pend-sec{margin:4px 0 10px}
+.pend-card{padding:14px 16px}
+.pend-recado{border-left:3px solid var(--teal)}
+.pend-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.pend-desc{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pend-meta{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.pend-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pend-btn{padding:6px 11px;font-size:12.5px}
+.pend-hist{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
+.pend-hist-row{font-size:12.5px}
+.pend-form{display:grid;gap:10px;margin-top:12px}
+.pend-form label{display:grid;gap:4px;font-weight:600;font-size:12.5px}
+.pend-form input,.pend-form select,.pend-form textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+@media(max-width:760px){.pend-head-actions{width:100%}.pend-head h3{overflow-wrap:anywhere}}
 /* ===== Cérebro: rede neural do G-Brain ===== */
 .brain-wrap{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(1100px 620px at 70% -10%,#123a5e 0%,#0a1a33 42%,#050b18 78%,#03060f 100%);border:1px solid #1d3a5f;box-shadow:0 18px 50px rgba(2,8,23,.55),inset 0 0 120px rgba(14,116,233,.12);height:min(76dvh,760px);min-height:480px}
 .brain-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -501,13 +517,14 @@ var ICONS={
  ferr:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',
  musicas:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
  cerebro:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M6.5 7.5l3 2.5M17.5 7.5l-3 2.5M6.5 16.5l3-2.5M17.5 16.5l-3-2.5"/></svg>',
+ pendencias:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1 1 2-2M4 11l1 1 2-2M4 17l1 1 2-2"/></svg>',
  config:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>'};
-var NAV=[["inicio","Início"],["uso","Uso de IA"],["ex","Exercícios"],["saude","Saúde"],["cerebro","Cérebro"],["ferr","Ferramentas de IA"],["musicas","Músicas"],["config","Configurações"]];
+var NAV=[["inicio","Início"],["uso","Uso de IA"],["ex","Exercícios"],["saude","Saúde"],["cerebro","Cérebro"],["pendencias","Pendências"],["ferr","Ferramentas de IA"],["musicas","Músicas"],["config","Configurações"]];
 function renderNav(){
   $("#sideNav").innerHTML=NAV.map(function(n){
     if(n[2])return '<a class="navbtn" style="text-decoration:none" href="'+n[2]+'" target="_blank" rel="noopener">'+ICONS[n[0]]+n[1]+"</a>";
     return '<button class="navbtn'+(state.view===n[0]?" on":"")+'" onclick="go(\''+n[0]+'\')">'+ICONS[n[0]]+n[1]+"</button>";}).join("");
-  var mobile=[["inicio","Início"],["uso","Uso"],["ex","Exercícios"],["saude","Saúde"],["cerebro","Cérebro"],["config","Mais"]];
+  var mobile=[["inicio","Início"],["uso","Uso"],["ex","Exercícios"],["saude","Saúde"],["cerebro","Cérebro"],["pendencias","Pendências"],["config","Mais"]];
   $("#bottomBar").innerHTML=mobile.map(function(n){
     var on=state.view===n[0]||(n[0]==="config"&&state.view==="ferr");
     return '<button class="'+(on?"on":"")+'" onclick="go(\''+n[0]+'\')">'+ICONS[n[0]]+n[1]+"</button>";}).join("");
@@ -2602,13 +2619,179 @@ function brainInit(){
   if(si&&brain.query){si.focus();si.setSelectionRange(si.value.length,si.value.length);}
 }
 
+
+/* ================= tela: Pendências (Muse ↔ ChatGPT ↔ Marcelo) =================
+   Fonte da verdade: public.pendencias + pendencias_historico + recados
+   (RLS own-rows, só após login). Nada embutido neste arquivo. */
+var pend={loaded:false,loading:false,error:null,items:[],recados:[],hist:{},
+  openHist:null,showDone:false,creating:false,saving:false,msg:null,loadedAt:null,editId:null};
+function pendFmtDt(s){return s?new Date(s).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";}
+function pendQuem(v){return {muse:"Muse",chatgpt:"ChatGPT",marcelo:"Marcelo",ambos:"Muse e ChatGPT"}[v]||(v||"—");}
+async function loadPend(force){
+  if(pend.loading||(pend.loaded&&!force))return;
+  pend.loading=true;
+  try{
+    var res=await Promise.all([
+      client.from("pendencias").select("id,tipo,titulo,descricao,status,responsavel,proximo_passo,origem,atualizado_por,concluida_em,created_at,updated_at").order("updated_at",{ascending:false}),
+      client.from("recados").select("id,de,para,assunto,mensagem,pendencia_id,lida_em,created_at").in("para",["marcelo","ambos"]).is("lida_em",null).order("created_at",{ascending:true})]);
+    if(res[0].error)throw res[0].error;
+    if(res[1].error)throw res[1].error;
+    pend.items=res[0].data||[];pend.recados=res[1].data||[];
+    pend.loaded=true;pend.error=null;pend.loadedAt=new Date();
+  }catch(e){pend.error=e.message||String(e);}
+  pend.loading=false;
+  if(state.view==="pendencias")render(true);
+}
+function pendRefresh(){pend.loaded=false;loadPend(true);render(true);}
+async function pendToggleHist(id){
+  if(pend.openHist===id){pend.openHist=null;render(true);return;}
+  pend.openHist=id;render(true);
+  if(!pend.hist[id]){
+    var res=await client.from("pendencias_historico").select("id,autor,acao,detalhe,created_at")
+      .eq("pendencia_id",id).order("created_at",{ascending:true});
+    pend.hist[id]=res.error?[{autor:null,acao:"erro ao carregar histórico",detalhe:res.error.message,created_at:null}]:(res.data||[]);
+    if(state.view==="pendencias")render(true);
+  }
+}
+async function pendAct(id,patch,okText){
+  if(pend.saving)return;pend.saving=true;pend.msg=null;render(true);
+  try{
+    patch.atualizado_por="marcelo";
+    var res=await client.from("pendencias").update(patch).eq("id",id).select("id");
+    if(res.error)throw res.error;
+    if(!res.data||!res.data.length)throw new Error("nenhuma linha atualizada (sessão ou permissão)");
+    delete pend.hist[id];
+    pend.msg={ok:true,text:okText};
+    pend.saving=false;await loadPend(true);
+  }catch(e){pend.msg={ok:false,text:"Não foi possível salvar: "+(e.message||e)};pend.saving=false;render(true);}
+}
+function pendConcluir(id){pendAct(id,{status:"concluida",concluida_em:new Date().toISOString()},"Pendência concluída.");}
+function pendArquivar(id){pendAct(id,{status:"arquivada"},"Pendência arquivada (recuperável, nada foi apagado).");}
+function pendReabrir(id){pendAct(id,{status:"aberta",concluida_em:null},"Pendência reaberta.");}
+async function pendSaveEdit(id){
+  var resp=$("#pendEditResp"),prox=$("#pendEditProx");
+  pend.editId=null;
+  await pendAct(id,{responsavel:resp?resp.value.trim()||null:null,proximo_passo:prox?prox.value.trim()||null:null},"Pendência atualizada.");
+}
+async function pendCreate(){
+  if(pend.saving)return;
+  var titulo=($("#pendNewTitulo")||{}).value||"";
+  if(!titulo.trim()){pend.msg={ok:false,text:"Informe o título da pendência."};render(true);return;}
+  pend.saving=true;pend.msg=null;render(true);
+  try{
+    var res=await client.from("pendencias").insert({
+      owner_id:sessionUser.id,
+      tipo:$("#pendNewTipo").value,titulo:titulo.trim(),
+      descricao:$("#pendNewDesc").value.trim()||null,
+      responsavel:$("#pendNewResp").value.trim()||null,
+      proximo_passo:$("#pendNewProx").value.trim()||null,
+      status:"aberta",origem:"marcelo",atualizado_por:"marcelo"}).select("id");
+    if(res.error)throw res.error;
+    pend.creating=false;pend.msg={ok:true,text:"Pendência criada."};
+    pend.saving=false;await loadPend(true);
+  }catch(e){pend.msg={ok:false,text:"Não foi possível criar: "+(e.message||e)};pend.saving=false;render(true);}
+}
+async function pendRecadoLido(id){
+  var res=await client.from("recados").update({lida_em:new Date().toISOString()}).eq("id",id).select("id");
+  if(res.error){pend.msg={ok:false,text:"Não foi possível marcar como lido: "+res.error.message};render(true);return;}
+  pend.recados=pend.recados.filter(function(r){return r.id!==id;});
+  render(true);
+}
+function pendStatusTag(s){
+  return {aberta:'<span class="tag tag-warn">aberta</span>',
+    em_andamento:'<span class="tag tag-info">em andamento</span>',
+    concluida:'<span class="tag tag-ok">concluída</span>',
+    arquivada:'<span class="tag tag-bad">arquivada</span>'}[s]||esc(s);
+}
+function pendCard(p){
+  var hist="";
+  if(pend.openHist===p.id){
+    var rows=pend.hist[p.id];
+    hist='<div class="pend-hist">'+(!rows?'<p class="small muted">Carregando histórico…</p>'
+      :rows.length?rows.map(function(h){
+          return '<div class="pend-hist-row"><span class="muted">'+pendFmtDt(h.created_at)+'</span> · <b>'+esc(pendQuem(h.autor))+'</b> · '+esc(h.acao)
+            +(h.detalhe?'<div class="small muted">'+esc(h.detalhe)+'</div>':"")+'</div>';}).join("")
+      :'<p class="small muted">Sem registros no histórico.</p>')+'</div>';
+  }
+  var edit="";
+  if(pend.editId===p.id){
+    edit='<div class="pend-form"><label>Responsável<input id="pendEditResp" type="text" value="'+esc(p.responsavel||"")+'"></label>'
+      +'<label>Próximo passo<input id="pendEditProx" type="text" value="'+esc(p.proximo_passo||"")+'"></label>'
+      +'<div class="pend-actions"><button class="btn btn-primary" '+(pend.saving?"disabled":"")+' onclick="pendSaveEdit(\''+p.id+'\')">Salvar</button>'
+      +'<button class="btn" onclick="pend.editId=null;render(true)">Cancelar</button></div></div>';
+  }
+  var acts='<button class="btn pend-btn" onclick="pendToggleHist(\''+p.id+'\')">'+(pend.openHist===p.id?"Fechar histórico":"Histórico")+'</button>';
+  if(p.status==="aberta"||p.status==="em_andamento"){
+    acts+='<button class="btn pend-btn" onclick="pend.editId=\''+p.id+'\';render(true)">Editar</button>'
+      +'<button class="btn btn-primary pend-btn" '+(pend.saving?"disabled":"")+' onclick="pendConcluir(\''+p.id+'\')">Concluir</button>'
+      +'<button class="btn pend-btn" '+(pend.saving?"disabled":"")+' onclick="pendArquivar(\''+p.id+'\')">Arquivar</button>';
+  }else if(p.status==="concluida"){
+    acts+='<button class="btn pend-btn" '+(pend.saving?"disabled":"")+' onclick="pendReabrir(\''+p.id+'\')">Reabrir</button>';
+  }
+  return '<div class="card pend-card"><div class="pend-head"><h3>'+esc(p.titulo)+'</h3>'+pendStatusTag(p.status)+'</div>'
+    +(p.descricao?'<p class="pend-desc">'+esc(p.descricao)+'</p>':"")
+    +'<div class="pend-meta">'
+    +(p.responsavel?'<span>Responsável: <b>'+esc(pendQuem(p.responsavel))+'</b></span>':"")
+    +(p.proximo_passo?'<span>Próximo passo: <b>'+esc(p.proximo_passo)+'</b></span>':"")
+    +'<span>Origem: '+esc(pendQuem(p.origem))+'</span>'
+    +'<span>Atualizado em '+pendFmtDt(p.updated_at)+'</span></div>'
+    +edit+'<div class="pend-actions">'+acts+'</div>'+hist+'</div>';
+}
+function viewPendencias(){
+  if(!pend.loaded&&!pend.loading)loadPend();
+  var abertas=pend.items.filter(function(p){return p.status==="aberta"||p.status==="em_andamento";});
+  var concluidas=pend.items.filter(function(p){return p.status==="concluida";});
+  var pes=abertas.filter(function(p){return p.tipo==="pessoal";});
+  var pro=abertas.filter(function(p){return p.tipo==="profissional";});
+  var head=pageHead("Pendências","Pendências","O que está em aberto entre você, a Muse e o ChatGPT — direto do banco, sem precisar pedir.",
+    '<div class="pend-head-actions"><span class="small muted">'+(pend.loadedAt?"Atualizado em "+pendFmtDt(pend.loadedAt):"")+'</span>'
+    +'<button class="btn" onclick="pendRefresh()">Atualizar</button>'
+    +'<button class="btn btn-primary" onclick="pend.creating=!pend.creating;render(true)">Nova pendência</button></div>');
+  if(pend.error)return head+'<div class="card"><h3>Não foi possível carregar as pendências</h3><p class="muted small">'+esc(pend.error)+'</p><button class="btn" onclick="pendRefresh()">Tentar novamente</button></div>';
+  if(!pend.loaded)return head+'<div class="card"><h3>Carregando pendências…</h3><div class="skel"></div><div class="skel" style="width:75%"></div></div>';
+  var s=head;
+  if(pend.msg)s+='<div class="alert '+(pend.msg.ok?"alert-ok":"alert-bad")+'" style="margin-bottom:14px"><div>'+esc(pend.msg.text)+'</div></div>';
+  if(pend.recados.length){
+    s+='<h2 class="pend-sec">Recados para você · '+pend.recados.length+'</h2><div class="grid" style="margin-bottom:18px">'
+      +pend.recados.map(function(r){
+        return '<div class="card pend-card pend-recado"><div class="pend-head"><h3>'+esc(r.assunto||"Recado")+'</h3><span class="tag tag-info">de '+esc(pendQuem(r.de))+'</span></div>'
+          +'<p class="pend-desc">'+esc(r.mensagem)+'</p>'
+          +'<div class="pend-meta"><span>'+pendFmtDt(r.created_at)+'</span></div>'
+          +'<div class="pend-actions"><button class="btn pend-btn" onclick="pendRecadoLido(\''+r.id+'\')">Marcar como lido</button></div></div>';}).join("")
+      +'</div>';
+  }
+  if(pend.creating){
+    s+='<div class="card" style="margin-bottom:18px"><h3>Nova pendência</h3><div class="pend-form">'
+      +'<label>Tipo<select id="pendNewTipo"><option value="pessoal">Pessoal</option><option value="profissional">Profissional</option></select></label>'
+      +'<label>Título<input id="pendNewTitulo" type="text" placeholder="O que precisa ser feito"></label>'
+      +'<label>Descrição<textarea id="pendNewDesc" rows="3"></textarea></label>'
+      +'<label>Responsável<input id="pendNewResp" type="text" placeholder="marcelo, muse ou chatgpt"></label>'
+      +'<label>Próximo passo<input id="pendNewProx" type="text"></label>'
+      +'<div class="pend-actions"><button class="btn btn-primary" '+(pend.saving?"disabled":"")+' onclick="pendCreate()">Criar pendência</button>'
+      +'<button class="btn" onclick="pend.creating=false;render(true)">Cancelar</button></div></div></div>';
+  }
+  s+='<div class="grid g4" style="margin-bottom:18px">'
+    +kpi("Abertas",abertas.length,"pessoais e profissionais","#d99a3d")
+    +kpi("Pessoais",pes.length,"em aberto","#2dd4bf")
+    +kpi("Profissionais",pro.length,"em aberto","#f59e0b")
+    +kpi("Concluídas",concluidas.length,"histórico abaixo","#0e7c6b")+'</div>';
+  if(!abertas.length)s+='<div class="card empty">Nenhuma pendência aberta.</div>';
+  if(pes.length)s+='<h2 class="pend-sec">Pessoais · '+pes.length+'</h2><div class="grid" style="margin-bottom:18px">'+pes.map(pendCard).join("")+'</div>';
+  if(pro.length)s+='<h2 class="pend-sec">Profissionais · '+pro.length+'</h2><div class="grid" style="margin-bottom:18px">'+pro.map(pendCard).join("")+'</div>';
+  if(concluidas.length){
+    s+='<button class="btn" onclick="pend.showDone=!pend.showDone;render(true)">'+(pend.showDone?"Ocultar concluídas":"Mostrar concluídas · "+concluidas.length)+'</button>';
+    if(pend.showDone)s+='<div class="grid" style="margin-top:14px">'+concluidas.map(pendCard).join("")+'</div>';
+  }
+  return s;
+}
+
 /* ================= render / auth ================= */
 function render(keepScroll){
   var savedY=keepScroll?window.scrollY:0;
   var lb0=keepScroll?$("#actListBox"):null;
   var savedList=lb0?lb0.scrollTop:0;
   renderNav();
-  var views={inicio:viewInicio,uso:viewUso,ex:viewEx,saude:viewSaude,cerebro:viewCerebro,ferr:viewFerr,musicas:viewMusicas,config:viewConfig};
+  var views={inicio:viewInicio,uso:viewUso,ex:viewEx,saude:viewSaude,cerebro:viewCerebro,pendencias:viewPendencias,ferr:viewFerr,musicas:viewMusicas,config:viewConfig};
   try{$("#main").innerHTML=views[state.view]();
     var sb=$("#splitsBox");
     if(sb&&sb.dataset.source)loadSplits(sb.dataset.source);
