@@ -206,7 +206,11 @@ input[type=range]{width:100%;accent-color:var(--teal);padding:0;border:0}
 .brain-empty{position:absolute;inset:0;display:grid;place-items:center;color:#a9c6e4;text-align:center;padding:24px;z-index:2}
 .brain-layout{display:flex;height:100%}
 .brain-stage{position:relative;flex:1;min-width:0;height:100%}
-.brain-tree{width:232px;flex:none;height:100%;overflow-y:auto;overflow-x:hidden;padding:52px 8px 14px 10px;background:linear-gradient(180deg,rgba(5,14,30,.72),rgba(4,10,22,.78));border-right:1px solid rgba(96,165,250,.22);backdrop-filter:blur(8px);z-index:3;scrollbar-width:thin;scrollbar-color:rgba(96,165,250,.35) transparent}
+.brain-tree{width:232px;flex:none;height:100%;overflow-y:auto;overflow-x:hidden;padding:14px 8px 14px 10px;background:linear-gradient(180deg,rgba(5,14,30,.72),rgba(4,10,22,.78));border-right:1px solid rgba(96,165,250,.22);backdrop-filter:blur(8px);z-index:3;scrollbar-width:thin;scrollbar-color:rgba(96,165,250,.35) transparent;transition:width .25s ease}
+.bt-railbtn{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 0 8px;border:1px solid rgba(96,165,250,.4);border-radius:9px;background:rgba(14,42,80,.55);color:#a9c6e4;font-size:15px;cursor:pointer;line-height:1}
+.bt-railbtn:hover{color:#fff;border-color:#38bdf8;box-shadow:0 0 10px rgba(56,189,248,.3)}
+.brain-wrap.tree-closed .brain-tree{width:44px;padding:14px 7px;overflow:hidden}
+.brain-wrap.tree-closed .bt-content{display:none}
 .brain-tree h4{margin:0 4px 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#7ea6cf;font-weight:800}
 .bt-row{display:flex;align-items:center;gap:2px;border-radius:8px;padding:1px 2px}
 .bt-row:hover{background:rgba(56,189,248,.10)}
@@ -220,8 +224,7 @@ input[type=range]{width:100%;accent-color:var(--teal);padding:0;border:0}
 .bt-kids{margin-left:13px;border-left:1px solid rgba(96,165,250,.18);padding-left:2px}
 .bt-kids.closed{display:none}
 .brain-treebtn{display:none}
-.brain-wrap.tree-closed .brain-tree{display:none}
-@media(max-width:760px){.brain-tree{position:absolute;left:0;top:0;bottom:0;width:min(250px,78%);z-index:6;box-shadow:18px 0 44px rgba(0,0,0,.5)}.brain-treebtn{display:inline-block}}
+@media(max-width:760px){.brain-tree{position:absolute;left:0;top:0;bottom:0;width:min(250px,78%);z-index:6;box-shadow:18px 0 44px rgba(0,0,0,.5)}.brain-wrap.tree-closed .brain-tree{display:none}.brain-treebtn{display:inline-block}}
 
 @media(max-width:760px){.brain-wrap{height:72dvh;min-height:440px}.brain-legend{display:none}.brain-search{min-width:130px;flex:1}}
 .brain-open{width:100%;margin-top:14px;background:linear-gradient(135deg,rgba(14,116,233,.9),rgba(13,148,136,.9));border:0;color:#fff;border-radius:12px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 0 18px rgba(56,189,248,.35)}
@@ -2167,9 +2170,9 @@ function viewCerebro(){
   var legend=Object.keys(BRAIN_GROUPS).map(function(g){
     return '<span style="color:'+BRAIN_GROUPS[g].color+'"><i style="background:'+BRAIN_GROUPS[g].color+'"></i>'+BRAIN_GROUPS[g].label+'</span>';}).join("");
   var facts=brain.nodes.reduce(function(t,n){return t+n.facts.length;},0);
-  var treeOpen=brain.treeOpen===null?(window.innerWidth>760):brain.treeOpen;
+  var treeOpen=brain.treeOpen===true;
   return head+'<div class="brain-wrap'+(treeOpen?"":" tree-closed")+'" id="brainWrap"><div class="brain-layout">'
-    +'<aside class="brain-tree" id="brainTree">'+brainTreeHtml()+'</aside>'
+    +'<aside class="brain-tree" id="brainTree"><button class="bt-railbtn" id="brainTreeRailBtn" onclick="brainToggleTree()" aria-label="'+(treeOpen?"Recolher navegação":"Expandir navegação")+'" title="Navegação em árvore">'+(treeOpen?"«":"☰")+'</button><div class="bt-content" id="brainTreeContent">'+brainTreeHtml()+'</div></aside>'
     +'<div class="brain-stage" id="brainStage">'
     +'<canvas id="brainCanvas"></canvas>'
     +'<div class="brain-hud"><button class="brain-chip brain-treebtn" onclick="brainToggleTree()" aria-label="Mostrar ou ocultar a árvore">☰ Árvore</button><input class="brain-search" id="brainSearch" type="search" placeholder="Buscar na rede…" value="'+esc(brain.query)+'" oninput="brainSearch(this.value)">'+chips
@@ -2225,7 +2228,7 @@ function brainTreeHtml(){
   return '<h4>Navegação</h4>'+t.roots.map(row).join("");
 }
 function brainTreeRefresh(){
-  var el=$("#brainTree");if(el)el.innerHTML=brainTreeHtml();
+  var el=$("#brainTreeContent")||$("#brainTree");if(el)el.innerHTML=brainTreeHtml();
 }
 function brainTreeToggle(base){
   brain.treeClosed[base]=!brain.treeClosed[base];
@@ -2240,8 +2243,16 @@ function brainToggleTree(force){
   var open=force!==undefined?force:wrap.classList.contains("tree-closed");
   brain.treeOpen=open;
   wrap.classList.toggle("tree-closed",!open);
+  var btn=$("#brainTreeRailBtn");
+  if(btn){btn.textContent=open?"«":"☰";btn.setAttribute("aria-label",open?"Recolher navegação":"Expandir navegação");}
   var cv=$("#brainCanvas");
   if(cv&&cv._brainResize)cv._brainResize();
+  /* após a transição de largura, remede o palco e reenquadra sem corte */
+  setTimeout(function(){
+    var c=$("#brainCanvas");
+    if(c&&c._brainResize)c._brainResize();
+    brainFitCam();
+  },280);
 }
 /* Enquadra os nós visíveis no palco (rede à direita da árvore). */
 function brainFitCam(){
