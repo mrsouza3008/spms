@@ -188,6 +188,25 @@ input[type=range]{width:100%;accent-color:var(--teal);padding:0;border:0}
 .brain-link i{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
 .brain-close{position:absolute;top:12px;right:12px;background:rgba(14,42,80,.7);border:1px solid rgba(96,165,250,.4);color:#e6f2ff;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;line-height:1}
 .brain-empty{position:absolute;inset:0;display:grid;place-items:center;color:#a9c6e4;text-align:center;padding:24px;z-index:2}
+.brain-layout{display:flex;height:100%}
+.brain-stage{position:relative;flex:1;min-width:0;height:100%}
+.brain-tree{width:232px;flex:none;height:100%;overflow-y:auto;overflow-x:hidden;padding:52px 8px 14px 10px;background:linear-gradient(180deg,rgba(5,14,30,.72),rgba(4,10,22,.78));border-right:1px solid rgba(96,165,250,.22);backdrop-filter:blur(8px);z-index:3;scrollbar-width:thin;scrollbar-color:rgba(96,165,250,.35) transparent}
+.brain-tree h4{margin:0 4px 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#7ea6cf;font-weight:800}
+.bt-row{display:flex;align-items:center;gap:2px;border-radius:8px;padding:1px 2px}
+.bt-row:hover{background:rgba(56,189,248,.10)}
+.bt-row.sel{background:rgba(56,189,248,.20);box-shadow:inset 2px 0 0 #38bdf8}
+.bt-tog{flex:none;width:16px;height:20px;border:0;background:none;color:#7ea6cf;font-size:10px;cursor:pointer;padding:0;line-height:1}
+.bt-tog.none{visibility:hidden;cursor:default}
+.bt-item{flex:1;min-width:0;display:flex;align-items:center;gap:7px;border:0;background:none;color:#c9def5;font-size:12.5px;font-weight:600;text-align:left;padding:3px 4px;cursor:pointer;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-item:hover{color:#fff}
+.bt-row.sel .bt-item{color:#fff}
+.bt-item i{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:0 0 7px currentColor}
+.bt-kids{margin-left:13px;border-left:1px solid rgba(96,165,250,.18);padding-left:2px}
+.bt-kids.closed{display:none}
+.brain-treebtn{display:none}
+.brain-wrap.tree-closed .brain-tree{display:none}
+@media(max-width:760px){.brain-tree{position:absolute;left:0;top:0;bottom:0;width:min(250px,78%);z-index:6;box-shadow:18px 0 44px rgba(0,0,0,.5)}.brain-treebtn{display:inline-block}}
+
 @media(max-width:760px){.brain-wrap{height:72dvh;min-height:440px}.brain-legend{display:none}.brain-search{min-width:130px;flex:1}}
 .brain-open{width:100%;margin-top:14px;background:linear-gradient(135deg,rgba(14,116,233,.9),rgba(13,148,136,.9));border:0;color:#fff;border-radius:12px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 0 18px rgba(56,189,248,.35)}
 .brain-open:hover{filter:brightness(1.12)}
@@ -2082,7 +2101,7 @@ var BRAIN_GROUPS={
   animal:{label:"Animal",color:"#fb7185"}};
 var brain={loaded:false,loading:false,error:null,nodes:[],edges:[],byBase:{},
   filter:"tudo",query:"",selected:null,hover:null,raf:null,page:null,editing:false,draft:"",saving:false,msg:null,
-  cam:{x:0,y:0,k:1},drag:null,pan:null,pinch:null,particles:[],t0:0};
+  cam:{x:0,y:0,k:1},drag:null,pan:null,pinch:null,particles:[],t0:0,treeClosed:{},treeOpen:null,stageW:0,stageH:0,fitted:false};
 function brainBase(slug){return String(slug).split("/").pop();}
 async function loadBrain(){
   if(brain.loaded||brain.loading)return;
@@ -2131,18 +2150,98 @@ function viewCerebro(){
   var legend=Object.keys(BRAIN_GROUPS).map(function(g){
     return '<span style="color:'+BRAIN_GROUPS[g].color+'"><i style="background:'+BRAIN_GROUPS[g].color+'"></i>'+BRAIN_GROUPS[g].label+'</span>';}).join("");
   var facts=brain.nodes.reduce(function(t,n){return t+n.facts.length;},0);
-  return head+'<div class="brain-wrap" id="brainWrap">'
+  var treeOpen=brain.treeOpen===null?(window.innerWidth>760):brain.treeOpen;
+  return head+'<div class="brain-wrap'+(treeOpen?"":" tree-closed")+'" id="brainWrap"><div class="brain-layout">'
+    +'<aside class="brain-tree" id="brainTree">'+brainTreeHtml()+'</aside>'
+    +'<div class="brain-stage" id="brainStage">'
     +'<canvas id="brainCanvas"></canvas>'
-    +'<div class="brain-hud"><input class="brain-search" id="brainSearch" type="search" placeholder="Buscar na rede…" value="'+esc(brain.query)+'" oninput="brainSearch(this.value)">'+chips
+    +'<div class="brain-hud"><button class="brain-chip brain-treebtn" onclick="brainToggleTree()" aria-label="Mostrar ou ocultar a árvore">☰ Árvore</button><input class="brain-search" id="brainSearch" type="search" placeholder="Buscar na rede…" value="'+esc(brain.query)+'" oninput="brainSearch(this.value)">'+chips
     +'<button class="brain-chip" onclick="brainResetCam()">Recentrar</button></div>'
     +'<div class="brain-legend">'+legend+'</div>'
     +'<div class="brain-stats">'+brain.nodes.length+' nós · '+brain.edges.length+' conexões · '+facts+' fatos</div>'
     +'<aside class="brain-panel" id="brainPanel"></aside>'
-    +'</div>'
+    +'</div></div></div>'
     +'<p class="small muted" style="margin-top:10px">A rede é o espelho do G-Brain: cada lote aprovado e sincronizado aparece aqui. O ramo de trabalho fica isolado e removível, sem tocar no lado pessoal.</p>';
 }
-function brainSetFilter(f){brain.filter=f;render();}
-function brainResetCam(){brain.cam={x:0,y:0,k:1};}
+
+/* Árvore de navegação: hierarquia pelas conexões reais (BFS a partir do
+   nó-ponte), sem inventar relação. Nó não alcançado entra como raiz. */
+function brainTreeRoots(){
+  var vis=brain.nodes.filter(brainVisible);
+  var inVis={};vis.forEach(function(n){inVis[n.base]=n;});
+  var kids={},seen={},roots=[];
+  function children(n){
+    return n.links.map(function(l){return inVis[l.slug];}).filter(Boolean)
+      .sort(function(a,b){return (a.grp<b.grp?-1:a.grp>b.grp?1:(a.title<b.title?-1:1));});
+  }
+  function bfs(root){
+    if(seen[root.base])return;
+    seen[root.base]=1;roots.push(root);
+    var queue=[root];
+    while(queue.length){
+      var n=queue.shift();kids[n.base]=[];
+      children(n).forEach(function(t){
+        if(seen[t.base])return;
+        seen[t.base]=1;kids[n.base].push(t);queue.push(t);});
+    }
+  }
+  var bridge=inVis["marcelo-souza"];
+  if(bridge)bfs(bridge);
+  vis.slice().sort(function(a,b){return b.deg-a.deg;}).forEach(bfs);
+  return {roots:roots,kids:kids};
+}
+function brainTreeHtml(){
+  var t=brainTreeRoots();
+  function row(n){
+    var ks=t.kids[n.base]||[];
+    var closed=!!brain.treeClosed[n.base];
+    var g=BRAIN_GROUPS[n.grp]||BRAIN_GROUPS.projetos;
+    var sel=brain.selected&&brain.selected.base===n.base;
+    var h='<div class="bt-row'+(sel?" sel":"")+'" data-base="'+esc(n.base)+'">'
+      +(ks.length
+        ?'<button class="bt-tog" onclick="brainTreeToggle(\''+n.base+'\')" aria-label="'+(closed?"Expandir":"Recolher")+'">'+(closed?"▸":"▾")+'</button>'
+        :'<span class="bt-tog none">·</span>')
+      +'<button class="bt-item" onclick="brainTreeGo(\''+n.base+'\')" title="'+esc(n.title)+'"><i style="background:'+g.color+';color:'+g.color+'"></i>'+esc(n.title)+'</button></div>';
+    if(ks.length)h+='<div class="bt-kids'+(closed?" closed":"")+'">'+ks.map(row).join("")+'</div>';
+    return h;
+  }
+  return '<h4>Navegação</h4>'+t.roots.map(row).join("");
+}
+function brainTreeRefresh(){
+  var el=$("#brainTree");if(el)el.innerHTML=brainTreeHtml();
+}
+function brainTreeToggle(base){
+  brain.treeClosed[base]=!brain.treeClosed[base];
+  brainTreeRefresh();
+}
+function brainTreeGo(base){
+  brainGoTo(base);
+  if(window.innerWidth<=760)brainToggleTree(false);
+}
+function brainToggleTree(force){
+  var wrap=$("#brainWrap");if(!wrap)return;
+  var open=force!==undefined?force:wrap.classList.contains("tree-closed");
+  brain.treeOpen=open;
+  wrap.classList.toggle("tree-closed",!open);
+  var cv=$("#brainCanvas");
+  if(cv&&cv._brainResize)cv._brainResize();
+}
+/* Enquadra os nós visíveis no palco (rede à direita da árvore). */
+function brainFitCam(){
+  var vis=brain.nodes.filter(brainVisible);
+  if(!vis.length||!brain.stageW||!brain.stageH)return;
+  var minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  vis.forEach(function(n){
+    minX=Math.min(minX,n.x);maxX=Math.max(maxX,n.x);
+    minY=Math.min(minY,n.y);maxY=Math.max(maxY,n.y);});
+  var pad=70,w=Math.max(maxX-minX,1),h=Math.max(maxY-minY,1);
+  var k=Math.min((brain.stageW-pad*2)/w,(brain.stageH-pad*2)/h,1.15);
+  brain.cam.k=Math.max(0.35,Math.min(3.2,k));
+  brain.cam.x=-(minX+maxX)/2*brain.cam.k;
+  brain.cam.y=-(minY+maxY)/2*brain.cam.k;
+}
+function brainSetFilter(f){brain.filter=f;brain.fitted=false;render();}
+function brainResetCam(){brainFitCam();}
 function brainSearch(q){
   brain.query=q;
   var norm=function(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");};
@@ -2153,6 +2252,7 @@ function brainSelect(n,center){
   brain.selected=n;
   if(center&&n){brain.cam.x=-n.x*brain.cam.k;brain.cam.y=-n.y*brain.cam.k;}
   brainRenderPanel();
+  brainTreeRefresh();
 }
 function brainRenderPanel(){
   var panel=$("#brainPanel");if(!panel)return;
@@ -2312,10 +2412,16 @@ function brainInit(){
   var ctx=cv.getContext("2d");
   var W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2);
   function resize(){
-    var r=wrap.getBoundingClientRect();W=r.width;H=r.height;
+    var r=cv.parentElement.getBoundingClientRect();W=r.width;H=r.height;
+    brain.stageW=W;brain.stageH=H;
     cv.width=W*DPR;cv.height=H*DPR;
+    if(!brain.fitted&&W>0){brain.fitted=true;brainFitCam();}
   }
+  cv._brainResize=resize;
   resize();
+  if(!brain._resizeBound){brain._resizeBound=true;
+    window.addEventListener("resize",function(){
+      var c=$("#brainCanvas");if(c&&c._brainResize)c._brainResize();});}
   if(!brain.particles.length){
     for(var i=0;i<110;i++)brain.particles.push({
       x:Math.random()*2-1,y:Math.random()*2-1,
