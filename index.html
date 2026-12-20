@@ -2845,16 +2845,23 @@ function showLogin(){
   $("#appView").style.display="none";$("#loginView").style.display="grid";
 }
 async function doLogout(){await client.auth.signOut();sessionUser=null;showLogin();}
+var spmsAuthStorage={
+  getItem:function(k){var v=localStorage.getItem(k);if(v!==null)return v;return sessionStorage.getItem(k);},
+  setItem:function(k,v){
+    if(localStorage.getItem("spms-remember")==="0"){sessionStorage.setItem(k,v);localStorage.removeItem(k);}
+    else{localStorage.setItem(k,v);sessionStorage.removeItem(k);}
+  },
+  removeItem:function(k){localStorage.removeItem(k);sessionStorage.removeItem(k);}
+};
 function initClient(){
-  var remember=localStorage.getItem("spms-remember");
-  var opts={persistSession:true,autoRefreshToken:true,detectSessionInUrl:true};
-  if(remember==="0")opts.storage=window.sessionStorage;
+  var opts={persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:spmsAuthStorage};
   client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:opts});
 }
 async function init(){
   var theme=localStorage.getItem("spms-theme");
   if(theme)document.documentElement.setAttribute("data-theme",theme);
   initClient();
+  if(localStorage.getItem("spms-remember")==="0")$("#loginRemember").checked=false;
   $("#pwToggle").addEventListener("click",function(){
     var pw=$("#loginPw");var show=pw.type==="password";
     pw.type=show?"text":"password";this.textContent=show?"Ocultar":"Mostrar";});
