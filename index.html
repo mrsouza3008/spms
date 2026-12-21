@@ -197,6 +197,10 @@ html[data-theme="escuro"] .fin-pos,html[data-theme="midnight"] .fin-pos,html[dat
 .fin-track>b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--orange);opacity:.9}
 .fin-meta-bar{height:12px}
 .fin-subtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.fin-totalizador table{width:100%;border-collapse:collapse;font-size:15px}
+.fin-totalizador td{padding:7px 2px;border-bottom:1px solid var(--line)}
+.fin-totalizador td.num{text-align:right;white-space:nowrap;font-weight:700}
+.fin-totalizador tr.fin-tot-result td{border-bottom:0;border-top:2px solid var(--line);font-size:17px;font-weight:800;padding-top:11px}
 .fin-signal{border-radius:14px;padding:14px 18px;margin:14px 0;font-size:16px;font-weight:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .fin-signal small{font-weight:600;font-size:12.5px;opacity:.85}
 .fin-signal.neg{background:rgba(176,58,58,.14);border:1.5px solid var(--red);color:var(--red)}
@@ -3005,8 +3009,9 @@ function finInput(r,campo){
   var val=fin.drafts[chave]!=null?fin.drafts[chave]
     :(r[campo]==null?"":fmt(Number(r[campo]),2));
   var rotulo=campo==="valor_real"?"valor real":"valor previsto";
+  var descInput=r.grupo==="teto"?"Teto das Variáveis":r.descricao;
   return '<input class="fin-in'+(campo==="valor_real"?" real":"")+'" inputmode="decimal"'
-    +' aria-label="'+rotulo+" de "+esc(r.descricao)+'" placeholder="—" value="'+esc(val)+'"'
+    +' aria-label="'+rotulo+" de "+esc(descInput)+'" placeholder="—" value="'+esc(val)+'"'
     +' onchange="finSave(\''+r.id+"','"+campo+"',this)\""+(fin.saving?" disabled":"")+">";
 }
 function finDiffCell(previsto,real){
@@ -3023,9 +3028,13 @@ function finGroupTable(months,grupos,titulo){
   var body="";
   if(single){
     body=rows.map(function(r){
-      return "<tr><td><b>"+esc(r.descricao)+"</b>"
-        +(r.categoria!==r.descricao?'<span class="fin-obs">'+esc(r.categoria)+"</span>":"")
-        +(r.observacao?'<span class="fin-obs">'+esc(r.observacao)+"</span>":"")
+      var ehTeto=r.grupo==="teto";
+      var desc=ehTeto?"Teto das Variáveis":r.descricao;
+      var cat=ehTeto?null:r.categoria;
+      var obs=ehTeto?"(variáveis somadas devem caber aqui)":r.observacao;
+      return "<tr><td><b>"+esc(desc)+"</b>"
+        +(cat&&cat!==desc?'<span class="fin-obs">'+esc(cat)+"</span>":"")
+        +(obs?'<span class="fin-obs">'+esc(obs)+"</span>":"")
         +'</td><td class="num">'+finInput(r,"valor_previsto")+"</td>"
         +'<td class="num">'+finInput(r,"valor_real")+"</td>"
         +finDiffCell(r.valor_previsto,r.valor_real)+"</tr>";
@@ -3041,8 +3050,9 @@ function finGroupTable(months,grupos,titulo){
     });
     body=ordem.map(function(k){
       var a=agg[k];
-      return "<tr><td><b>"+esc(a.descricao)+"</b>"
-        +(a.categoria!==a.descricao?'<span class="fin-obs">'+esc(a.categoria)+"</span>":"")
+      var descA=grupos.indexOf("teto")>=0?"Teto das Variáveis":a.descricao;
+      return "<tr><td><b>"+esc(descA)+"</b>"
+        +(a.categoria!==a.descricao&&grupos.indexOf("teto")<0?'<span class="fin-obs">'+esc(a.categoria)+"</span>":"")
         +'</td><td class="num">'+finMoney(a.previsto)+"</td>"
         +'<td class="num">'+(a.real==null?"—":finMoney(a.real))+"</td>"
         +finDiffCell(a.previsto,a.real)+"</tr>";
@@ -3175,6 +3185,21 @@ function finSignal(k){
     +(neg?"⚠ Vai ficar negativo: faltam "+finMoney(-k.liquido)
          :"✓ Ainda tem saldo: sobram "+finMoney(k.liquido))
     +'<small>entradas do período − fixas − previstas − guardar (previsto)</small></div>';
+}
+function finTotalizador(k){
+  var resultado=k.entradas-k.fixas-k.previstas-k.meta;
+  function linha(rotulo,valor){
+    return "<tr><td>"+rotulo+'</td><td class="num">= '+finMoney(valor)+"</td></tr>";
+  }
+  return '<h2 class="fin-sec">Totalizador</h2>'
+    +'<div class="card fin-totalizador" style="padding:10px 16px"><table><tbody>'
+    +linha("Entrada",k.entradas)
+    +linha("Fixas",k.fixas)
+    +linha("Variáveis",k.previstas)
+    +linha("Guardado",k.meta)
+    +'<tr class="fin-tot-result"><td>Resultado</td><td class="num '
+    +(resultado<0?"fin-neg":"fin-pos")+'">= '+finMoney(resultado)+"</td></tr>"
+    +"</tbody></table></div>";
 }
 async function finSetAtivo(id,ativo){
   var res=await client.from("financeiro_lancamentos")
@@ -3439,8 +3464,9 @@ function viewFinanceiro(){
   }else{
     s+=finGroupTable(months,["entrada","extra"],"Entradas");
     s+=finUnifiedTable(months[0]);
-    s+=finGroupTable(months,["teto"],"Teto variável");
+    s+=finGroupTable(months,["teto"],"Teto das Variáveis");
   }
+  s+=finTotalizador(k);
   return s;
 }
 
