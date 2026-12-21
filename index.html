@@ -2878,7 +2878,7 @@ function viewPendencias(){
    Definições: sobra antes das previstas = entradas - fixas - guardar;
    líquido = sobra antes das previstas - previstas variáveis. */
 var fin={loaded:false,loading:false,error:null,rows:[],mode:"mes",mes:null,
-  msg:null,saving:false,drafts:{},tab:"lancamentos",undo:null,
+  msg:null,saving:false,drafts:{},tab:"lancamentos",undo:null,undoRestore:null,
   formOpen:false,formDraft:{}};
 function finMoney(v){
   if(v==null||isNaN(v))return "—";
@@ -3238,6 +3238,78 @@ async function finUndoRemove(){
   }
   fin.saving=false;render(true);
 }
+function finNormNome(s){return String(s||"").trim().toLowerCase();}
+/* Previsoes removidas pelo Marcelo na tela (grupo prevista, ativo=false,
+   observacao de media, atualizado_por marcelo). Exclui de proposito a
+   linha fundida pela migracao (atualizado_por muse) e itens incluidos
+   na tela (observacao diferente). Anti-duplicidade: se ja existe linha
+   ativa no mes com a mesma descricao/categoria, a removida nao volta. */
+function finPrevisoesRemovidas(month){
+  var ativas={};
+  fin.rows.forEach(function(r){
+    if(r.ano_mes===month&&finAtivo(r)){
+      ativas[finNormNome(r.descricao)]=1;
+      ativas[finNormNome(r.categoria)]=1;
+    }
+  });
+  var vistas={},out=[];
+  fin.rows.forEach(function(r){
+    if(r.ano_mes!==month||r.grupo!=="prevista"||finAtivo(r))return;
+    if(r.atualizado_por!=="marcelo")return;
+    if(String(r.observacao||"").indexOf("Média jun–nov/2026")!==0)return;
+    if(ativas[finNormNome(r.descricao)]||ativas[finNormNome(r.categoria)])return;
+    if(vistas[finNormNome(r.descricao)])return;
+    vistas[finNormNome(r.descricao)]=1;
+    out.push(r);
+  });
+  return out.sort(function(a,b){return (a.ordem||0)-(b.ordem||0);});
+}
+async function finRestorePrevisoes(){
+  if(fin.saving)return;
+  var lista=finPrevisoesRemovidas(finAnchor());
+  if(!lista.length)return;
+  fin.saving=true;fin.msg=null;
+  var voltaram=[],falhas=0,ultimoErro=null;
+  for(var i=0;i<lista.length;i++){
+    try{await finSetAtivo(lista[i].id,true);voltaram.push(lista[i].id);}
+    catch(e){falhas++;ultimoErro=e;}
+  }
+  if(voltaram.length)fin.undoRestore=voltaram;
+  if(!falhas){
+    fin.msg={ok:true,undoRestore:true,text:"Previsões restauradas: "+voltaram.length
+      +(voltaram.length===1?" item":" itens")+". As somas já foram recalculadas."};
+  }else if(voltaram.length){
+    fin.msg={ok:false,undoRestore:true,text:"Voltaram "+voltaram.length+" de "+lista.length
+      +" previsões; "+falhas+(falhas===1?" não voltou (":" não voltaram (")+((ultimoErro&&ultimoErro.message)||ultimoErro)
+      +"). As que voltaram já entraram nas somas."};
+  }else{
+    fin.msg={ok:false,text:"Não foi possível trazer as previsões de volta ("
+      +((ultimoErro&&ultimoErro.message)||ultimoErro)+"). Nada mudou."};
+  }
+  fin.saving=false;render(true);
+}
+async function finUndoRestorePrevisoes(){
+  if(!fin.undoRestore||!fin.undoRestore.length||fin.saving)return;
+  var ids=fin.undoRestore.slice();
+  fin.saving=true;
+  var removidas=[],falhas=0,ultimoErro=null;
+  for(var i=0;i<ids.length;i++){
+    try{await finSetAtivo(ids[i],false);removidas.push(ids[i]);}
+    catch(e){falhas++;ultimoErro=e;}
+  }
+  if(!falhas){
+    fin.undoRestore=null;
+    fin.msg={ok:true,text:"Restauração desfeita: "+removidas.length
+      +(removidas.length===1?" item removido":" itens removidos")+" de novo."};
+  }else{
+    fin.undoRestore=ids.filter(function(id){return removidas.indexOf(id)<0;});
+    fin.msg={ok:false,undoRestore:!!fin.undoRestore.length,
+      text:"Desfeito em parte: "+removidas.length+" de "+ids.length
+      +" removidas de novo; "+falhas+" continuam ativas ("
+      +((ultimoErro&&ultimoErro.message)||ultimoErro)+")."};
+  }
+  fin.saving=false;render(true);
+}
 function finToggleForm(){fin.formOpen=!fin.formOpen;render(true);}
 async function finCreateItem(dados){
   var descricao=String(dados.descricao||"").trim();
@@ -3324,8 +3396,13 @@ function finUnifiedTable(month){
   s+='<tr><td><b>Total de saídas do mês</b></td><td class="num"><b>'+finMoney(totPrev)+"</b></td>"
     +'<td class="num"><b>'+(totReal==null?"—":finMoney(totReal))+"</b></td>"
     +finDiffCell(totPrev,totReal)+"<td></td></tr></tbody></table></div>";
+  var removidas=finPrevisoesRemovidas(month);
   s+='<div style="margin:12px 0 6px"><button class="btn" onclick="finToggleForm()">'
-    +(fin.formOpen?"Fechar formulário":"＋ Incluir item")+"</button></div>";
+    +(fin.formOpen?"Fechar formulário":"＋ Incluir item")+"</button>"
+    +(removidas.length
+      ?' <button class="btn" onclick="finRestorePrevisoes()">Trazer previsões removidas ('
+        +removidas.length+")</button>":"")
+    +"</div>";
   if(fin.formOpen){
     s+='<div class="fin-form">'
       +'<label>Descrição<input id="finNovoDesc" value="'+esc(d.descricao||"")+'" placeholder="Ex.: Combustível"></label>'
@@ -3416,6 +3493,8 @@ function viewFinanceiro(){
       +'" style="margin-bottom:14px"><div>'+esc(fin.msg.text)
       +(fin.msg.undo&&fin.undo
         ?' <button class="btn" style="margin-left:10px" onclick="finUndoRemove()">Desfazer</button>':"")
+      +(fin.msg.undoRestore&&fin.undoRestore&&fin.undoRestore.length
+        ?' <button class="btn" style="margin-left:10px" onclick="finUndoRestorePrevisoes()">Desfazer</button>':"")
       +"</div></div>";
   s+='<div class="fin-ctl" role="group" aria-label="Período do financeiro">'
     +[["mes","Mês"],["trimestre","Trimestre"],["semestre","Semestre"],["ano","Ano"]]
