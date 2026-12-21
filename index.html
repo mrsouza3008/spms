@@ -196,6 +196,39 @@ html[data-theme="escuro"] .fin-pos,html[data-theme="midnight"] .fin-pos,html[dat
 .fin-track>i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--teal);opacity:.45}
 .fin-track>b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--orange);opacity:.9}
 .fin-meta-bar{height:12px}
+.fin-subtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.fin-signal{border-radius:14px;padding:14px 18px;margin:14px 0;font-size:16px;font-weight:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fin-signal small{font-weight:600;font-size:12.5px;opacity:.85}
+.fin-signal.neg{background:rgba(176,58,58,.14);border:1.5px solid var(--red);color:var(--red)}
+.fin-signal.pos{background:rgba(14,124,107,.14);border:1.5px solid var(--teal);color:var(--teal-d)}
+html[data-theme="escuro"] .fin-signal.pos,html[data-theme="midnight"] .fin-signal.pos,html[data-theme="navy"] .fin-signal.pos{color:var(--teal)}
+.fin-badge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px}
+.fin-badge.fixa{background:rgba(55,101,156,.16);color:#37659c;border:1px solid rgba(55,101,156,.45)}
+.fin-badge.variavel{background:rgba(184,98,27,.16);color:#b8621b;border:1px solid rgba(184,98,27,.5)}
+.fin-row-var td{background:rgba(184,98,27,.06)}
+.fin-row-var td:first-child{border-left:4px solid #b8621b}
+.fin-row-fixa td:first-child{border-left:4px solid #37659c}
+.fin-rm{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:13px;line-height:1}
+.fin-rm:hover{color:var(--red);border-color:var(--red)}
+.fin-form{display:grid;grid-template-columns:2fr 1fr 1fr 90px auto auto;gap:8px;align-items:end;margin:12px 0 4px}
+.fin-form label{display:grid;gap:4px;font-weight:600;font-size:12.5px}
+.fin-form input,.fin-form select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
+.fin-form .fin-check{display:flex;gap:6px;align-items:center;font-weight:600;font-size:12.5px;padding-bottom:9px}
+.fin-form .fin-check input{width:auto}
+.fin-cols{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;align-items:flex-start}
+.fin-col{flex:0 0 340px;max-width:88vw;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fin-col-head{width:100%;text-align:left;background:none;border:0;border-bottom:2px solid var(--line);padding:0 0 10px;margin-bottom:8px;cursor:pointer;color:var(--ink);font:inherit}
+.fin-col-head b{font-size:17px}
+.fin-col-head span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.fin-col table{width:100%;border-collapse:collapse;font-size:12.5px}
+.fin-col th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:right;padding:4px 2px}
+.fin-col th:first-child,.fin-col td:first-child{text-align:left}
+.fin-col td{padding:5px 2px;border-bottom:1px solid var(--line);vertical-align:top}
+.fin-col td.num{text-align:right;white-space:nowrap}
+.fin-col .fin-dia{color:var(--muted);white-space:nowrap;width:64px}
+.fin-col-foot{border-top:2px solid var(--line);margin-top:8px;padding-top:10px;display:grid;gap:6px;font-size:13.5px}
+.fin-col-foot .spread{display:flex;justify-content:space-between;gap:10px}
+@media(max-width:760px){.fin-form{grid-template-columns:1fr 1fr}.fin-col{flex-basis:300px}}
 @media(max-width:760px){.fin-in{width:96px}.fin-bar-row{grid-template-columns:104px 1fr 92px}.fin-table{font-size:12.5px}}
 /* ===== Cérebro: rede neural do G-Brain ===== */
 .brain-wrap{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(1100px 620px at 70% -10%,#123a5e 0%,#0a1a33 42%,#050b18 78%,#03060f 100%);border:1px solid #1d3a5f;box-shadow:0 18px 50px rgba(2,8,23,.55),inset 0 0 120px rgba(14,116,233,.12);height:min(76dvh,760px);min-height:480px}
@@ -2841,7 +2874,8 @@ function viewPendencias(){
    Definições: sobra antes das previstas = entradas - fixas - guardar;
    líquido = sobra antes das previstas - previstas variáveis. */
 var fin={loaded:false,loading:false,error:null,rows:[],mode:"mes",mes:null,
-  msg:null,saving:false,drafts:{}};
+  msg:null,saving:false,drafts:{},tab:"lancamentos",undo:null,
+  formOpen:false,formDraft:{}};
 function finMoney(v){
   if(v==null||isNaN(v))return "—";
   var neg=Number(v)<0;
@@ -2855,10 +2889,11 @@ function finParse(s){
   var v=parseFloat(t);
   return isNaN(v)?NaN:v;
 }
+function finAtivo(r){return r.ativo!==false;}
 function finMonths(){
   var seen={},out=[];
   fin.rows.forEach(function(r){
-    if(r.grupo==="entrada"&&!seen[r.ano_mes]){seen[r.ano_mes]=1;out.push(r.ano_mes);}
+    if(r.grupo==="entrada"&&finAtivo(r)&&!seen[r.ano_mes]){seen[r.ano_mes]=1;out.push(r.ano_mes);}
   });
   return out.sort();
 }
@@ -2890,7 +2925,7 @@ function finPeriodLabel(months){
 }
 function finInPeriod(months){
   var set={};months.forEach(function(m){set[m]=1;});
-  return fin.rows.filter(function(r){return set[r.ano_mes];});
+  return fin.rows.filter(function(r){return set[r.ano_mes]&&finAtivo(r);});
 }
 function finIsMetaAcumulo(r){
   return r.grupo==="meta"&&r.descricao!=="Meta total"&&r.descricao!=="Caixinha inicial";
@@ -2920,7 +2955,7 @@ async function loadFin(force){
   fin.loading=true;
   try{
     var res=await client.from("financeiro_lancamentos")
-      .select("id,ano_mes,grupo,categoria,descricao,valor_previsto,valor_real,editavel,ordem,observacao,atualizado_por,updated_at")
+      .select("id,ano_mes,grupo,categoria,descricao,valor_previsto,valor_real,editavel,ordem,observacao,dia,ativo,atualizado_por,updated_at")
       .order("ano_mes",{ascending:true}).order("ordem",{ascending:true});
     if(res.error)throw res.error;
     fin.rows=res.data||[];fin.loaded=true;fin.error=null;
@@ -3080,62 +3115,16 @@ function finChartCard(months,k){
     +(nota?'<div class="small muted">'+esc(nota)+"</div>":"")
     +finGroupedBars(items)+"</div>";
 }
-function finPecandoCard(months,k){
-  var rows=finInPeriod(months).filter(function(r){
-    return r.grupo==="prevista"||r.grupo==="fixa";});
-  var agg={};
-  rows.forEach(function(r){
-    if(!agg[r.categoria])agg[r.categoria]={categoria:r.categoria,previsto:0,real:null};
-    agg[r.categoria].previsto+=Number(r.valor_previsto||0);
-    if(r.valor_real!=null)
-      agg[r.categoria].real=(agg[r.categoria].real||0)+Number(r.valor_real);
-  });
-  var cats=Object.keys(agg).map(function(c){return agg[c];});
-  var acima=cats.filter(function(c){return c.real!=null&&c.real>c.previsto;})
-    .sort(function(a,b){return (b.real-b.previsto)-(a.real-a.previsto);});
-  var temReal=cats.some(function(c){return c.real!=null;});
-  var s='<div class="card" style="margin-top:14px"><h3>Onde está pecando</h3>';
-  var pctTeto=k.teto>0?(k.previstas/k.teto*100):null;
-  s+='<div class="spread" style="margin:8px 0 4px"><span class="small">Previstas somadas <b>'
-    +finMoney(k.previstas)+'</b> contra teto do período <b>'+finMoney(k.teto)+"</b></span>"
-    +'<span class="small '+(k.previstas>k.teto?"fin-neg":"fin-pos")+'">'
-    +(pctTeto==null?"":fmt(pctTeto)+"% do teto")+"</span></div>"
-    +'<div class="bar"><i style="width:'+Math.min(pctTeto||0,100)+'%;background:'
-    +(k.previstas>k.teto?"var(--red)":"var(--teal)")+'"></i></div>';
-  if(k.previstas>k.teto)
-    s+='<p class="small">As previstas passam do teto em <b class="fin-neg">'
-      +finMoney(k.previstas-k.teto)+"</b>: ajuste os valores previstos ou o teto.</p>";
-  if(acima.length){
-    s+='<div style="margin-top:8px">'+acima.map(function(c){
-      return '<div class="fin-bar-row"><span><b>'+esc(c.categoria)+"</b></span>"
-        +'<span class="small muted">previsto '+finMoney(c.previsto)
-        +" · real "+finMoney(c.real)+'</span><span class="fin-neg" style="text-align:right">+'
-        +finMoney(c.real-c.previsto)+"</span></div>";
-    }).join("")+"</div>";
-  }else if(temReal){
-    s+='<p class="small muted">Nenhuma categoria com real acima do previsto no período.</p>';
-  }else{
-    var top=cats.filter(function(c){return true;})
-      .sort(function(a,b){return b.previsto-a.previsto;}).slice(0,5);
-    s+='<p class="small muted">Sem valor real lançado no período ainda. Maiores previstas:</p>'
-      +top.map(function(c){
-        return '<div class="fin-bar-row"><span><b>'+esc(c.categoria)+"</b></span>"
-          +'<span class="small muted">previsto no período</span>'
-          +'<span style="text-align:right"><b>'+finMoney(c.previsto)+"</b></span></div>";
-      }).join("");
-  }
-  return s+"</div>";
-}
 function finMetasCard(months){
   var alvos=fin.rows.filter(function(r){
-    return r.grupo==="meta"&&r.descricao==="Meta total";});
+    return r.grupo==="meta"&&r.descricao==="Meta total"&&finAtivo(r);});
   if(!alvos.length)return "";
   var fim=months[months.length-1];
   var cores=["#0e7c6b","#6554b9","#b8621b","#37659c"];
   var s='<h2 class="fin-sec">Acúmulo das metas</h2><div class="grid g2">';
   alvos.forEach(function(alvo,i){
     var acum=sum(fin.rows.filter(function(r){
-      return r.grupo==="meta"&&r.categoria===alvo.categoria
+      return r.grupo==="meta"&&r.categoria===alvo.categoria&&finAtivo(r)
         &&r.descricao!=="Meta total"&&r.ano_mes<=fim;
     }),function(r){return Number(r.valor_real!=null?r.valor_real:r.valor_previsto||0);});
     var total=Number(alvo.valor_previsto||0);
@@ -3153,14 +3142,14 @@ function finMetasCard(months){
   s+="</div>";
   var todosMeses=[],seen={};
   fin.rows.forEach(function(r){
-    if(r.grupo==="meta"&&!seen[r.ano_mes]){seen[r.ano_mes]=1;todosMeses.push(r.ano_mes);}
+    if(r.grupo==="meta"&&finAtivo(r)&&!seen[r.ano_mes]){seen[r.ano_mes]=1;todosMeses.push(r.ano_mes);}
   });
   todosMeses.sort();
   var series=alvos.map(function(alvo,i){
     var acum=0;
     return {color:cores[i%cores.length],dots:true,pts:todosMeses.map(function(m){
       acum+=sum(fin.rows.filter(function(r){
-        return r.grupo==="meta"&&r.categoria===alvo.categoria
+        return r.grupo==="meta"&&r.categoria===alvo.categoria&&finAtivo(r)
           &&r.descricao!=="Meta total"&&r.ano_mes===m;
       }),function(r){return Number(r.valor_real!=null?r.valor_real:r.valor_previsto||0);});
       return {y:acum,tip:alvo.categoria+" · "+monthLabel(m)+": "+finMoney(acum)};
@@ -3176,6 +3165,201 @@ function finMetasCard(months){
       return '<span><i style="background:'+cores[i%cores.length]+'"></i>'
         +esc(alvo.categoria)+"</span>";}).join("")+"</div></div>";
   return s;
+}
+
+function finSetTab(tab){fin.tab=tab;render(true);}
+function finGoMes(mes){fin.mes=mes;fin.mode="mes";fin.tab="lancamentos";render(true);}
+function finSignal(k){
+  var neg=k.liquido<0;
+  return '<div class="fin-signal '+(neg?"neg":"pos")+'" role="status">'
+    +(neg?"⚠ Vai ficar negativo: faltam "+finMoney(-k.liquido)
+         :"✓ Ainda tem saldo: sobram "+finMoney(k.liquido))
+    +'<small>entradas do período − fixas − previstas − guardar (previsto)</small></div>';
+}
+async function finSetAtivo(id,ativo){
+  var res=await client.from("financeiro_lancamentos")
+    .update({ativo:ativo,atualizado_por:"marcelo"}).eq("id",id)
+    .select("id,ativo,updated_at");
+  if(res.error)throw res.error;
+  if(!res.data||!res.data.length)throw new Error("nenhuma linha atualizada (sessão ou permissão)");
+  fin.rows.forEach(function(r){
+    if(r.id===id){r.ativo=ativo;r.updated_at=res.data[0].updated_at;r.atualizado_por="marcelo";}
+  });
+}
+async function finRemove(id){
+  var row=null;
+  fin.rows.forEach(function(r){if(r.id===id)row=r;});
+  if(!row||fin.saving)return;
+  fin.saving=true;fin.msg=null;
+  try{
+    await finSetAtivo(id,false);
+    fin.undo={id:id,descricao:row.descricao};
+    fin.msg={ok:true,undo:true,text:"Item removido: "+row.descricao+". As somas já foram recalculadas."};
+  }catch(e){
+    fin.msg={ok:false,text:"Não foi possível remover ("+(e.message||e)+"). Nada mudou."};
+  }
+  fin.saving=false;render(true);
+}
+async function finUndoRemove(){
+  if(!fin.undo||fin.saving)return;
+  var id=fin.undo.id,descricao=fin.undo.descricao;
+  fin.saving=true;
+  try{
+    await finSetAtivo(id,true);
+    fin.undo=null;
+    fin.msg={ok:true,text:"Item restaurado: "+descricao+"."};
+  }catch(e){
+    fin.msg={ok:false,undo:true,text:"Não foi possível desfazer ("+(e.message||e)+")."};
+  }
+  fin.saving=false;render(true);
+}
+function finToggleForm(){fin.formOpen=!fin.formOpen;render(true);}
+async function finCreateItem(dados){
+  var descricao=String(dados.descricao||"").trim();
+  var valor=typeof dados.valor==="number"?dados.valor:finParse(dados.valor);
+  var grupo=dados.tipo==="fixa"?"fixa":"prevista";
+  var dia=dados.dia==null||dados.dia===""?null:parseInt(dados.dia,10);
+  fin.formDraft={descricao:descricao,valor:dados.valor,tipo:dados.tipo,
+    dia:dados.dia,repetir:!!dados.repetir};
+  if(!descricao||valor==null||isNaN(valor)||valor<0
+     ||(dia!=null&&(isNaN(dia)||dia<1||dia>31))){
+    fin.msg={ok:false,text:"Confira o item novo: descrição e valor são obrigatórios e o dia vai de 1 a 31. Nada foi salvo."};
+    render(true);return false;
+  }
+  var anchor=finAnchor(),monthsAll=finMonths();
+  var meses=dados.repetir
+    ?monthsAll.filter(function(m){return m>=anchor;})
+    :[anchor];
+  var owner=sessionUser?sessionUser.id:null;
+  if(!owner&&client.auth.getUser){
+    var u=await client.auth.getUser();
+    if(u&&u.data&&u.data.user)owner=u.data.user.id;
+  }
+  var ordemMax=0;
+  fin.rows.forEach(function(r){if(r.ordem>ordemMax)ordemMax=r.ordem;});
+  var payload=meses.map(function(m,i){
+    return {owner_id:owner,ano_mes:m,grupo:grupo,categoria:descricao,
+      descricao:descricao,valor_previsto:valor,valor_real:null,
+      editavel:true,ordem:ordemMax+1+i,dia:dia,ativo:true,
+      observacao:"Incluído na tela em "+monthLabel(anchor)+".",
+      atualizado_por:"marcelo"};
+  });
+  fin.saving=true;fin.msg=null;
+  try{
+    var res=await client.from("financeiro_lancamentos").insert(payload)
+      .select("id,ano_mes,grupo,categoria,descricao,valor_previsto,valor_real,editavel,ordem,observacao,dia,ativo,atualizado_por,updated_at");
+    if(res.error)throw res.error;
+    var novas=(res.data&&res.data.length)?res.data:payload;
+    novas.forEach(function(r){fin.rows.push(r);});
+    fin.formDraft={};fin.formOpen=false;
+    fin.msg={ok:true,text:"Item incluído: "+descricao+" em "+meses.length
+      +(meses.length===1?" mês.":" meses.")+" As somas já foram recalculadas."};
+    fin.saving=false;render(true);return true;
+  }catch(e){
+    fin.msg={ok:false,text:"Não foi possível incluir ("+(e.message||e)+"). O que você digitou foi preservado no formulário."};
+    fin.formOpen=true;
+    fin.saving=false;render(true);return false;
+  }
+}
+function finAddFromForm(){
+  var g=function(id){var el=document.querySelector(id);return el?el.value:"";};
+  var rep=document.querySelector("#finNovoRepetir");
+  finCreateItem({descricao:g("#finNovoDesc"),valor:g("#finNovoValor"),
+    tipo:g("#finNovoTipo"),dia:g("#finNovoDia"),
+    repetir:rep?!!rep.checked:false});
+}
+function finUnifiedTable(month){
+  var rows=finInPeriod([month]).filter(function(r){
+    return r.grupo==="fixa"||r.grupo==="prevista";})
+    .sort(function(a,b){return (a.ordem||0)-(b.ordem||0);});
+  var d=fin.formDraft||{};
+  var s='<h2 class="fin-sec">Itens do mês — fixas e variáveis</h2>'
+    +'<p class="small muted"><span class="fin-badge fixa">fixa</span> conta fixa ou compromisso datado · '
+    +'<span class="fin-badge variavel">variável</span> prevista ajustável. '
+    +'Remova com o ✕ (dá para desfazer) ou inclua um item novo abaixo.</p>'
+    +'<div class="card" style="padding:6px 16px"><div class="scroll-x">'
+    +'<table class="fin-table"><thead><tr><th>Item</th><th class="num">Previsto</th>'
+    +'<th class="num">Real</th><th class="num">Diferença</th><th></th></tr></thead><tbody>';
+  s+=rows.map(function(r){
+    var variavel=r.grupo==="prevista";
+    return '<tr class="'+(variavel?"fin-row-var":"fin-row-fixa")+'"><td><b>'+esc(r.descricao)+"</b>"
+      +'<span class="fin-badge '+(variavel?"variavel":"fixa")+'">'
+      +(variavel?"variável":"fixa")+"</span>"
+      +(r.dia?'<span class="fin-obs">dia '+r.dia+"</span>":"")
+      +(r.observacao?'<span class="fin-obs">'+esc(r.observacao)+"</span>":"")
+      +'</td><td class="num">'+finInput(r,"valor_previsto")+"</td>"
+      +'<td class="num">'+finInput(r,"valor_real")+"</td>"
+      +finDiffCell(r.valor_previsto,r.valor_real)
+      +'<td><button class="fin-rm" title="Remover item" aria-label="Remover '
+      +esc(r.descricao)+'" onclick="finRemove(\''+r.id+'\')">✕</button></td></tr>';
+  }).join("");
+  var totPrev=sum(rows,function(r){return Number(r.valor_previsto||0);});
+  var comReal=rows.filter(function(r){return r.valor_real!=null;});
+  var totReal=comReal.length?sum(comReal,function(r){return Number(r.valor_real);}):null;
+  s+='<tr><td><b>Total de saídas do mês</b></td><td class="num"><b>'+finMoney(totPrev)+"</b></td>"
+    +'<td class="num"><b>'+(totReal==null?"—":finMoney(totReal))+"</b></td>"
+    +finDiffCell(totPrev,totReal)+"<td></td></tr></tbody></table></div>";
+  s+='<div style="margin:12px 0 6px"><button class="btn" onclick="finToggleForm()">'
+    +(fin.formOpen?"Fechar formulário":"＋ Incluir item")+"</button></div>";
+  if(fin.formOpen){
+    s+='<div class="fin-form">'
+      +'<label>Descrição<input id="finNovoDesc" value="'+esc(d.descricao||"")+'" placeholder="Ex.: Combustível"></label>'
+      +'<label>Valor previsto<input id="finNovoValor" inputmode="decimal" value="'+esc(d.valor==null?"":d.valor)+'" placeholder="0,00"></label>'
+      +'<label>Tipo<select id="finNovoTipo">'
+      +'<option value="variavel"'+(d.tipo!=="fixa"?" selected":"")+'>Variável</option>'
+      +'<option value="fixa"'+(d.tipo==="fixa"?" selected":"")+'>Fixa</option></select></label>'
+      +'<label>Dia (opcional)<input id="finNovoDia" inputmode="numeric" value="'+esc(d.dia==null?"":d.dia)+'" placeholder="1–31"></label>'
+      +'<label class="fin-check"><input type="checkbox" id="finNovoRepetir"'
+      +(d.repetir?" checked":"")+'> repetir nos meses seguintes</label>'
+      +'<button class="btn btn-primary" onclick="finAddFromForm()">Incluir</button></div>';
+  }
+  return s+"</div>";
+}
+function finCartaoMes(month){
+  var rows=finInPeriod([month]);
+  var fatura=rows.filter(function(r){return r.categoria==="Fatura do cartão";});
+  if(fatura.length)
+    return {valor:sum(fatura,function(r){return Number(r.valor_previsto||0);}),
+      rotulo:"Fatura do cartão (já conta nas saídas)"};
+  var noCartao=rows.filter(function(r){
+    return r.grupo==="fixa"&&/cartão/i.test(r.observacao||"");});
+  return {valor:sum(noCartao,function(r){return Number(r.valor_previsto||0);}),
+    rotulo:"Cartão de Crédito (estimativa dos itens no cartão; informativo, fora do saldo final)"};
+}
+function finColumns(months){
+  var s='<div class="fin-cols" aria-label="Meses em colunas">';
+  months.forEach(function(m){
+    var k=finKpis([m]);
+    var rows=finInPeriod([m]).filter(function(r){
+      return r.grupo==="entrada"||r.grupo==="extra"||r.grupo==="fixa"
+        ||r.grupo==="prevista"||finIsMetaAcumulo(r);})
+      .sort(function(a,b){
+        var da=a.dia==null?99:a.dia,db=b.dia==null?99:b.dia;
+        if(da!==db)return da-db;
+        var ea=(a.grupo==="entrada"||a.grupo==="extra")?0:1;
+        var eb=(b.grupo==="entrada"||b.grupo==="extra")?0:1;
+        if(ea!==eb)return ea-eb;
+        return (a.ordem||0)-(b.ordem||0);});
+    var cartao=finCartaoMes(m);
+    s+='<div class="fin-col"><button class="fin-col-head" onclick="finGoMes(\''+m+'\')">'
+      +"<b>"+esc(monthLabel(m))+"</b><span>clique para abrir e editar o mês</span></button>"
+      +"<table><thead><tr><th>Dia</th><th>Descrição</th><th>Entrada</th><th>Saídas</th></tr></thead><tbody>"
+      +rows.map(function(r){
+        var entrada=r.grupo==="entrada"||r.grupo==="extra";
+        return '<tr><td class="fin-dia">'+(r.dia?"Dia "+r.dia:"ao longo do mês")+"</td>"
+          +"<td>"+esc(r.descricao)+"</td>"
+          +'<td class="num">'+(entrada?finMoney(r.valor_previsto):"")+"</td>"
+          +'<td class="num">'+(entrada?"":finMoney(r.valor_previsto))+"</td></tr>";
+      }).join("")
+      +"</tbody></table>"
+      +'<div class="fin-col-foot">'
+      +'<div class="spread"><span><b>Saldo Final</b></span><b class="'
+      +(k.liquido<0?"fin-neg":"fin-pos")+'">'+finMoney(k.liquido)+"</b></div>"
+      +'<div class="spread"><span class="small muted">'+esc(cartao.rotulo)+"</span>"
+      +"<span>"+finMoney(cartao.valor)+"</span></div>"
+      +"</div></div>";
+  });
+  return s+"</div>";
 }
 function viewFinanceiro(){
   if(!fin.loaded&&!fin.loading)loadFin();
@@ -3204,7 +3388,10 @@ function viewFinanceiro(){
   var s=head;
   if(fin.msg)
     s+='<div class="alert '+(fin.msg.ok?"alert-ok":"alert-bad")
-      +'" style="margin-bottom:14px"><div>'+esc(fin.msg.text)+"</div></div>";
+      +'" style="margin-bottom:14px"><div>'+esc(fin.msg.text)
+      +(fin.msg.undo&&fin.undo
+        ?' <button class="btn" style="margin-left:10px" onclick="finUndoRemove()">Desfazer</button>':"")
+      +"</div></div>";
   s+='<div class="fin-ctl" role="group" aria-label="Período do financeiro">'
     +[["mes","Mês"],["trimestre","Trimestre"],["semestre","Semestre"],["ano","Ano"]]
       .map(function(o){
@@ -3217,7 +3404,13 @@ function viewFinanceiro(){
       return '<option value="'+m+'"'+(m===finAnchor()?" selected":"")+">"
         +esc(monthLabel(m))+"</option>";}).join("")
     +"</select>"
-    +'<span class="period">'+esc(finPeriodLabel(months))+"</span></div>";
+    +'<span class="period">'+esc(finPeriodLabel(months))+"</span></div>"
+    +'<div class="fin-subtabs" role="group" aria-label="Seções do financeiro">'
+    +[["lancamentos","Lançamentos"],["metas","Metas"]].map(function(o){
+        return '<button class="pend-chip'+(fin.tab===o[0]?" on":"")
+          +'" aria-pressed="'+(fin.tab===o[0])+'" onclick="finSetTab(\''
+          +o[0]+"')\">"+o[1]+"</button>";}).join("")
+    +"</div>";
   s+='<div class="grid g4">'
     +kpi("Entradas previstas",finMoney(k.entradas),"salário + extras do período","#0e7c6b")
     +kpi("Fixas e compromissos",finMoney(k.fixas),"contas fixas e datadas previstas","#37659c")
@@ -3232,18 +3425,22 @@ function viewFinanceiro(){
       '<span class="'+(k.liquido<0?"fin-neg":"fin-pos")+'">'+finMoney(k.liquido)+"</span>",
       "entradas − fixas − previstas − guardar","#b03a3a")
     +"</div>";
-  s+=finPecandoCard(months,k);
+  s+=finSignal(k);
+  if(fin.tab==="metas"){
+    s+=finGroupTable(months,["meta"],"Metas — guardar");
+    s+=finMetasCard(months);
+    return s;
+  }
   s+=finChartCard(months,k);
-  if(months.length>1)
-    s+='<p class="small muted" style="margin-top:12px">Período com vários meses: '
-      +"os itens abaixo são a soma do período. Para ajustar um valor, volte para "
-      +"Mês e edite no mês certo.</p>";
-  s+=finGroupTable(months,["entrada","extra"],"Entradas");
-  s+=finGroupTable(months,["fixa"],"Fixas e compromissos");
-  s+=finGroupTable(months,["prevista"],"Previstas ajustáveis");
-  s+=finGroupTable(months,["meta"],"Metas — guardar");
-  s+=finGroupTable(months,["teto"],"Teto variável");
-  s+=finMetasCard(months);
+  if(months.length>1){
+    s+='<p class="small muted" style="margin-top:12px">Um bloco por mês, '
+      +"lado a lado (role para o lado). Clique no mês para abrir e editar.</p>";
+    s+=finColumns(months);
+  }else{
+    s+=finGroupTable(months,["entrada","extra"],"Entradas");
+    s+=finUnifiedTable(months[0]);
+    s+=finGroupTable(months,["teto"],"Teto variável");
+  }
   return s;
 }
 
