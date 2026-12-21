@@ -232,8 +232,66 @@ html[data-theme="escuro"] .fin-signal.pos,html[data-theme="midnight"] .fin-signa
 .fin-col .fin-dia{color:var(--muted);white-space:nowrap;width:64px}
 .fin-col-foot{border-top:2px solid var(--line);margin-top:8px;padding-top:10px;display:grid;gap:6px;font-size:13.5px}
 .fin-col-foot .spread{display:flex;justify-content:space-between;gap:10px}
-@media(max-width:760px){.fin-form{grid-template-columns:1fr 1fr}.fin-col{flex-basis:300px}}
-@media(max-width:760px){.fin-in{width:96px}.fin-bar-row{grid-template-columns:104px 1fr 92px}.fin-table{font-size:12.5px}}
+/* ===== Financeiro no celular (21/12/2026) =====
+   Causa do estouro: grade de KPIs sem minmax(0,...) + valor que nao quebra
+   forcavam 479px de conteudo num aparelho de 390px. */
+.fin-table-card{padding:6px 16px}
+.fin-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+@media(max-width:760px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  main{padding:16px 12px 96px;min-width:0}
+  .grid{gap:10px}
+  .grid>*{min-width:0}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g2,.g3{grid-template-columns:minmax(0,1fr)}
+  .card{padding:14px}
+  .kpi{padding:12px}
+  .kpi .lbl{font-size:11.5px}
+  .kpi .val{font-size:20px;white-space:nowrap}
+  .kpi .sub{font-size:11.5px}
+  .pagehead{gap:10px}
+  .pagehead p{font-size:13px}
+  .pend-head-actions{width:100%;justify-content:space-between}
+  .pend-head-actions .btn{min-height:42px}
+  input,select{font-size:16px}
+  .fin-ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .fin-ctl .pend-chip{min-height:44px;padding:10px 2px;font-size:13.5px;text-align:center}
+  .fin-ctl label{grid-column:1/3;align-self:center}
+  .fin-ctl select{grid-column:3/5;min-height:44px;min-width:0;width:100%}
+  .fin-ctl .period{grid-column:1/-1;text-align:center;padding:9px 12px}
+  .fin-subtabs .pend-chip{flex:1;min-height:44px;font-size:14px;text-align:center}
+  .fin-signal{font-size:15px;padding:12px 14px}
+  .fin-signal small{display:block}
+  .fin-table-card{padding:6px 12px}
+  .fin-table-card .scroll-x{overflow:visible}
+  .fin-table,.fin-table tbody{display:block;width:100%}
+  .fin-table thead{display:none}
+  .fin-table tr{display:block;position:relative;padding:10px 0;border-bottom:1px solid var(--line)}
+  .fin-table tr:last-child{border-bottom:0}
+  .fin-table td{display:block;border:0;padding:2px 0;min-width:0}
+  .fin-table td:first-child{padding-right:44px;overflow-wrap:anywhere}
+  .fin-table td.num{display:inline-block;width:32%;vertical-align:top;text-align:left;white-space:normal;padding:6px 6px 2px 0}
+  .fin-table td.num::before{content:attr(data-rotulo);display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .fin-table td.fin-rm-cell{position:absolute;top:8px;right:0;padding:0}
+  .fin-rm{width:38px;height:38px;font-size:15px}
+  .fin-in{width:100%;max-width:132px;padding:9px 8px;font-size:16px}
+  .fin-obs{max-width:none}
+  .fin-actions .btn{flex:1 1 150px;min-height:46px;justify-content:center;text-align:center;white-space:normal}
+  .fin-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fin-form input,.fin-form select{min-height:44px;min-width:0}
+  .fin-form .fin-check{grid-column:1/-1;padding-bottom:0}
+  .fin-form .btn{min-height:46px;justify-content:center}
+  .fin-cols{margin:0 -12px;padding:4px 12px 14px;scroll-snap-type:x mandatory}
+  .fin-col{flex:0 0 85vw;max-width:85vw;scroll-snap-align:start;padding:14px}
+  .fin-col .fin-dia{width:auto}
+  .fin-col td{overflow-wrap:anywhere}
+  .fin-col td.num{overflow-wrap:normal}
+  .fin-bar-row{grid-template-columns:92px minmax(0,1fr) 84px;font-size:12px}
+  .fin-totalizador{padding:10px 14px}
+  .fin-totalizador table{font-size:14px}
+  .fin-totalizador tr.fin-tot-result td{font-size:16px}
+  .bottombar button{font-size:8.5px;letter-spacing:-.02em;padding:8px 0 6px;min-width:0;white-space:nowrap}
+}
 /* ===== Cérebro: rede neural do G-Brain ===== */
 .brain-wrap{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(1100px 620px at 70% -10%,#123a5e 0%,#0a1a33 42%,#050b18 78%,#03060f 100%);border:1px solid #1d3a5f;box-shadow:0 18px 50px rgba(2,8,23,.55),inset 0 0 120px rgba(14,116,233,.12);height:min(76dvh,760px);min-height:480px}
 .brain-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -3015,10 +3073,10 @@ function finInput(r,campo){
     +' onchange="finSave(\''+r.id+"','"+campo+"',this)\""+(fin.saving?" disabled":"")+">";
 }
 function finDiffCell(previsto,real){
-  if(real==null)return '<td class="num muted">—</td>';
+  if(real==null)return '<td class="num muted" data-rotulo="Diferença">—</td>';
   var d=Number(real)-Number(previsto);
   var cls=d>0?"fin-neg":(d<0?"fin-pos":"muted");
-  return '<td class="num '+cls+'">'+(d>0?"+":"")+finMoney(d)+"</td>";
+  return '<td class="num '+cls+'" data-rotulo="Diferença">'+(d>0?"+":"")+finMoney(d)+"</td>";
 }
 function finGroupTable(months,grupos,titulo){
   var rows=finInPeriod(months).filter(function(r){return grupos.indexOf(r.grupo)>=0;});
@@ -3035,8 +3093,8 @@ function finGroupTable(months,grupos,titulo){
       return "<tr><td><b>"+esc(desc)+"</b>"
         +(cat&&cat!==desc?'<span class="fin-obs">'+esc(cat)+"</span>":"")
         +(obs?'<span class="fin-obs">'+esc(obs)+"</span>":"")
-        +'</td><td class="num">'+finInput(r,"valor_previsto")+"</td>"
-        +'<td class="num">'+finInput(r,"valor_real")+"</td>"
+        +'</td><td class="num" data-rotulo="Previsto">'+finInput(r,"valor_previsto")+"</td>"
+        +'<td class="num" data-rotulo="Real">'+finInput(r,"valor_real")+"</td>"
         +finDiffCell(r.valor_previsto,r.valor_real)+"</tr>";
     }).join("");
   }else{
@@ -3053,20 +3111,20 @@ function finGroupTable(months,grupos,titulo){
       var descA=grupos.indexOf("teto")>=0?"Teto das Variáveis":a.descricao;
       return "<tr><td><b>"+esc(descA)+"</b>"
         +(a.categoria!==a.descricao&&grupos.indexOf("teto")<0?'<span class="fin-obs">'+esc(a.categoria)+"</span>":"")
-        +'</td><td class="num">'+finMoney(a.previsto)+"</td>"
-        +'<td class="num">'+(a.real==null?"—":finMoney(a.real))+"</td>"
+        +'</td><td class="num" data-rotulo="Previsto">'+finMoney(a.previsto)+"</td>"
+        +'<td class="num" data-rotulo="Real">'+(a.real==null?"—":finMoney(a.real))+"</td>"
         +finDiffCell(a.previsto,a.real)+"</tr>";
     }).join("");
   }
   var totPrev=sum(rows,function(r){return Number(r.valor_previsto||0);});
   var comReal=rows.filter(function(r){return r.valor_real!=null;});
   var totReal=comReal.length?sum(comReal,function(r){return Number(r.valor_real);}):null;
-  return '<h2 class="fin-sec">'+esc(titulo)+'</h2><div class="card" style="padding:6px 16px">'
+  return '<h2 class="fin-sec">'+esc(titulo)+'</h2><div class="card fin-table-card">'
     +'<div class="scroll-x"><table class="fin-table"><thead><tr><th>Item</th>'
     +'<th class="num">Previsto</th><th class="num">Real</th><th class="num">Diferença</th></tr></thead>'
     +"<tbody>"+body
-    +'<tr><td><b>Total do período</b></td><td class="num"><b>'+finMoney(totPrev)+"</b></td>"
-    +'<td class="num"><b>'+(totReal==null?"—":finMoney(totReal))+"</b></td>"
+    +'<tr><td><b>Total do período</b></td><td class="num" data-rotulo="Previsto"><b>'+finMoney(totPrev)+"</b></td>"
+    +'<td class="num" data-rotulo="Real"><b>'+(totReal==null?"—":finMoney(totReal))+"</b></td>"
     +finDiffCell(totPrev,totReal)+"</tr></tbody></table></div></div>";
 }
 function finGroupedBars(items){
@@ -3374,7 +3432,7 @@ function finUnifiedTable(month){
     +'<p class="small muted"><span class="fin-badge fixa">fixa</span> conta fixa ou compromisso datado · '
     +'<span class="fin-badge variavel">variável</span> prevista ajustável. '
     +'Remova com o ✕ (dá para desfazer) ou inclua um item novo abaixo.</p>'
-    +'<div class="card" style="padding:6px 16px"><div class="scroll-x">'
+    +'<div class="card fin-table-card"><div class="scroll-x">'
     +'<table class="fin-table"><thead><tr><th>Item</th><th class="num">Previsto</th>'
     +'<th class="num">Real</th><th class="num">Diferença</th><th></th></tr></thead><tbody>';
   s+=rows.map(function(r){
@@ -3384,20 +3442,20 @@ function finUnifiedTable(month){
       +(variavel?"variável":"fixa")+"</span>"
       +(r.dia?'<span class="fin-obs">dia '+r.dia+"</span>":"")
       +(r.observacao?'<span class="fin-obs">'+esc(r.observacao)+"</span>":"")
-      +'</td><td class="num">'+finInput(r,"valor_previsto")+"</td>"
-      +'<td class="num">'+finInput(r,"valor_real")+"</td>"
+      +'</td><td class="num" data-rotulo="Previsto">'+finInput(r,"valor_previsto")+"</td>"
+      +'<td class="num" data-rotulo="Real">'+finInput(r,"valor_real")+"</td>"
       +finDiffCell(r.valor_previsto,r.valor_real)
-      +'<td><button class="fin-rm" title="Remover item" aria-label="Remover '
+      +'<td class="fin-rm-cell"><button class="fin-rm" title="Remover item" aria-label="Remover '
       +esc(r.descricao)+'" onclick="finRemove(\''+r.id+'\')">✕</button></td></tr>';
   }).join("");
   var totPrev=sum(rows,function(r){return Number(r.valor_previsto||0);});
   var comReal=rows.filter(function(r){return r.valor_real!=null;});
   var totReal=comReal.length?sum(comReal,function(r){return Number(r.valor_real);}):null;
-  s+='<tr><td><b>Total de saídas do mês</b></td><td class="num"><b>'+finMoney(totPrev)+"</b></td>"
-    +'<td class="num"><b>'+(totReal==null?"—":finMoney(totReal))+"</b></td>"
+  s+='<tr><td><b>Total de saídas do mês</b></td><td class="num" data-rotulo="Previsto"><b>'+finMoney(totPrev)+"</b></td>"
+    +'<td class="num" data-rotulo="Real"><b>'+(totReal==null?"—":finMoney(totReal))+"</b></td>"
     +finDiffCell(totPrev,totReal)+"<td></td></tr></tbody></table></div>";
   var removidas=finPrevisoesRemovidas(month);
-  s+='<div style="margin:12px 0 6px"><button class="btn" onclick="finToggleForm()">'
+  s+='<div class="fin-actions"><button class="btn" onclick="finToggleForm()">'
     +(fin.formOpen?"Fechar formulário":"＋ Incluir item")+"</button>"
     +(removidas.length
       ?' <button class="btn" onclick="finRestorePrevisoes()">Trazer previsões removidas ('
