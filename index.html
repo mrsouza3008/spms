@@ -214,6 +214,27 @@ html[data-theme="escuro"] .fin-signal.pos,html[data-theme="midnight"] .fin-signa
 .fin-row-fixa td:first-child{border-left:4px solid #37659c}
 .fin-rm{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:13px;line-height:1}
 .fin-rm:hover{color:var(--red);border-color:var(--red)}
+.fin-rm-cell{white-space:nowrap;text-align:right}
+.fin-edit{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;height:28px;padding:0 10px;cursor:pointer;font-size:12.5px;font-weight:600;margin-right:6px}
+.fin-edit:hover{color:var(--teal-d);border-color:var(--teal)}
+.fin-modal-back{position:fixed;inset:0;background:rgba(10,18,28,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:12px}
+.fin-modal{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow-y:auto;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.fin-modal h3{margin:0 0 4px;font-size:18px}
+.fin-modal .fin-edit-sub{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.fin-edit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fin-edit-grid label{display:grid;gap:4px;font-weight:600;font-size:12.5px;min-width:0}
+.fin-edit-grid label.fin-edit-wide{grid-column:1/-1}
+.fin-edit-grid input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;min-height:44px}
+.fin-tipo{display:flex;gap:8px}
+.fin-tipo .pend-chip{flex:1;min-height:44px;text-align:center}
+.fin-edit-resumo{font-size:13.5px;font-weight:700;margin:12px 0 0}
+.fin-edit-resumo:empty{display:none}
+.fin-edit-check{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:13px;margin:14px 0 0;cursor:pointer}
+.fin-edit-check input{width:20px;height:20px;flex:0 0 auto;margin-top:1px}
+.fin-edit-check small{display:block;font-weight:500;color:var(--muted);margin-top:2px}
+.fin-edit-erro{background:rgba(176,58,58,.12);border:1.5px solid var(--red);color:var(--red);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:600;margin:14px 0 0}
+.fin-edit-acoes{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.fin-edit-acoes .btn{min-height:46px;padding:10px 20px}
 .fin-form{display:grid;grid-template-columns:2fr 1fr 1fr 90px auto auto;gap:8px;align-items:end;margin:12px 0 4px}
 .fin-form label{display:grid;gap:4px;font-weight:600;font-size:12.5px}
 .fin-form input,.fin-form select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
@@ -269,11 +290,15 @@ html[data-theme="escuro"] .fin-signal.pos,html[data-theme="midnight"] .fin-signa
   .fin-table tr{display:block;position:relative;padding:10px 0;border-bottom:1px solid var(--line)}
   .fin-table tr:last-child{border-bottom:0}
   .fin-table td{display:block;border:0;padding:2px 0;min-width:0}
-  .fin-table td:first-child{padding-right:44px;overflow-wrap:anywhere}
+  .fin-table td:first-child{padding-right:118px;overflow-wrap:anywhere}
+  .fin-table td.fin-rm-cell{display:flex;gap:6px}
+  .fin-edit{height:44px;padding:0 12px;font-size:13px;margin-right:0}
+  .fin-modal{padding:16px 14px}
+  .fin-edit-acoes .btn{flex:1;justify-content:center}
   .fin-table td.num{display:inline-block;width:32%;vertical-align:top;text-align:left;white-space:normal;padding:6px 6px 2px 0}
   .fin-table td.num::before{content:attr(data-rotulo);display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
   .fin-table td.fin-rm-cell{position:absolute;top:8px;right:0;padding:0}
-  .fin-rm{width:38px;height:38px;font-size:15px}
+  .fin-rm{width:44px;height:44px;font-size:15px}
   .fin-in{width:100%;max-width:132px;padding:9px 8px;font-size:16px}
   .fin-obs{max-width:none}
   .fin-actions .btn{flex:1 1 150px;min-height:46px;justify-content:center;text-align:center;white-space:normal}
@@ -2937,7 +2962,7 @@ function viewPendencias(){
    líquido = sobra antes das previstas - previstas variáveis. */
 var fin={loaded:false,loading:false,error:null,rows:[],mode:"mes",mes:null,
   msg:null,saving:false,drafts:{},tab:"lancamentos",undo:null,undoRestore:null,
-  formOpen:false,formDraft:{}};
+  formOpen:false,formDraft:{},edit:null};
 function finMoney(v){
   if(v==null||isNaN(v))return "—";
   var neg=Number(v)<0;
@@ -3017,7 +3042,7 @@ async function loadFin(force){
   fin.loading=true;
   try{
     var res=await client.from("financeiro_lancamentos")
-      .select("id,ano_mes,grupo,categoria,descricao,valor_previsto,valor_real,editavel,ordem,observacao,dia,ativo,atualizado_por,updated_at")
+      .select("id,owner_id,ano_mes,grupo,categoria,descricao,valor_previsto,valor_real,editavel,ordem,observacao,dia,ativo,parcela_atual,parcela_total,atualizado_por,updated_at")
       .order("ano_mes",{ascending:true}).order("ordem",{ascending:true});
     if(res.error)throw res.error;
     fin.rows=res.data||[];fin.loaded=true;fin.error=null;
@@ -3067,7 +3092,7 @@ function finInput(r,campo){
   var val=fin.drafts[chave]!=null?fin.drafts[chave]
     :(r[campo]==null?"":fmt(Number(r[campo]),2));
   var rotulo=campo==="valor_real"?"valor real":"valor previsto";
-  var descInput=r.grupo==="teto"?"Teto das Variáveis":r.descricao;
+  var descInput=r.grupo==="teto"?"Teto das Variáveis":finTitulo(r);
   return '<input class="fin-in'+(campo==="valor_real"?" real":"")+'" inputmode="decimal"'
     +' aria-label="'+rotulo+" de "+esc(descInput)+'" placeholder="—" value="'+esc(val)+'"'
     +' onchange="finSave(\''+r.id+"','"+campo+"',this)\""+(fin.saving?" disabled":"")+">";
@@ -3087,7 +3112,7 @@ function finGroupTable(months,grupos,titulo){
   if(single){
     body=rows.map(function(r){
       var ehTeto=r.grupo==="teto";
-      var desc=ehTeto?"Teto das Variáveis":r.descricao;
+      var desc=ehTeto?"Teto das Variáveis":finTitulo(r);
       var cat=ehTeto?null:r.categoria;
       var obs=ehTeto?"(variáveis somadas devem caber aqui)":r.observacao;
       return "<tr><td><b>"+esc(desc)+"</b>"
@@ -3100,8 +3125,8 @@ function finGroupTable(months,grupos,titulo){
   }else{
     var agg={},ordem=[];
     rows.forEach(function(r){
-      var k=r.categoria+"|"+r.descricao;
-      if(!agg[k]){agg[k]={categoria:r.categoria,descricao:r.descricao,
+      var k=r.categoria+"|"+finBaseTitulo(r);
+      if(!agg[k]){agg[k]={categoria:r.categoria,descricao:finBaseTitulo(r),
         previsto:0,real:null,obs:r.observacao};ordem.push(k);}
       agg[k].previsto+=Number(r.valor_previsto||0);
       if(r.valor_real!=null)agg[k].real=(agg[k].real||0)+Number(r.valor_real);
@@ -3259,6 +3284,244 @@ function finTotalizador(k){
     +(resultado<0?"fin-neg":"fin-pos")+'">= '+finMoney(resultado)+"</td></tr>"
     +"</tbody></table></div>";
 }
+/* ===== Editar item: titulo, tipo fixa/variavel e parcelas (22/12/2026) =====
+   A referencia estavel da serie e (id, categoria): renomear muda so a
+   descricao (titulo base). Parcela exibida = descricao + " parcela N/M"
+   quando parcela_total>1. Total 1 grava parcela_atual/total null. */
+function finBaseTitulo(r){
+  return String((r&&r.descricao)||"").replace(/\s+parcela\s+\d+\/\d+$/,"");
+}
+function finTitulo(r){
+  var base=finBaseTitulo(r);
+  var total=r?Number(r.parcela_total):0,atual=r?Number(r.parcela_atual):0;
+  if(total>1&&atual>=1&&atual<=total)
+    return base+" parcela "+atual+"/"+total;
+  /* linha legada pre-migracao: descricao ja traz o sufixo */
+  return String((r&&r.descricao)||base);
+}
+function finAddMes(mes,n){
+  var y=+mes.slice(0,4),m=+mes.slice(5,7)+n;
+  y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;
+  return y+"-"+pad(m);
+}
+function finOpenEdit(id){
+  var row=null;
+  fin.rows.forEach(function(r){if(r.id===id)row=r;});
+  if(!row||fin.saving)return;
+  var total=Number(row.parcela_total)>1?Number(row.parcela_total):1;
+  var atual=total>1&&Number(row.parcela_atual)>=1?Number(row.parcela_atual):1;
+  fin.edit={id:id,titulo:finBaseTitulo(row),
+    tipo:row.grupo==="fixa"?"fixa":"variavel",
+    valor:fmt(Number(row.valor_previsto||0),2),
+    total:String(total),atual:String(atual),
+    dia:row.dia==null?"":String(row.dia),
+    propagar:total>1,erro:null};
+  render(true);
+}
+function finCloseEdit(){fin.edit=null;render(true);}
+function finEditLerDom(){
+  if(!fin.edit)return;
+  var g=function(id){var el=document.querySelector(id);return el?el.value:null;};
+  var v;
+  if((v=g("#finEdTitulo"))!=null)fin.edit.titulo=v;
+  if((v=g("#finEdValor"))!=null)fin.edit.valor=v;
+  if((v=g("#finEdTotal"))!=null)fin.edit.total=v;
+  if((v=g("#finEdAtual"))!=null)fin.edit.atual=v;
+  if((v=g("#finEdDia"))!=null)fin.edit.dia=v;
+  var prop=document.querySelector("#finEdPropagar");
+  if(prop)fin.edit.propagar=!!prop.checked;
+}
+function finEditResumoTexto(d){
+  var total=parseInt(d.total,10),valor=finParse(d.valor);
+  if(!(total>1)||valor==null||isNaN(valor))return "";
+  return total+" parcelas de "+finMoney(valor)+" = "+finMoney(valor*total);
+}
+function finEditSync(){
+  finEditLerDom();
+  if(!fin.edit)return;
+  var total=parseInt(fin.edit.total,10);
+  var lbl=document.querySelector("#finEdValorLbl");
+  if(lbl)lbl.textContent=total>1?"Valor da parcela":"Valor previsto";
+  var res=document.querySelector("#finEdResumo");
+  if(res)res.textContent=finEditResumoTexto(fin.edit);
+  var prop=document.querySelector("#finEdPropagar");
+  if(prop){
+    if(total>1&&prop.disabled){prop.checked=true;fin.edit.propagar=true;}
+    prop.disabled=!(total>1);
+  }
+}
+function finEditTipo(tipo){
+  finEditLerDom();
+  if(fin.edit)fin.edit.tipo=tipo;
+  render(true);
+}
+function finEditModal(){
+  var d=fin.edit;
+  if(!d)return "";
+  var total=parseInt(d.total,10);
+  return '<div class="fin-modal-back" onclick="if(event.target===this)finCloseEdit()">'
+    +'<div class="fin-modal" role="dialog" aria-modal="true" aria-label="Editar item">'
+    +"<h3>Editar item</h3>"
+    +'<p class="fin-edit-sub">Renomear muda só o título: a referência do item '
+    +"(categoria e histórico) não se perde.</p>"
+    +'<div class="fin-edit-grid">'
+    +'<label class="fin-edit-wide">Título<input id="finEdTitulo" value="'
+    +esc(d.titulo)+'" oninput="finEditSync()"></label>'
+    +'<label class="fin-edit-wide">Tipo<span class="fin-tipo" role="group" aria-label="Tipo do item">'
+    +'<button type="button" class="pend-chip'+(d.tipo==="fixa"?" on":"")
+    +'" aria-pressed="'+(d.tipo==="fixa")+'" onclick="finEditTipo(\'fixa\')">Fixa</button>'
+    +'<button type="button" class="pend-chip'+(d.tipo!=="fixa"?" on":"")
+    +'" aria-pressed="'+(d.tipo!=="fixa")+'" onclick="finEditTipo(\'variavel\')">Variável</button>'
+    +"</span></label>"
+    +'<label><span id="finEdValorLbl">'+(total>1?"Valor da parcela":"Valor previsto")
+    +'</span><input id="finEdValor" inputmode="decimal" value="'+esc(d.valor)
+    +'" oninput="finEditSync()"></label>'
+    +'<label>Dia (opcional)<input id="finEdDia" inputmode="numeric" value="'
+    +esc(d.dia)+'" placeholder="1–31" oninput="finEditSync()"></label>'
+    +'<label>Total de parcelas<input id="finEdTotal" inputmode="numeric" value="'
+    +esc(d.total)+'" oninput="finEditSync()"></label>'
+    +'<label>Parcela deste mês<input id="finEdAtual" inputmode="numeric" value="'
+    +esc(d.atual)+'" oninput="finEditSync()"></label>'
+    +"</div>"
+    +'<p class="fin-edit-resumo" id="finEdResumo">'+esc(finEditResumoTexto(d))+"</p>"
+    +'<label class="fin-edit-check"><input type="checkbox" id="finEdPropagar"'
+    +(d.propagar?" checked":"")+(total>1?"":" disabled")
+    +' onchange="finEditSync()"><span>Aplicar às parcelas dos próximos meses'
+    +"<small>Título, tipo, valor e dia valem também para as parcelas "
+    +"seguintes da mesma série. Sem marcar, muda só este mês.</small></span></label>"
+    +(d.erro?'<div class="fin-edit-erro" role="alert">'+esc(d.erro)+"</div>":"")
+    +'<div class="fin-edit-acoes">'
+    +'<button class="btn" onclick="finCloseEdit()">Cancelar</button>'
+    +'<button class="btn btn-primary" onclick="finSaveEditFromForm()"'
+    +(fin.saving?" disabled":"")+">Salvar</button></div>"
+    +"</div></div>";
+}
+function finSaveEditFromForm(){
+  finEditLerDom();
+  if(fin.edit)finEditItem(fin.edit.id,fin.edit);
+}
+async function finEditUpdate(id,patch){
+  var res=await client.from("financeiro_lancamentos").update(patch)
+    .eq("id",id).select("id,updated_at");
+  if(res.error)throw res.error;
+  if(!res.data||!res.data.length)
+    throw new Error("nenhuma linha atualizada (sessão ou permissão)");
+  fin.rows.forEach(function(r){
+    if(r.id===id){Object.assign(r,patch);r.updated_at=res.data[0].updated_at;}
+  });
+}
+async function finEditItem(id,dados){
+  var row=null;
+  fin.rows.forEach(function(r){if(r.id===id)row=r;});
+  if(!row||fin.saving)return false;
+  var titulo=String(dados.titulo||"").trim()
+    .replace(/\s+parcela\s+\d+\/\d+$/,"");
+  var grupo=dados.tipo==="fixa"?"fixa":"prevista";
+  var valor=typeof dados.valor==="number"?dados.valor:finParse(dados.valor);
+  var total=parseInt(dados.total,10);
+  var atual=parseInt(dados.atual,10);
+  var dia=dados.dia==null||String(dados.dia).trim()===""
+    ?null:parseInt(dados.dia,10);
+  var propagar=!!dados.propagar&&total>1;
+  fin.edit={id:id,titulo:dados.titulo,tipo:dados.tipo,valor:dados.valor,
+    total:dados.total,atual:dados.atual,dia:dados.dia,
+    propagar:!!dados.propagar,erro:null};
+  function falhar(texto){
+    fin.edit.erro=texto;render(true);return false;
+  }
+  if(!titulo)return falhar("O título não pode ficar vazio. Nada foi salvo.");
+  if(valor==null||isNaN(valor)||valor<0)
+    return falhar("Valor inválido: digite um número maior ou igual a zero. Nada foi salvo.");
+  if(isNaN(total)||total<1)
+    return falhar("Total de parcelas inválido: use 1 para sem parcelamento. Nada foi salvo.");
+  if(isNaN(atual)||atual<1||atual>total)
+    return falhar("A parcela deste mês vai de 1 até o total ("+total+"). Nada foi salvo.");
+  if(dia!=null&&(isNaN(dia)||dia<1||dia>31))
+    return falhar("Dia inválido: deixe vazio ou use de 1 a 31. Nada foi salvo.");
+  var baseAntigo=finBaseTitulo(row),categoria=row.categoria;
+  var patchBase={descricao:titulo,grupo:grupo,valor_previsto:valor,
+    parcela_atual:total>1?atual:null,parcela_total:total>1?total:null,
+    dia:dia,atualizado_por:"marcelo"};
+  fin.saving=true;
+  try{
+    await finEditUpdate(id,patchBase);
+  }catch(e){
+    fin.saving=false;
+    return falhar("Não foi possível salvar ("+(e.message||e)
+      +"). O que você digitou foi preservado aqui.");
+  }
+  var criadas=0,atualizadas=0,desativadas=0,falhas=[];
+  if(propagar){
+    var owner=row.owner_id||(sessionUser?sessionUser.id:null);
+    if(!owner&&client.auth.getUser){
+      var u=await client.auth.getUser();
+      if(u&&u.data&&u.data.user)owner=u.data.user.id;
+    }
+    function daSerie(r){
+      return r.categoria===categoria
+        &&(r.grupo==="fixa"||r.grupo==="prevista")
+        &&(finBaseTitulo(r)===baseAntigo||finBaseTitulo(r)===titulo);
+    }
+    for(var k=atual+1;k<=total;k++){
+      var mesK=finAddMes(row.ano_mes,k-atual);
+      var cand=fin.rows.filter(function(r){
+        return r.ano_mes===mesK&&r.id!==id&&daSerie(r);});
+      cand.sort(function(a,b){
+        var pa=Number(a.parcela_atual)===k?0:1,pb=Number(b.parcela_atual)===k?0:1;
+        if(pa!==pb)return pa-pb;
+        return (finAtivo(a)?0:1)-(finAtivo(b)?0:1);});
+      var patchK=Object.assign({},patchBase,
+        {parcela_atual:k,parcela_total:total,ativo:true});
+      try{
+        if(cand.length){
+          await finEditUpdate(cand[0].id,patchK);atualizadas++;
+        }else{
+          var payload={owner_id:owner,ano_mes:mesK,grupo:grupo,
+            categoria:categoria,descricao:titulo,valor_previsto:valor,
+            valor_real:null,editavel:true,ordem:row.ordem||0,
+            observacao:row.observacao||null,dia:dia,ativo:true,
+            parcela_atual:k,parcela_total:total,atualizado_por:"marcelo"};
+          var res=await client.from("financeiro_lancamentos")
+            .insert([payload])
+            .select("id,owner_id,ano_mes,grupo,categoria,descricao,valor_previsto,valor_real,editavel,ordem,observacao,dia,ativo,parcela_atual,parcela_total,atualizado_por,updated_at");
+          if(res.error)throw res.error;
+          var nova=(res.data&&res.data.length)?res.data[0]:payload;
+          fin.rows.push(nova);criadas++;
+        }
+      }catch(e){falhas.push(mesK);}
+    }
+    /* parcelas da serie alem do fim novo: desativa (nunca meses anteriores) */
+    var mesFim=finAddMes(row.ano_mes,total-atual);
+    var sobras=fin.rows.filter(function(r){
+      return r.id!==id&&r.ano_mes>mesFim&&daSerie(r)
+        &&r.parcela_atual!=null&&finAtivo(r);});
+    for(var i=0;i<sobras.length;i++){
+      try{
+        await finEditUpdate(sobras[i].id,
+          {ativo:false,atualizado_por:"marcelo"});
+        desativadas++;
+      }catch(e){falhas.push(sobras[i].ano_mes);}
+    }
+  }
+  fin.saving=false;
+  if(falhas.length){
+    return falhar("Este mês foi salvo, mas falhou em: "+falhas.join(", ")
+      +". Criadas: "+criadas+", atualizadas: "+atualizadas
+      +", desativadas: "+desativadas+". Confira e salve de novo para completar.");
+  }
+  fin.edit=null;
+  var partes=[];
+  if(criadas)partes.push(criadas+(criadas===1?" parcela criada":" parcelas criadas"));
+  if(atualizadas)partes.push(atualizadas
+    +(atualizadas===1?" parcela atualizada":" parcelas atualizadas"));
+  if(desativadas)partes.push(desativadas
+    +(desativadas===1?" parcela antiga desativada":" parcelas antigas desativadas"));
+  fin.msg={ok:true,text:"Item salvo: "+finTitulo(row)+"."
+    +(partes.length?" Próximos meses: "+partes.join(", ")+".":"")
+    +" As somas já foram recalculadas."};
+  render(true);
+  return true;
+}
 async function finSetAtivo(id,ativo){
   var res=await client.from("financeiro_lancamentos")
     .update({ativo:ativo,atualizado_por:"marcelo"}).eq("id",id)
@@ -3276,8 +3539,8 @@ async function finRemove(id){
   fin.saving=true;fin.msg=null;
   try{
     await finSetAtivo(id,false);
-    fin.undo={id:id,descricao:row.descricao};
-    fin.msg={ok:true,undo:true,text:"Item removido: "+row.descricao+". As somas já foram recalculadas."};
+    fin.undo={id:id,descricao:finTitulo(row)};
+    fin.msg={ok:true,undo:true,text:"Item removido: "+finTitulo(row)+". As somas já foram recalculadas."};
   }catch(e){
     fin.msg={ok:false,text:"Não foi possível remover ("+(e.message||e)+"). Nada mudou."};
   }
@@ -3402,7 +3665,7 @@ async function finCreateItem(dados){
   fin.saving=true;fin.msg=null;
   try{
     var res=await client.from("financeiro_lancamentos").insert(payload)
-      .select("id,ano_mes,grupo,categoria,descricao,valor_previsto,valor_real,editavel,ordem,observacao,dia,ativo,atualizado_por,updated_at");
+      .select("id,owner_id,ano_mes,grupo,categoria,descricao,valor_previsto,valor_real,editavel,ordem,observacao,dia,ativo,parcela_atual,parcela_total,atualizado_por,updated_at");
     if(res.error)throw res.error;
     var novas=(res.data&&res.data.length)?res.data:payload;
     novas.forEach(function(r){fin.rows.push(r);});
@@ -3431,13 +3694,13 @@ function finUnifiedTable(month){
   var s='<h2 class="fin-sec">Itens do mês — fixas e variáveis</h2>'
     +'<p class="small muted"><span class="fin-badge fixa">fixa</span> conta fixa ou compromisso datado · '
     +'<span class="fin-badge variavel">variável</span> prevista ajustável. '
-    +'Remova com o ✕ (dá para desfazer) ou inclua um item novo abaixo.</p>'
+    +'Edite título, tipo e parcelas em Editar; remova com o ✕ (dá para desfazer) ou inclua um item novo abaixo.</p>'
     +'<div class="card fin-table-card"><div class="scroll-x">'
     +'<table class="fin-table"><thead><tr><th>Item</th><th class="num">Previsto</th>'
     +'<th class="num">Real</th><th class="num">Diferença</th><th></th></tr></thead><tbody>';
   s+=rows.map(function(r){
     var variavel=r.grupo==="prevista";
-    return '<tr class="'+(variavel?"fin-row-var":"fin-row-fixa")+'"><td><b>'+esc(r.descricao)+"</b>"
+    return '<tr class="'+(variavel?"fin-row-var":"fin-row-fixa")+'"><td><b>'+esc(finTitulo(r))+"</b>"
       +'<span class="fin-badge '+(variavel?"variavel":"fixa")+'">'
       +(variavel?"variável":"fixa")+"</span>"
       +(r.dia?'<span class="fin-obs">dia '+r.dia+"</span>":"")
@@ -3445,8 +3708,10 @@ function finUnifiedTable(month){
       +'</td><td class="num" data-rotulo="Previsto">'+finInput(r,"valor_previsto")+"</td>"
       +'<td class="num" data-rotulo="Real">'+finInput(r,"valor_real")+"</td>"
       +finDiffCell(r.valor_previsto,r.valor_real)
-      +'<td class="fin-rm-cell"><button class="fin-rm" title="Remover item" aria-label="Remover '
-      +esc(r.descricao)+'" onclick="finRemove(\''+r.id+'\')">✕</button></td></tr>';
+      +'<td class="fin-rm-cell"><button class="fin-edit" title="Editar item" aria-label="Editar '
+      +esc(finTitulo(r))+'" onclick="finOpenEdit(\''+r.id+'\')">Editar</button>'
+      +'<button class="fin-rm" title="Remover item" aria-label="Remover '
+      +esc(finTitulo(r))+'" onclick="finRemove(\''+r.id+'\')">✕</button></td></tr>';
   }).join("");
   var totPrev=sum(rows,function(r){return Number(r.valor_previsto||0);});
   var comReal=rows.filter(function(r){return r.valor_real!=null;});
@@ -3507,7 +3772,7 @@ function finColumns(months){
       +rows.map(function(r){
         var entrada=r.grupo==="entrada"||r.grupo==="extra";
         return '<tr><td class="fin-dia">'+(r.dia?"Dia "+r.dia:"ao longo do mês")+"</td>"
-          +"<td>"+esc(r.descricao)+"</td>"
+          +"<td>"+esc(finTitulo(r))+"</td>"
           +'<td class="num">'+(entrada?finMoney(r.valor_previsto):"")+"</td>"
           +'<td class="num">'+(entrada?"":finMoney(r.valor_previsto))+"</td></tr>";
       }).join("")
@@ -3604,6 +3869,7 @@ function viewFinanceiro(){
     s+=finGroupTable(months,["teto"],"Teto das Variáveis");
   }
   s+=finTotalizador(k);
+  s+=finEditModal();
   return s;
 }
 
