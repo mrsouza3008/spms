@@ -1207,8 +1207,8 @@ function exCarga(acts){
 function exProgresso(acts){
   /* O filtro de período manda: KPIs = período inteiro × período
      imediatamente anterior de mesma duração; gráfico = evolução dentro
-     do período × anterior, baldes alinhados por posição. Granularidade:
-     semana (até ~6 meses) · quinzena (até ~18 meses) · mês (até ~6 anos)
+     do período (só a linha atual). Granularidade:
+     semana (até ~18 meses) · mês (até ~6 anos)
      · ano (acima disso). Fim do período limitado a hoje (sem cauda de
      zeros no futuro). */
   var r0=periodRange(earliestOf(acts,actDate));
@@ -1232,15 +1232,13 @@ function exProgresso(acts){
   /* baldes do período */
   var gran,buckets=[];
   if(r.days<=183||r.days<=548){
-    var chunk=r.days<=183?7:14;
-    gran=chunk===7?{unit:"semana",title:"Evolução por semana"}
-                  :{unit:"quinzena",title:"Evolução por quinzena"};
+    var chunk=7;
+    gran={unit:"semana",title:"Evolução por semana"};
     var start=parseD(r.from);
     while(dstr(start)<=r.to){
       var end=addDays(start,chunk-1);if(dstr(end)>r.to)end=parseD(r.to);
       buckets.push({from:dstr(start),to:dstr(end),
-        xLabel:chunk===7?fmtDateShort(dstr(start))
-          :MONTHS_SHORT[start.getMonth()]+"/"+String(start.getFullYear()).slice(2)});
+        xLabel:fmtDateShort(dstr(start))});
       start=addDays(end,1);
     }
   }else if(r.days<=2190){
@@ -1255,28 +1253,18 @@ function exProgresso(acts){
         xLabel:String(y)});
     }
   }
-  /* baldes anteriores: mesma posição/duração, deslocados um período */
-  var prevBuckets=buckets.map(function(b){return {
-    from:dstr(addDays(parseD(b.from),-r.days)),
-    to:dstr(addDays(parseD(b.to),-r.days))};});
   function kmIn(b){return sum(rowsIn(b),actKm);}
-  var curKm=buckets.map(kmIn),prevKm=prevBuckets.map(kmIn);
+  var curKm=buckets.map(kmIn);
   function rangeTxt(b){return fmtDate(b.from)+"–"+fmtDate(b.to);}
-  /* gráfico em linhas estilo Strava: atual verde com área, anterior cinza */
+  /* gráfico em linhas estilo Strava: só o período atual, verde com área */
   var curPts=buckets.map(function(b,i){
     return {y:+curKm[i].toFixed(1),
-      tip:rangeTxt(b)+": "+fmt1(curKm[i])+" km"
-        +" · anterior ("+rangeTxt(prevBuckets[i])+"): "+fmt1(prevKm[i])+" km",
+      tip:rangeTxt(b)+": "+fmt1(curKm[i])+" km",
       onclick:"openBucket('"+b.from+"','"+b.to+"')"};});
-  var prevPts=prevBuckets.map(function(b,i){
-    return {y:+prevKm[i].toFixed(1),
-      tip:"Período anterior · "+rangeTxt(b)+": "+fmt1(prevKm[i])+" km"
-        +" · atual: "+fmt1(curKm[i])+" km"};});
   var step=Math.max(1,Math.ceil(buckets.length/12));
   var labels=buckets.map(function(b,i){
     return (i%step===0||i===buckets.length-1)?b.xLabel:"";});
   var svg=lineChart([
-      {pts:prevPts,color:"#9db4c0"},
       {pts:curPts,color:"#0e7c6b",area:true,dots:true}
     ],{labels:labels,min:0,h:230,yFmt:function(v){return fmt(v);},
        label:gran.title+" em linhas"});
@@ -1291,10 +1279,10 @@ function exProgresso(acts){
     +kpi("Atividades",fmt(cur.n),dTxt(delta(cur.n,prev.n),fmt(prev.n)),"#6554b9")
     +"</div>"
     +'<div class="card" style="margin-top:14px"><h3>'+gran.title+'</h3><div class="small muted">Distância (km) por '+gran.unit+" · "
-    +rangeTxt(r)+(capped?" (até hoje)":"")+" × "+rangeTxt(p)
+    +rangeTxt(r)+(capped?" (até hoje)":"")
     +" · toque num ponto para abrir as atividades</div>"
-    +svg+'<div class="legend"><span><i style="background:#0e7c6b"></i>Período atual</span><span><i style="background:#9db4c0"></i>Período anterior</span></div>'
-    +'<div class="note" style="margin-top:10px">O período anterior tem a mesma duração e termina na véspera do período selecionado; os baldes são alinhados por posição. Se o período inclui hoje, o último balde ainda está em andamento e é parcial; compare com esse cuidado.</div></div>';
+    +svg
+    +'<div class="note" style="margin-top:10px">Se o período inclui hoje, o último balde ainda está em andamento e é parcial; compare com esse cuidado.</div></div>';
 }
 function exAtividades(acts){
   var r=periodRange(earliestOf(acts,actDate));
