@@ -326,6 +326,14 @@ html[data-theme="escuro"] .fin-signal.pos,html[data-theme="midnight"] .fin-signa
 .brain-search{background:rgba(6,18,36,.72);border:1px solid rgba(96,165,250,.45);color:#e6f2ff;border-radius:999px;padding:8px 14px;font-size:13px;min-width:170px;backdrop-filter:blur(6px);outline:none}
 .brain-search::placeholder{color:#7ea6cf}
 .brain-search:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+.brain-results{position:absolute;top:58px;left:12px;z-index:5;width:min(430px,calc(100% - 24px));max-height:62%;overflow-y:auto;background:rgba(5,15,32,.96);border:1px solid rgba(96,165,250,.45);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.55);padding:6px;display:none}
+.brain-results.open{display:block}
+.brain-result{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:9px 11px;cursor:pointer;color:#e6f2ff}
+.brain-result:hover,.brain-result.sel{background:rgba(14,42,80,.75)}
+.brain-result b{font-size:13.5px}
+.brain-result .grp{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-left:7px}
+.brain-result .snip{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:#a9c6e4}
+.brain-results .none{padding:10px 12px;font-size:12.5px;color:#a9c6e4}
 .brain-chip{background:rgba(6,18,36,.72);border:1px solid rgba(96,165,250,.35);color:#bcd7f5;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
 .brain-chip:hover{border-color:#38bdf8;color:#fff}
 .brain-chip.on{background:linear-gradient(135deg,rgba(14,116,233,.85),rgba(13,148,136,.85));color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(56,189,248,.45)}
@@ -2314,8 +2322,9 @@ function viewCerebro(){
     +'<aside class="brain-tree" id="brainTree"><button class="bt-railbtn" id="brainTreeRailBtn" onclick="brainToggleTree()" aria-label="'+(treeOpen?"Recolher navegação":"Expandir navegação")+'" title="Navegação em árvore">'+(treeOpen?"«":"☰")+'</button><div class="bt-content" id="brainTreeContent">'+brainTreeHtml()+'</div></aside>'
     +'<div class="brain-stage" id="brainStage">'
     +'<canvas id="brainCanvas"></canvas>'
-    +'<div class="brain-hud"><button class="brain-chip brain-treebtn" onclick="brainToggleTree()" aria-label="Mostrar ou ocultar a árvore">☰ Árvore</button><input class="brain-search" id="brainSearch" type="search" placeholder="Buscar na rede…" value="'+esc(brain.query)+'" oninput="brainSearch(this.value)">'+chips
+    +'<div class="brain-hud"><button class="brain-chip brain-treebtn" onclick="brainToggleTree()" aria-label="Mostrar ou ocultar a árvore">☰ Árvore</button><input class="brain-search" id="brainSearch" type="search" placeholder="Pergunte ou busque… ex.: o que decidi sobre parcelar?" value="'+esc(brain.query)+'" oninput="brainSearch(this.value)" onkeydown="brainSearchKey(event)">'+chips
     +'<button class="brain-chip" onclick="brainResetCam()">Recentrar</button></div>'
+    +'<div class="brain-results" id="brainResults"></div>'
     +'<div class="brain-legend">'+legend+'</div>'
     +'<div class="brain-stats">'+brain.nodes.length+' nós · '+brain.edges.length+' conexões · '+facts+' fatos</div>'
     +'<aside class="brain-panel" id="brainPanel"></aside>'
@@ -2409,11 +2418,143 @@ function brainFitCam(){
 }
 function brainSetFilter(f){brain.filter=f;brain.fitted=false;render();}
 function brainResetCam(){brainFitCam();}
+/* Busca por significado (23/12/2026, pedido de Marcelo): roda 100% no
+   navegador sobre os dados já carregados após login — nada sai do aparelho.
+   Normaliza acentos, tira palavras vazias, reduz à raiz (parcelar/parcela/
+   parcelas viram a mesma coisa), expande sinônimos e ranqueia por TF-IDF
+   sobre título, resumo, fatos e corpo da página. A busca por título
+   continua como reserva: título que casa é selecionado como antes. */
+var BRAIN_STOP={a:1,o:1,e:1,de:1,da:1,do:1,das:1,dos:1,em:1,no:1,na:1,nos:1,nas:1,um:1,uma:1,uns:1,umas:1,que:1,qual:1,quais:1,como:1,quando:1,onde:1,quem:1,por:1,para:1,pra:1,com:1,sem:1,sobre:1,ao:1,aos:1,foi:1,era:1,ser:1,esta:1,estao:1,tem:1,ja:1,mais:1,muito:1,eu:1,ele:1,ela:1,isso:1,esse:1,essa:1,este:1,esta:1,meu:1,minha:1,seu:1,sua:1,decidi:1,decidiu:1,decidimos:1,decisao:1,decisoes:1,quero:1,saber:1,lembra:1,lembrar:1};
+var BRAIN_SYN=[
+ ["parcelar","parcela","prestacao","dividir","financiamento","ipva","iptu"],
+ ["editar","alterar","modificar","mudar","mexer","atualizar"],
+ ["regra","regras","combinado","aprovado","aprovacao"],
+ ["us","historia","backlog","task","tarefa","card"],
+ ["comprar","compra","preco","custo","pagar","pagamento","venda","vender","cliente"],
+ ["dinheiro","guardar","economizar","poupar","meta","orcamento","gasto","gastar","despesa"],
+ ["viagem","viajar","trilha","acampar","montanha","travessia"],
+ ["musica","cancao","toca","gerador"],
+ ["saude","tendao","dor","corrida","correr","treino","exercicio","peso"],
+ ["cachorro","cachorra","galgo","pet","veterinario"],
+ ["senha","login","acesso","conta","conectado","conexao"],
+ ["publicar","postar","instagram","reel","divulgar","divulgacao"],
+ ["mensagem","dm","recado","aviso","notificacao"],
+ ["trabalho","texs","suporte","bootis"],
+ ["memoria","cerebro","lembrar","fato","fatos"],
+ ["gratis","gratuito","cota","limite","plano"]];
+function brainNorm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function brainStem(w){
+  if(w.length<=3)return w;
+  w=w.replace(/(mente)$/,"");
+  w=w.replace(/(coes|cao|oes)$/,"c");
+  w=w.replace(/(ando|endo|indo|ado|ada|ados|adas|ido|ida)$/,"");
+  w=w.replace(/(ar|er|ir)$/,"");
+  w=w.replace(/(es|s)$/,"");
+  w=w.replace(/(a|o|e)$/,"");
+  return w.length>=3?w:w+"x";
+}
+function brainTokens(s){
+  return brainNorm(s).split(/[^a-z0-9]+/).filter(function(w){
+    return w.length>=2&&!BRAIN_STOP[w];}).map(brainStem);
+}
+function brainIndex(){
+  if(brain._idx)return brain._idx;
+  var df={},docs=brain.nodes.map(function(n){
+    var fields=[[n.title,6],[n.summary,3],
+      [(n.facts||[]).map(function(f){return f.claim;}).join(" "),2],
+      [n.body||"",1]];
+    var tf={};
+    fields.forEach(function(f){
+      brainTokens(f[0]).forEach(function(t){tf[t]=(tf[t]||0)+f[1];});});
+    Object.keys(tf).forEach(function(t){df[t]=(df[t]||0)+1;});
+    return {node:n,tf:tf};
+  });
+  brain._idx={docs:docs,df:df,N:Math.max(docs.length,1)};
+  return brain._idx;
+}
+function brainSnippet(n,stems){
+  var cands=[n.summary].concat((n.facts||[]).map(function(f){return f.claim;}));
+  var best="",bestScore=-1;
+  cands.forEach(function(c){
+    if(!c)return;
+    var toks={};brainTokens(c).forEach(function(t){toks[t]=1;});
+    var sc=0;stems.forEach(function(t){if(toks[t])sc++;});
+    if(sc>bestScore){bestScore=sc;best=c;}
+  });
+  if(bestScore<=0&&n.body){
+    var lines=String(n.body).split("\n"),bs=-1;
+    lines.forEach(function(ln){
+      var lt={};brainTokens(ln).forEach(function(t){lt[t]=1;});
+      var sc=0;stems.forEach(function(t){if(lt[t])sc++;});
+      var clean=ln.replace(/^[#>*\-\s]+/,"").replace(/\*\*/g,"")
+        .replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g,function(m,a,b){return b||a;}).trim();
+      if(sc>bs&&clean.length>25){bs=sc;best=clean;}
+    });
+  }
+  if(!best)best=n.summary||"";
+  return best.length>180?best.slice(0,177)+"…":best;
+}
+function brainSearchResults(q){
+  var qt=brainTokens(q);
+  if(!qt.length)return [];
+  var weights={};
+  qt.forEach(function(t){weights[t]=Math.max(weights[t]||0,1);});
+  BRAIN_SYN.forEach(function(group){
+    var gs=group.map(brainStem);
+    if(gs.some(function(t){return weights[t]===1;}))
+      gs.forEach(function(t){if(!weights[t])weights[t]=0.55;});
+  });
+  var idx=brainIndex(),stems=Object.keys(weights);
+  var res=[];
+  idx.docs.forEach(function(d){
+    if(!brainVisible(d.node))return;
+    var score=0,matched=0;
+    stems.forEach(function(t){
+      var tf=d.tf[t];if(!tf)return;
+      if(weights[t]===1)matched++;
+      var idf=Math.log(1+idx.N/(idx.df[t]||1));
+      score+=weights[t]*idf*(1+Math.log(tf));
+    });
+    if(brainNorm(d.node.title).indexOf(brainNorm(q).trim())>=0&&q.trim().length>=3)score+=8;
+    if(score>0)res.push({node:d.node,score:score,matched:matched,
+      snippet:brainSnippet(d.node,stems)});
+  });
+  res.sort(function(a,b){return b.score-a.score;});
+  return res.slice(0,6);
+}
 function brainSearch(q){
   brain.query=q;
-  var norm=function(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");};
-  var hit=brain.nodes.filter(function(n){return brainVisible(n)&&norm(n.title).indexOf(norm(q))>=0;})[0];
+  var box=$("#brainResults");
+  var hit=brain.nodes.filter(function(n){
+    return brainVisible(n)&&q&&brainNorm(n.title).indexOf(brainNorm(q))>=0;})[0];
   if(q&&hit)brainSelect(hit,true);
+  if(!box)return;
+  if(!q||!q.trim()){box.className="brain-results";box.innerHTML="";brain._results=[];return;}
+  var res=brainSearchResults(q);
+  brain._results=res;
+  if(!res.length){
+    box.innerHTML='<div class="none">Nada no cérebro casa com “'+esc(q)+'”. Tente outras palavras.</div>';
+  }else{
+    box.innerHTML=res.map(function(r,i){
+      var g=BRAIN_GROUPS[r.node.grp]||BRAIN_GROUPS.projetos;
+      return '<button class="brain-result'+(i===0?" sel":"")+'" onclick="brainSearchGo(\''+r.node.base+'\')">'
+        +'<b>'+esc(r.node.title)+'</b><span class="grp" style="color:'+g.color+'">'+g.label+'</span>'
+        +(r.snippet?'<span class="snip">'+esc(r.snippet)+'</span>':"")+'</button>';
+    }).join("");
+  }
+  box.className="brain-results open";
+}
+function brainSearchGo(base){
+  var box=$("#brainResults");
+  if(box){box.className="brain-results";box.innerHTML="";}
+  brainGoTo(base);
+}
+function brainSearchKey(ev){
+  if(ev.key==="Enter"&&brain._results&&brain._results.length){
+    ev.preventDefault();brainSearchGo(brain._results[0].node.base);
+  }else if(ev.key==="Escape"){
+    ev.target.value="";brainSearch("");
+  }
 }
 function brainSelect(n,center){
   brain.selected=n;
