@@ -464,7 +464,8 @@ var state={view:"inicio",sub:{uso:"consumo",ex:"geral",saude:"geral",ferr:"catal
   recMode:"trechos",recSel:null,metaKm:+(localStorage.getItem("spms-meta-km")||750),
   progType:"run",cargaType:"all",saudeYear:null,sonoYear:null,corYear:null,
   covYear:null,ferrFilter:"todas",compCat:"imagem",cenario:null,analise:"sono-pace",
-  period:{mode:"last12",year:null,month:null,from:null,to:null}};
+  period:{mode:"last12",year:null,month:null,from:null,to:null},
+  periodProg:{mode:"last3",year:null,month:null,from:null,to:null}};
 /* padrão ao abrir: último ano inteiro; a escolha vale pela sessão */
 var FAVS=[]; try{FAVS=JSON.parse(localStorage.getItem("spms-favs")||'["chatgpt","gemini","muse"]');}catch(e){}
 
@@ -498,16 +499,17 @@ function kpi(lbl,val,sub,color){return '<div class="card kpi"><div class="lbl">'
 function emptyState(msg){return '<div class="empty">'+esc(msg)+"</div>";}
 
 /* ================= filtro de período (Exercícios e Saúde) =================
-   Um único período compartilhado pelas duas áreas. Padrão: último ano
-   inteiro = últimos 12 meses até hoje. Modos: last12 | year | month |
-   custom | all. Período anterior = janela imediatamente anterior de
-   mesma duração. */
+   Período compartilhado pelas duas áreas, padrão Último ano (últimos
+   12 meses até hoje) — exceto Exercícios > Progresso, que tem período
+   próprio (state.periodProg) com padrão Últimos 3 meses (23/12/2026).
+   Modos: last3 | last12 | year | month | custom | all. Período
+   anterior = janela imediatamente anterior de mesma duração. */
 var MONTHS_FULL=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 var MONTHS_SHORT=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 function monthLabel(ym){return MONTHS_FULL[+ym.slice(5,7)-1]+"/"+ym.slice(0,4);}
 function monthShort(ym){return MONTHS_SHORT[+ym.slice(5,7)-1]+"/"+ym.slice(0,4);}
-function periodRange(earliest){
-  var per=state.period,today=new Date(),to=dstr(today),from,label;
+function periodRange(earliest,perOverride){
+  var per=perOverride||state.period,today=new Date(),to=dstr(today),from,label;
   if(per.mode==="year"&&per.year){
     from=per.year+"-01-01";to=per.year+"-12-31";label=String(per.year);
   }else if(per.mode==="month"&&per.month){
@@ -518,6 +520,10 @@ function periodRange(earliest){
     label=fmtDate(from)+"–"+fmtDate(to);
   }else if(per.mode==="all"){
     from=earliest||"1900-01-01";label="Todo o histórico";
+  }else if(per.mode==="last3"){ /* últimos 3 meses até hoje */
+    var start3=new Date(today.getFullYear(),today.getMonth()-3,today.getDate()+1);
+    from=dstr(start3);
+    label="Últimos 3 meses · "+fmtDate(from)+"–"+fmtDate(to);
   }else{ /* last12: últimos 12 meses até hoje */
     var start=new Date(today.getFullYear()-1,today.getMonth(),today.getDate()+1);
     from=dstr(start);
@@ -561,38 +567,40 @@ function timeBuckets(r){
   return out;
 }
 function savePeriod(){/* estado da sessão; ao reabrir volta ao último ano */}
-function setPeriodMode(mode){
-  var per=state.period;per.mode=mode;var today=new Date();
+function setPeriodMode(mode,ctx){
+  var per=ctx==="prog"?state.periodProg:state.period;per.mode=mode;var today=new Date();
   if(mode==="year"&&!per.year)per.year=today.getFullYear();
   if(mode==="month"&&!per.month)per.month=dstr(today).slice(0,7);
   if(mode==="custom"&&(!per.from||!per.to)){
     per.to=dstr(today);per.from=dstr(addDays(today,-89));}
   savePeriod();render();
 }
-function setPeriodField(field,value){
-  if(field==="year")state.period.year=+value;
-  else state.period[field]=value;
+function setPeriodField(field,value,ctx){
+  var per=ctx==="prog"?state.periodProg:state.period;
+  if(field==="year")per.year=+value;
+  else per[field]=value;
   savePeriod();render();
 }
-function periodControl(years){
-  var per=state.period;
-  var modes=[["last12","Último ano"],["year","Ano específico"],["month","Mês específico"],
+function periodControl(years,ctx){
+  var per=ctx==="prog"?state.periodProg:state.period;
+  var modes=[["last3","Últimos 3 meses"],["last12","Último ano"],["year","Ano específico"],["month","Mês específico"],
     ["custom","Período personalizado"],["all","Todo o histórico"]];
+  var c=ctx?",'"+ctx+"'":"";
   var html='<div class="period-ctl" role="group" aria-label="Filtro de período">'
-    +'<select onchange="setPeriodMode(this.value)" aria-label="Tipo de período">'
+    +'<select onchange="setPeriodMode(this.value'+c+')" aria-label="Tipo de período">'
     +modes.map(function(m){return '<option value="'+m[0]+'"'+(per.mode===m[0]?" selected":"")+">"+m[1]+"</option>";}).join("")
     +"</select>";
   if(per.mode==="year"){
-    html+='<select onchange="setPeriodField(\'year\',this.value)" aria-label="Ano">'
+    html+='<select onchange="setPeriodField(\'year\',this.value'+c+')" aria-label="Ano">'
       +years.slice().reverse().map(function(y){
         return '<option value="'+y+'"'+(y===per.year?" selected":"")+">"+y+"</option>";}).join("")
       +"</select>";
   }else if(per.mode==="month"){
-    html+='<input type="month" value="'+(per.month||"")+'" onchange="setPeriodField(\'month\',this.value)" aria-label="Mês">';
+    html+='<input type="month" value="'+(per.month||"")+'" onchange="setPeriodField(\'month\',this.value'+c+')" aria-label="Mês">';
   }else if(per.mode==="custom"){
-    html+='<input type="date" value="'+(per.from||"")+'" onchange="setPeriodField(\'from\',this.value)" aria-label="Data inicial">'
+    html+='<input type="date" value="'+(per.from||"")+'" onchange="setPeriodField(\'from\',this.value'+c+')" aria-label="Data inicial">'
       +'<span class="period-lbl">até</span>'
-      +'<input type="date" value="'+(per.to||"")+'" onchange="setPeriodField(\'to\',this.value)" aria-label="Data final">';
+      +'<input type="date" value="'+(per.to||"")+'" onchange="setPeriodField(\'to\',this.value'+c+')" aria-label="Data final">';
   }
   return html+"</div>";
 }
@@ -943,7 +951,7 @@ function viewEx(){
     carga:["Carga semanal","Volume por semana · segunda a domingo"],progresso:["Progresso","Veja a evolução por modalidade no período selecionado."],
     atividades:["Atividades","Histórico detalhado · lista, mês ou semana"]};
   var t=titles[state.sub.ex];
-  var html=pageHead("Exercícios / "+t[0],t[0],t[1]+" · "+exUpdFor(state.sub.ex),periodControl(years))+tabsHtml("ex",subs);
+  var html=pageHead("Exercícios / "+t[0],t[0],t[1]+" · "+exUpdFor(state.sub.ex),periodControl(years,state.sub.ex==="progresso"?"prog":null))+tabsHtml("ex",subs);
   var fn={geral:exGeral,calendario:exCalendario,recordes:exRecordes,metas:exMetas,carga:exCarga,progresso:exProgresso,atividades:exAtividades}[state.sub.ex];
   return html+fn(acts);
 }
@@ -1211,7 +1219,7 @@ function exProgresso(acts){
      semana (até ~18 meses) · mês (até ~6 anos)
      · ano (acima disso). Fim do período limitado a hoje (sem cauda de
      zeros no futuro). */
-  var r0=periodRange(earliestOf(acts,actDate));
+  var r0=periodRange(earliestOf(acts,actDate),state.periodProg);
   var today=dstr(new Date());
   var capped=r0.to>today;
   var r={from:r0.from,to:capped?today:r0.to,label:r0.label,mode:r0.mode};
