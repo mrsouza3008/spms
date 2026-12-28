@@ -253,6 +253,42 @@ html[data-theme="escuro"] .fin-signal.pos,html[data-theme="midnight"] .fin-signa
 .fin-col .fin-dia{color:var(--muted);white-space:nowrap;width:64px}
 .fin-col-foot{border-top:2px solid var(--line);margin-top:8px;padding-top:10px;display:grid;gap:6px;font-size:13.5px}
 .fin-col-foot .spread{display:flex;justify-content:space-between;gap:10px}
+/* ===== Financeiro: painel Media 3 meses (28/12/2026) ===== */
+.fin-cols-wrap{display:flex;gap:14px;align-items:flex-start}
+.fin-cols-wrap .fin-cols{flex:1 1 auto;min-width:0}
+.fin-medias{flex:0 0 292px;max-width:292px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:4px 0 14px}
+.fin-medias h3{margin:0;font-size:15.5px}
+.fin-medias .fin-medias-sub{font-size:11.5px;color:var(--muted);margin:2px 0 8px}
+.fin-medias table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.fin-medias th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:right;padding:4px 2px}
+.fin-medias th:first-child{text-align:left}
+.fin-medias td{padding:4px 2px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.fin-medias td.num{text-align:right;white-space:nowrap;font-weight:700}
+.fin-medias td.prev{text-align:right;white-space:nowrap;color:var(--muted)}
+.fin-medias tr.fin-medias-total td{border-bottom:0;border-top:2px solid var(--line);font-weight:800;padding-top:8px}
+.fin-medias .fin-medias-nota{font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+.fin-medias-wide{max-width:none}
+@media(max-width:760px){
+  .fin-cols-wrap{flex-direction:column;gap:0;align-items:stretch}
+  .fin-cols-wrap .fin-cols{width:100%}
+  .fin-medias{flex:0 0 auto;max-width:none;width:100%}
+  .fin-ctl .fin-medias-btn{grid-column:1/-1;min-height:44px}
+}
+.fin-medias-link{color:inherit;text-decoration:none;font-weight:600}
+.fin-medias-link:hover{color:var(--teal-d);text-decoration:underline}
+.fin-detalhe table{width:100%;border-collapse:collapse;font-size:13.5px}
+.fin-detalhe th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:6px 4px}
+.fin-detalhe th.num,.fin-detalhe td.num{text-align:right;white-space:nowrap}
+.fin-detalhe td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.fin-detalhe td:first-child{white-space:nowrap;width:52px}
+.fin-detalhe tr.fin-det-mes td{background:var(--card2);font-weight:800;border-bottom:2px solid var(--line)}
+.fin-detalhe tr.fin-det-sub td{font-weight:700;border-bottom:2px solid var(--line)}
+.fin-detalhe .fin-det-conta{display:block;font-size:11.5px;color:var(--muted)}
+@media(max-width:760px){
+  .fin-detalhe table{font-size:13px}
+  .fin-detalhe td{overflow-wrap:anywhere}
+  .fin-detalhe td.num{overflow-wrap:normal}
+}
 /* ===== Financeiro no celular (21/12/2026) =====
    Causa do estouro: grade de KPIs sem minmax(0,...) + valor que nao quebra
    forcavam 479px de conteudo num aparelho de 390px. */
@@ -326,14 +362,6 @@ html[data-theme="escuro"] .fin-signal.pos,html[data-theme="midnight"] .fin-signa
 .brain-search{background:rgba(6,18,36,.72);border:1px solid rgba(96,165,250,.45);color:#e6f2ff;border-radius:999px;padding:8px 14px;font-size:13px;min-width:170px;backdrop-filter:blur(6px);outline:none}
 .brain-search::placeholder{color:#7ea6cf}
 .brain-search:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.25)}
-.brain-results{position:absolute;top:58px;left:12px;z-index:5;width:min(430px,calc(100% - 24px));max-height:62%;overflow-y:auto;background:rgba(5,15,32,.96);border:1px solid rgba(96,165,250,.45);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.55);padding:6px;display:none}
-.brain-results.open{display:block}
-.brain-result{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:9px 11px;cursor:pointer;color:#e6f2ff}
-.brain-result:hover,.brain-result.sel{background:rgba(14,42,80,.75)}
-.brain-result b{font-size:13.5px}
-.brain-result .grp{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-left:7px}
-.brain-result .snip{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:#a9c6e4}
-.brain-results .none{padding:10px 12px;font-size:12.5px;color:#a9c6e4}
 .brain-chip{background:rgba(6,18,36,.72);border:1px solid rgba(96,165,250,.35);color:#bcd7f5;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
 .brain-chip:hover{border-color:#38bdf8;color:#fff}
 .brain-chip.on{background:linear-gradient(135deg,rgba(14,116,233,.85),rgba(13,148,136,.85));color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(56,189,248,.45)}
@@ -472,8 +500,7 @@ var state={view:"inicio",sub:{uso:"consumo",ex:"geral",saude:"geral",ferr:"catal
   recMode:"trechos",recSel:null,metaKm:+(localStorage.getItem("spms-meta-km")||750),
   progType:"run",cargaType:"all",saudeYear:null,sonoYear:null,corYear:null,
   covYear:null,ferrFilter:"todas",compCat:"imagem",cenario:null,analise:"sono-pace",
-  period:{mode:"last12",year:null,month:null,from:null,to:null},
-  periodProg:{mode:"last3",year:null,month:null,from:null,to:null}};
+  period:{mode:"last12",year:null,month:null,from:null,to:null}};
 /* padrão ao abrir: último ano inteiro; a escolha vale pela sessão */
 var FAVS=[]; try{FAVS=JSON.parse(localStorage.getItem("spms-favs")||'["chatgpt","gemini","muse"]');}catch(e){}
 
@@ -507,17 +534,16 @@ function kpi(lbl,val,sub,color){return '<div class="card kpi"><div class="lbl">'
 function emptyState(msg){return '<div class="empty">'+esc(msg)+"</div>";}
 
 /* ================= filtro de período (Exercícios e Saúde) =================
-   Período compartilhado pelas duas áreas, padrão Último ano (últimos
-   12 meses até hoje) — exceto Exercícios > Progresso, que tem período
-   próprio (state.periodProg) com padrão Últimos 3 meses (23/12/2026).
-   Modos: last3 | last12 | year | month | custom | all. Período
-   anterior = janela imediatamente anterior de mesma duração. */
+   Um único período compartilhado pelas duas áreas. Padrão: último ano
+   inteiro = últimos 12 meses até hoje. Modos: last12 | year | month |
+   custom | all. Período anterior = janela imediatamente anterior de
+   mesma duração. */
 var MONTHS_FULL=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 var MONTHS_SHORT=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 function monthLabel(ym){return MONTHS_FULL[+ym.slice(5,7)-1]+"/"+ym.slice(0,4);}
 function monthShort(ym){return MONTHS_SHORT[+ym.slice(5,7)-1]+"/"+ym.slice(0,4);}
-function periodRange(earliest,perOverride){
-  var per=perOverride||state.period,today=new Date(),to=dstr(today),from,label;
+function periodRange(earliest){
+  var per=state.period,today=new Date(),to=dstr(today),from,label;
   if(per.mode==="year"&&per.year){
     from=per.year+"-01-01";to=per.year+"-12-31";label=String(per.year);
   }else if(per.mode==="month"&&per.month){
@@ -528,10 +554,6 @@ function periodRange(earliest,perOverride){
     label=fmtDate(from)+"–"+fmtDate(to);
   }else if(per.mode==="all"){
     from=earliest||"1900-01-01";label="Todo o histórico";
-  }else if(per.mode==="last3"){ /* últimos 3 meses até hoje */
-    var start3=new Date(today.getFullYear(),today.getMonth()-3,today.getDate()+1);
-    from=dstr(start3);
-    label="Últimos 3 meses · "+fmtDate(from)+"–"+fmtDate(to);
   }else{ /* last12: últimos 12 meses até hoje */
     var start=new Date(today.getFullYear()-1,today.getMonth(),today.getDate()+1);
     from=dstr(start);
@@ -575,40 +597,38 @@ function timeBuckets(r){
   return out;
 }
 function savePeriod(){/* estado da sessão; ao reabrir volta ao último ano */}
-function setPeriodMode(mode,ctx){
-  var per=ctx==="prog"?state.periodProg:state.period;per.mode=mode;var today=new Date();
+function setPeriodMode(mode){
+  var per=state.period;per.mode=mode;var today=new Date();
   if(mode==="year"&&!per.year)per.year=today.getFullYear();
   if(mode==="month"&&!per.month)per.month=dstr(today).slice(0,7);
   if(mode==="custom"&&(!per.from||!per.to)){
     per.to=dstr(today);per.from=dstr(addDays(today,-89));}
   savePeriod();render();
 }
-function setPeriodField(field,value,ctx){
-  var per=ctx==="prog"?state.periodProg:state.period;
-  if(field==="year")per.year=+value;
-  else per[field]=value;
+function setPeriodField(field,value){
+  if(field==="year")state.period.year=+value;
+  else state.period[field]=value;
   savePeriod();render();
 }
-function periodControl(years,ctx){
-  var per=ctx==="prog"?state.periodProg:state.period;
-  var modes=[["last3","Últimos 3 meses"],["last12","Último ano"],["year","Ano específico"],["month","Mês específico"],
+function periodControl(years){
+  var per=state.period;
+  var modes=[["last12","Último ano"],["year","Ano específico"],["month","Mês específico"],
     ["custom","Período personalizado"],["all","Todo o histórico"]];
-  var c=ctx?",'"+ctx+"'":"";
   var html='<div class="period-ctl" role="group" aria-label="Filtro de período">'
-    +'<select onchange="setPeriodMode(this.value'+c+')" aria-label="Tipo de período">'
+    +'<select onchange="setPeriodMode(this.value)" aria-label="Tipo de período">'
     +modes.map(function(m){return '<option value="'+m[0]+'"'+(per.mode===m[0]?" selected":"")+">"+m[1]+"</option>";}).join("")
     +"</select>";
   if(per.mode==="year"){
-    html+='<select onchange="setPeriodField(\'year\',this.value'+c+')" aria-label="Ano">'
+    html+='<select onchange="setPeriodField(\'year\',this.value)" aria-label="Ano">'
       +years.slice().reverse().map(function(y){
         return '<option value="'+y+'"'+(y===per.year?" selected":"")+">"+y+"</option>";}).join("")
       +"</select>";
   }else if(per.mode==="month"){
-    html+='<input type="month" value="'+(per.month||"")+'" onchange="setPeriodField(\'month\',this.value'+c+')" aria-label="Mês">';
+    html+='<input type="month" value="'+(per.month||"")+'" onchange="setPeriodField(\'month\',this.value)" aria-label="Mês">';
   }else if(per.mode==="custom"){
-    html+='<input type="date" value="'+(per.from||"")+'" onchange="setPeriodField(\'from\',this.value'+c+')" aria-label="Data inicial">'
+    html+='<input type="date" value="'+(per.from||"")+'" onchange="setPeriodField(\'from\',this.value)" aria-label="Data inicial">'
       +'<span class="period-lbl">até</span>'
-      +'<input type="date" value="'+(per.to||"")+'" onchange="setPeriodField(\'to\',this.value'+c+')" aria-label="Data final">';
+      +'<input type="date" value="'+(per.to||"")+'" onchange="setPeriodField(\'to\',this.value)" aria-label="Data final">';
   }
   return html+"</div>";
 }
@@ -691,7 +711,7 @@ function renderNav(){
     var on=state.view===n[0]||(n[0]==="config"&&state.view==="ferr");
     return '<button class="'+(on?"on":"")+'" onclick="go(\''+n[0]+'\')">'+ICONS[n[0]]+n[1]+"</button>";}).join("");
 }
-function go(view,sub){state.view=view;if(sub)state.sub[view]=sub;render();}
+function go(view,sub){state.view=view;if(sub)state.sub[view]=sub;try{if(finDetalheCategoria()&&view!=="financeiro-detalhe")history.replaceState(null,"",location.pathname+location.search);}catch(e){}render();}
 function setSub(mod,sub){state.sub[mod]=sub;render();}
 function tabsHtml(mod,items){
   return '<div class="tabs" role="tablist">'+items.map(function(t){
@@ -959,7 +979,7 @@ function viewEx(){
     carga:["Carga semanal","Volume por semana · segunda a domingo"],progresso:["Progresso","Veja a evolução por modalidade no período selecionado."],
     atividades:["Atividades","Histórico detalhado · lista, mês ou semana"]};
   var t=titles[state.sub.ex];
-  var html=pageHead("Exercícios / "+t[0],t[0],t[1]+" · "+exUpdFor(state.sub.ex),periodControl(years,state.sub.ex==="progresso"?"prog":null))+tabsHtml("ex",subs);
+  var html=pageHead("Exercícios / "+t[0],t[0],t[1]+" · "+exUpdFor(state.sub.ex),periodControl(years))+tabsHtml("ex",subs);
   var fn={geral:exGeral,calendario:exCalendario,recordes:exRecordes,metas:exMetas,carga:exCarga,progresso:exProgresso,atividades:exAtividades}[state.sub.ex];
   return html+fn(acts);
 }
@@ -1223,11 +1243,11 @@ function exCarga(acts){
 function exProgresso(acts){
   /* O filtro de período manda: KPIs = período inteiro × período
      imediatamente anterior de mesma duração; gráfico = evolução dentro
-     do período (só a linha atual). Granularidade:
-     semana (até ~18 meses) · mês (até ~6 anos)
+     do período × anterior, baldes alinhados por posição. Granularidade:
+     semana (até ~6 meses) · quinzena (até ~18 meses) · mês (até ~6 anos)
      · ano (acima disso). Fim do período limitado a hoje (sem cauda de
      zeros no futuro). */
-  var r0=periodRange(earliestOf(acts,actDate),state.periodProg);
+  var r0=periodRange(earliestOf(acts,actDate));
   var today=dstr(new Date());
   var capped=r0.to>today;
   var r={from:r0.from,to:capped?today:r0.to,label:r0.label,mode:r0.mode};
@@ -1248,13 +1268,15 @@ function exProgresso(acts){
   /* baldes do período */
   var gran,buckets=[];
   if(r.days<=183||r.days<=548){
-    var chunk=7;
-    gran={unit:"semana",title:"Evolução por semana"};
+    var chunk=r.days<=183?7:14;
+    gran=chunk===7?{unit:"semana",title:"Evolução por semana"}
+                  :{unit:"quinzena",title:"Evolução por quinzena"};
     var start=parseD(r.from);
     while(dstr(start)<=r.to){
       var end=addDays(start,chunk-1);if(dstr(end)>r.to)end=parseD(r.to);
       buckets.push({from:dstr(start),to:dstr(end),
-        xLabel:fmtDateShort(dstr(start))});
+        xLabel:chunk===7?fmtDateShort(dstr(start))
+          :MONTHS_SHORT[start.getMonth()]+"/"+String(start.getFullYear()).slice(2)});
       start=addDays(end,1);
     }
   }else if(r.days<=2190){
@@ -1269,18 +1291,28 @@ function exProgresso(acts){
         xLabel:String(y)});
     }
   }
+  /* baldes anteriores: mesma posição/duração, deslocados um período */
+  var prevBuckets=buckets.map(function(b){return {
+    from:dstr(addDays(parseD(b.from),-r.days)),
+    to:dstr(addDays(parseD(b.to),-r.days))};});
   function kmIn(b){return sum(rowsIn(b),actKm);}
-  var curKm=buckets.map(kmIn);
+  var curKm=buckets.map(kmIn),prevKm=prevBuckets.map(kmIn);
   function rangeTxt(b){return fmtDate(b.from)+"–"+fmtDate(b.to);}
-  /* gráfico em linhas estilo Strava: só o período atual, verde com área */
+  /* gráfico em linhas estilo Strava: atual verde com área, anterior cinza */
   var curPts=buckets.map(function(b,i){
     return {y:+curKm[i].toFixed(1),
-      tip:rangeTxt(b)+": "+fmt1(curKm[i])+" km",
+      tip:rangeTxt(b)+": "+fmt1(curKm[i])+" km"
+        +" · anterior ("+rangeTxt(prevBuckets[i])+"): "+fmt1(prevKm[i])+" km",
       onclick:"openBucket('"+b.from+"','"+b.to+"')"};});
+  var prevPts=prevBuckets.map(function(b,i){
+    return {y:+prevKm[i].toFixed(1),
+      tip:"Período anterior · "+rangeTxt(b)+": "+fmt1(prevKm[i])+" km"
+        +" · atual: "+fmt1(curKm[i])+" km"};});
   var step=Math.max(1,Math.ceil(buckets.length/12));
   var labels=buckets.map(function(b,i){
     return (i%step===0||i===buckets.length-1)?b.xLabel:"";});
   var svg=lineChart([
+      {pts:prevPts,color:"#9db4c0"},
       {pts:curPts,color:"#0e7c6b",area:true,dots:true}
     ],{labels:labels,min:0,h:230,yFmt:function(v){return fmt(v);},
        label:gran.title+" em linhas"});
@@ -1295,10 +1327,10 @@ function exProgresso(acts){
     +kpi("Atividades",fmt(cur.n),dTxt(delta(cur.n,prev.n),fmt(prev.n)),"#6554b9")
     +"</div>"
     +'<div class="card" style="margin-top:14px"><h3>'+gran.title+'</h3><div class="small muted">Distância (km) por '+gran.unit+" · "
-    +rangeTxt(r)+(capped?" (até hoje)":"")
+    +rangeTxt(r)+(capped?" (até hoje)":"")+" × "+rangeTxt(p)
     +" · toque num ponto para abrir as atividades</div>"
-    +svg
-    +'<div class="note" style="margin-top:10px">Se o período inclui hoje, o último balde ainda está em andamento e é parcial; compare com esse cuidado.</div></div>';
+    +svg+'<div class="legend"><span><i style="background:#0e7c6b"></i>Período atual</span><span><i style="background:#9db4c0"></i>Período anterior</span></div>'
+    +'<div class="note" style="margin-top:10px">O período anterior tem a mesma duração e termina na véspera do período selecionado; os baldes são alinhados por posição. Se o período inclui hoje, o último balde ainda está em andamento e é parcial; compare com esse cuidado.</div></div>';
 }
 function exAtividades(acts){
   var r=periodRange(earliestOf(acts,actDate));
@@ -2322,9 +2354,8 @@ function viewCerebro(){
     +'<aside class="brain-tree" id="brainTree"><button class="bt-railbtn" id="brainTreeRailBtn" onclick="brainToggleTree()" aria-label="'+(treeOpen?"Recolher navegação":"Expandir navegação")+'" title="Navegação em árvore">'+(treeOpen?"«":"☰")+'</button><div class="bt-content" id="brainTreeContent">'+brainTreeHtml()+'</div></aside>'
     +'<div class="brain-stage" id="brainStage">'
     +'<canvas id="brainCanvas"></canvas>'
-    +'<div class="brain-hud"><button class="brain-chip brain-treebtn" onclick="brainToggleTree()" aria-label="Mostrar ou ocultar a árvore">☰ Árvore</button><input class="brain-search" id="brainSearch" type="search" placeholder="Pergunte ou busque… ex.: o que decidi sobre parcelar?" value="'+esc(brain.query)+'" oninput="brainSearch(this.value)" onkeydown="brainSearchKey(event)">'+chips
+    +'<div class="brain-hud"><button class="brain-chip brain-treebtn" onclick="brainToggleTree()" aria-label="Mostrar ou ocultar a árvore">☰ Árvore</button><input class="brain-search" id="brainSearch" type="search" placeholder="Buscar na rede…" value="'+esc(brain.query)+'" oninput="brainSearch(this.value)">'+chips
     +'<button class="brain-chip" onclick="brainResetCam()">Recentrar</button></div>'
-    +'<div class="brain-results" id="brainResults"></div>'
     +'<div class="brain-legend">'+legend+'</div>'
     +'<div class="brain-stats">'+brain.nodes.length+' nós · '+brain.edges.length+' conexões · '+facts+' fatos</div>'
     +'<aside class="brain-panel" id="brainPanel"></aside>'
@@ -2418,143 +2449,11 @@ function brainFitCam(){
 }
 function brainSetFilter(f){brain.filter=f;brain.fitted=false;render();}
 function brainResetCam(){brainFitCam();}
-/* Busca por significado (23/12/2026, pedido de Marcelo): roda 100% no
-   navegador sobre os dados já carregados após login — nada sai do aparelho.
-   Normaliza acentos, tira palavras vazias, reduz à raiz (parcelar/parcela/
-   parcelas viram a mesma coisa), expande sinônimos e ranqueia por TF-IDF
-   sobre título, resumo, fatos e corpo da página. A busca por título
-   continua como reserva: título que casa é selecionado como antes. */
-var BRAIN_STOP={a:1,o:1,e:1,de:1,da:1,do:1,das:1,dos:1,em:1,no:1,na:1,nos:1,nas:1,um:1,uma:1,uns:1,umas:1,que:1,qual:1,quais:1,como:1,quando:1,onde:1,quem:1,por:1,para:1,pra:1,com:1,sem:1,sobre:1,ao:1,aos:1,foi:1,era:1,ser:1,esta:1,estao:1,tem:1,ja:1,mais:1,muito:1,eu:1,ele:1,ela:1,isso:1,esse:1,essa:1,este:1,esta:1,meu:1,minha:1,seu:1,sua:1,decidi:1,decidiu:1,decidimos:1,decisao:1,decisoes:1,quero:1,saber:1,lembra:1,lembrar:1};
-var BRAIN_SYN=[
- ["parcelar","parcela","prestacao","dividir","financiamento","ipva","iptu"],
- ["editar","alterar","modificar","mudar","mexer","atualizar"],
- ["regra","regras","combinado","aprovado","aprovacao"],
- ["us","historia","backlog","task","tarefa","card"],
- ["comprar","compra","preco","custo","pagar","pagamento","venda","vender","cliente"],
- ["dinheiro","guardar","economizar","poupar","meta","orcamento","gasto","gastar","despesa"],
- ["viagem","viajar","trilha","acampar","montanha","travessia"],
- ["musica","cancao","toca","gerador"],
- ["saude","tendao","dor","corrida","correr","treino","exercicio","peso"],
- ["cachorro","cachorra","galgo","pet","veterinario"],
- ["senha","login","acesso","conta","conectado","conexao"],
- ["publicar","postar","instagram","reel","divulgar","divulgacao"],
- ["mensagem","dm","recado","aviso","notificacao"],
- ["trabalho","texs","suporte","bootis"],
- ["memoria","cerebro","lembrar","fato","fatos"],
- ["gratis","gratuito","cota","limite","plano"]];
-function brainNorm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
-function brainStem(w){
-  if(w.length<=3)return w;
-  w=w.replace(/(mente)$/,"");
-  w=w.replace(/(coes|cao|oes)$/,"c");
-  w=w.replace(/(ando|endo|indo|ado|ada|ados|adas|ido|ida)$/,"");
-  w=w.replace(/(ar|er|ir)$/,"");
-  w=w.replace(/(es|s)$/,"");
-  w=w.replace(/(a|o|e)$/,"");
-  return w.length>=3?w:w+"x";
-}
-function brainTokens(s){
-  return brainNorm(s).split(/[^a-z0-9]+/).filter(function(w){
-    return w.length>=2&&!BRAIN_STOP[w];}).map(brainStem);
-}
-function brainIndex(){
-  if(brain._idx)return brain._idx;
-  var df={},docs=brain.nodes.map(function(n){
-    var fields=[[n.title,6],[n.summary,3],
-      [(n.facts||[]).map(function(f){return f.claim;}).join(" "),2],
-      [n.body||"",1]];
-    var tf={};
-    fields.forEach(function(f){
-      brainTokens(f[0]).forEach(function(t){tf[t]=(tf[t]||0)+f[1];});});
-    Object.keys(tf).forEach(function(t){df[t]=(df[t]||0)+1;});
-    return {node:n,tf:tf};
-  });
-  brain._idx={docs:docs,df:df,N:Math.max(docs.length,1)};
-  return brain._idx;
-}
-function brainSnippet(n,stems){
-  var cands=[n.summary].concat((n.facts||[]).map(function(f){return f.claim;}));
-  var best="",bestScore=-1;
-  cands.forEach(function(c){
-    if(!c)return;
-    var toks={};brainTokens(c).forEach(function(t){toks[t]=1;});
-    var sc=0;stems.forEach(function(t){if(toks[t])sc++;});
-    if(sc>bestScore){bestScore=sc;best=c;}
-  });
-  if(bestScore<=0&&n.body){
-    var lines=String(n.body).split("\n"),bs=-1;
-    lines.forEach(function(ln){
-      var lt={};brainTokens(ln).forEach(function(t){lt[t]=1;});
-      var sc=0;stems.forEach(function(t){if(lt[t])sc++;});
-      var clean=ln.replace(/^[#>*\-\s]+/,"").replace(/\*\*/g,"")
-        .replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g,function(m,a,b){return b||a;}).trim();
-      if(sc>bs&&clean.length>25){bs=sc;best=clean;}
-    });
-  }
-  if(!best)best=n.summary||"";
-  return best.length>180?best.slice(0,177)+"…":best;
-}
-function brainSearchResults(q){
-  var qt=brainTokens(q);
-  if(!qt.length)return [];
-  var weights={};
-  qt.forEach(function(t){weights[t]=Math.max(weights[t]||0,1);});
-  BRAIN_SYN.forEach(function(group){
-    var gs=group.map(brainStem);
-    if(gs.some(function(t){return weights[t]===1;}))
-      gs.forEach(function(t){if(!weights[t])weights[t]=0.55;});
-  });
-  var idx=brainIndex(),stems=Object.keys(weights);
-  var res=[];
-  idx.docs.forEach(function(d){
-    if(!brainVisible(d.node))return;
-    var score=0,matched=0;
-    stems.forEach(function(t){
-      var tf=d.tf[t];if(!tf)return;
-      if(weights[t]===1)matched++;
-      var idf=Math.log(1+idx.N/(idx.df[t]||1));
-      score+=weights[t]*idf*(1+Math.log(tf));
-    });
-    if(brainNorm(d.node.title).indexOf(brainNorm(q).trim())>=0&&q.trim().length>=3)score+=8;
-    if(score>0)res.push({node:d.node,score:score,matched:matched,
-      snippet:brainSnippet(d.node,stems)});
-  });
-  res.sort(function(a,b){return b.score-a.score;});
-  return res.slice(0,6);
-}
 function brainSearch(q){
   brain.query=q;
-  var box=$("#brainResults");
-  var hit=brain.nodes.filter(function(n){
-    return brainVisible(n)&&q&&brainNorm(n.title).indexOf(brainNorm(q))>=0;})[0];
+  var norm=function(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");};
+  var hit=brain.nodes.filter(function(n){return brainVisible(n)&&norm(n.title).indexOf(norm(q))>=0;})[0];
   if(q&&hit)brainSelect(hit,true);
-  if(!box)return;
-  if(!q||!q.trim()){box.className="brain-results";box.innerHTML="";brain._results=[];return;}
-  var res=brainSearchResults(q);
-  brain._results=res;
-  if(!res.length){
-    box.innerHTML='<div class="none">Nada no cérebro casa com “'+esc(q)+'”. Tente outras palavras.</div>';
-  }else{
-    box.innerHTML=res.map(function(r,i){
-      var g=BRAIN_GROUPS[r.node.grp]||BRAIN_GROUPS.projetos;
-      return '<button class="brain-result'+(i===0?" sel":"")+'" onclick="brainSearchGo(\''+r.node.base+'\')">'
-        +'<b>'+esc(r.node.title)+'</b><span class="grp" style="color:'+g.color+'">'+g.label+'</span>'
-        +(r.snippet?'<span class="snip">'+esc(r.snippet)+'</span>':"")+'</button>';
-    }).join("");
-  }
-  box.className="brain-results open";
-}
-function brainSearchGo(base){
-  var box=$("#brainResults");
-  if(box){box.className="brain-results";box.innerHTML="";}
-  brainGoTo(base);
-}
-function brainSearchKey(ev){
-  if(ev.key==="Enter"&&brain._results&&brain._results.length){
-    ev.preventDefault();brainSearchGo(brain._results[0].node.base);
-  }else if(ev.key==="Escape"){
-    ev.target.value="";brainSearch("");
-  }
 }
 function brainSelect(n,center){
   brain.selected=n;
@@ -3168,7 +3067,8 @@ function finKpis(months){
   var teto=soma(["teto"],"valor_previsto");
   var realSaidas=soma(["fixa","prevista","meta"],"valor_real",function(r){
     return r.grupo!=="meta"||finIsMetaAcumulo(r);});
-  var temReal=rows.some(function(r){return r.valor_real!=null&&r.grupo!=="teto";});
+  var temReal=rows.some(function(r){return r.valor_real!=null
+    &&["entrada","extra","fixa","prevista","meta"].indexOf(r.grupo)>=0;});
   var sobraAntes=entradas-fixas-meta;
   return {entradas:entradas,fixas:fixas,previstas:previstas,meta:meta,
     teto:teto,sobraAntes:sobraAntes,liquido:sobraAntes-previstas,
@@ -3879,7 +3779,7 @@ function finUnifiedTable(month){
 }
 function finCartaoMes(month){
   var rows=finInPeriod([month]);
-  var fatura=rows.filter(function(r){return r.categoria==="Fatura do cartão";});
+  var fatura=rows.filter(function(r){return r.grupo==="fixa"&&r.categoria==="Fatura do cartão";});
   if(fatura.length)
     return {valor:sum(fatura,function(r){return Number(r.valor_previsto||0);}),
       rotulo:"Fatura do cartão (já conta nas saídas)"};
@@ -3922,6 +3822,134 @@ function finColumns(months){
       +"</div></div>";
   });
   return s+"</div>";
+}
+/* Painel Media 3 meses (28/12/2026): linhas grupo='media' do banco,
+   nunca somadas em KPI/totalizador/colunas/metas. Padrao ligado na
+   primeira vez; depois respeita a escolha dele no aparelho. */
+function finMediasOn(){
+  try{return localStorage.getItem("spms-fin-medias")!=="0";}catch(e){return true;}
+}
+function finToggleMedias(){
+  try{localStorage.setItem("spms-fin-medias",finMediasOn()?"0":"1");}catch(e){}
+  render(true);
+}
+function finMediasPanel(){
+  if(!finMediasOn())return "";
+  var rows=fin.rows.filter(function(r){
+    return r.grupo==="media"&&finAtivo(r);})
+    .sort(function(a,b){return Number(b.valor_previsto||0)-Number(a.valor_previsto||0);});
+  if(!rows.length)return "";
+  var mesRef=finAnchor();
+  var prev={};
+  fin.rows.forEach(function(r){
+    if(r.ano_mes===mesRef&&finAtivo(r)
+       &&(r.grupo==="fixa"||r.grupo==="prevista"))
+      prev[r.descricao]=Number(r.valor_previsto||0);
+  });
+  var total=sum(rows,function(r){return Number(r.valor_previsto||0);});
+  var rotuloPrev=mesRef?monthLabel(mesRef).split("/")[0]:"";
+  return '<aside class="fin-medias" aria-label="Média dos últimos 3 meses">'
+    +"<h3>Média dos últimos 3 meses</h3>"
+    +'<p class="fin-medias-sub">realizado out–dez/2026 · dez parcial · por mês</p>'
+    +"<table><thead><tr><th>Item</th><th>Média</th><th>Prev. "+esc(rotuloPrev)+"</th></tr></thead><tbody>"
+    +rows.map(function(r){
+      return "<tr><td>"+'<a class="fin-medias-link" target="_blank" rel="noopener" '
+        +'href="#financeiro-detalhe/'+encodeURIComponent(r.descricao)
+        +'" title="Detalhar '+esc(r.descricao)+'">'+esc(r.descricao)+"</a>"
+        +'</td><td class="num">'
+        +finMoney(r.valor_previsto)+'</td><td class="prev">'
+        +(prev[r.descricao]!=null?finMoney(prev[r.descricao]):"—")
+        +"</td></tr>";
+    }).join("")
+    +'<tr class="fin-medias-total"><td>Total</td><td class="num">'+finMoney(total)
+    +'</td><td class="prev"></td></tr></tbody></table>'
+    +'<p class="fin-medias-nota">Compras inclui a parcela do Itouchdobrasi, '
+    +"que acaba em jan/2027 — a média cai depois disso. Clique num item para detalhar dia a dia em nova aba. Dezembro é parcial "
+    +"(até 26/12), então a média real tende a ser um pouco maior.</p></aside>";
+}
+/* Detalhamento por categoria (28/12/2026): clique no painel abre nova
+   aba em #financeiro-detalhe/<item>; transacoes reais de
+   public.financeiro_detalhes, so apos login. */
+var finDet={item:null,rows:null,loading:false,error:null};
+function finDetalheCategoria(){
+  try{
+    var h=(typeof location!=="undefined"&&location.hash)||"";
+    var m=h.match(/^#financeiro-detalhe\/(.+)$/);
+    return m?decodeURIComponent(m[1]):null;
+  }catch(e){return null;}
+}
+async function loadFinDetalhe(item){
+  if(finDet.loading||finDet.item===item&&finDet.rows)return;
+  finDet.item=item;finDet.loading=true;finDet.error=null;
+  try{
+    var res=await client.from("financeiro_detalhes")
+      .select("id,item,data,descricao,contraparte,conta,valor,fonte_id")
+      .eq("item",item).order("data",{ascending:true});
+    if(res.error)throw res.error;
+    finDet.rows=res.data||[];
+  }catch(e){finDet.error=e.message||String(e);finDet.rows=null;}
+  finDet.loading=false;
+  if(state.view==="financeiro-detalhe")render(true);
+}
+function viewFinDetalhe(){
+  var item=finDetalheCategoria()||finDet.item||"";
+  try{document.title=item+" — detalhamento · SPMS";}catch(e){}
+  var head=pageHead("Financeiro · Média 3 meses","Detalhamento — "+item,
+    "Transações reais dos últimos 3 meses (out–dez/2026, dez parcial), da planilha do Jota.",
+    '<div class="pend-head-actions"><a class="btn" href="#" '
+    +'onclick="go(\'financeiro\');return false;">Voltar ao Financeiro</a></div>');
+  if(finDet.item!==item||(!finDet.rows&&!finDet.loading&&!finDet.error))
+    loadFinDetalhe(item);
+  if(finDet.error)
+    return head+'<div class="card"><h3>Não foi possível carregar o detalhamento</h3>'
+      +'<p class="muted small">'+esc(finDet.error)+"</p></div>";
+  if(!finDet.rows)
+    return head+'<div class="card"><h3>Carregando detalhamento…</h3>'
+      +'<div class="skel"></div><div class="skel" style="width:75%"></div></div>';
+  var rows=finDet.rows.slice().sort(function(a,b){
+    return a.data<b.data?-1:(a.data>b.data?1:0);});
+  if(!rows.length)
+    return head+'<div class="card empty">Nenhuma transação de '
+      +esc(item)+" nos últimos 3 meses.</div>";
+  var meses=[],porMes={};
+  rows.forEach(function(r){
+    var ym=String(r.data).slice(0,7);
+    if(!porMes[ym]){porMes[ym]=[];meses.push(ym);}
+    porMes[ym].push(r);
+  });
+  meses.sort();
+  var total=sum(rows,function(r){return Number(r.valor||0);});
+  var s=head+'<div class="grid g3">'
+    +kpi("Total 3 meses",finMoney(total),rows.length+" transações","#37659c")
+    +kpi("Média por mês",finMoney(total/3),"total ÷ 3, igual ao painel","#0e7c6b")
+    +kpi("Meses","out–dez/2026",
+      meses.map(function(m){return monthLabel(m);}).join(" · ")
+      +" · dezembro parcial","#b8621b")
+    +'</div><div class="card fin-detalhe" style="margin-top:14px">'
+    +"<table><thead><tr><th>Data</th><th>Descrição</th>"
+    +'<th class="num">Valor</th></tr></thead><tbody>';
+  meses.forEach(function(ym){
+    var sub=sum(porMes[ym],function(r){return Number(r.valor||0);});
+    s+='<tr class="fin-det-mes"><td colspan="2">'+esc(monthLabel(ym))
+      +" · "+porMes[ym].length+' transações</td><td class="num">'
+      +finMoney(sub)+"</td></tr>";
+    s+=porMes[ym].map(function(r){
+      var d=String(r.data);
+      var desc=r.descricao||r.contraparte||"—";
+      var extra=[r.contraparte&&r.contraparte!==desc?r.contraparte:null,
+                 r.conta].filter(Boolean).join(" · ");
+      return "<tr><td>"+d.slice(8,10)+"/"+d.slice(5,7)+"</td><td>"
+        +esc(desc)+(extra?'<span class="fin-det-conta">'+esc(extra)+"</span>":"")
+        +'</td><td class="num">'+finMoney(r.valor)+"</td></tr>";
+    }).join("");
+    s+='<tr class="fin-det-sub"><td colspan="2">Subtotal '
+      +esc(monthLabel(ym))+'</td><td class="num">'+finMoney(sub)
+      +"</td></tr>";
+  });
+  s+='<tr class="fin-det-sub"><td colspan="2">Total dos 3 meses · média '
+    +finMoney(total/3)+'/mês</td><td class="num">'+finMoney(total)
+    +"</td></tr></tbody></table></div>";
+  return s;
 }
 function viewFinanceiro(){
   if(!fin.loaded&&!fin.loading)loadFin();
@@ -3968,7 +3996,9 @@ function viewFinanceiro(){
       return '<option value="'+m+'"'+(m===finAnchor()?" selected":"")+">"
         +esc(monthLabel(m))+"</option>";}).join("")
     +"</select>"
-    +'<span class="period">'+esc(finPeriodLabel(months))+"</span></div>"
+    +'<span class="period">'+esc(finPeriodLabel(months))+"</span>"
+    +'<button class="pend-chip fin-medias-btn'+(finMediasOn()?" on":"")
+    +'" aria-pressed="'+finMediasOn()+'" onclick="finToggleMedias()">Média 3 meses</button></div>'
     +'<div class="fin-subtabs" role="group" aria-label="Seções do financeiro">'
     +[["lancamentos","Lançamentos"],["metas","Metas"]].map(function(o){
         return '<button class="pend-chip'+(fin.tab===o[0]?" on":"")
@@ -3999,8 +4029,12 @@ function viewFinanceiro(){
   if(months.length>1){
     s+='<p class="small muted" style="margin-top:12px">Um bloco por mês, '
       +"lado a lado (role para o lado). Clique no mês para abrir e editar.</p>";
-    s+=finColumns(months);
+    var painel=finMediasPanel();
+    s+=painel?'<div class="fin-cols-wrap">'+painel+finColumns(months)+"</div>"
+      :finColumns(months);
   }else{
+    var painelMes=finMediasPanel();
+    if(painelMes)s+=painelMes.replace('class="fin-medias"','class="fin-medias fin-medias-wide"');
     s+=finGroupTable(months,["entrada","extra"],"Entradas");
     s+=finUnifiedTable(months[0]);
     s+=finGroupTable(months,["teto"],"Teto das Variáveis");
@@ -4012,11 +4046,13 @@ function viewFinanceiro(){
 
 /* ================= render / auth ================= */
 function render(keepScroll){
+  if(finDetalheCategoria()&&state.view!=="financeiro-detalhe")
+    state.view="financeiro-detalhe";
   var savedY=keepScroll?window.scrollY:0;
   var lb0=keepScroll?$("#actListBox"):null;
   var savedList=lb0?lb0.scrollTop:0;
   renderNav();
-  var views={inicio:viewInicio,uso:viewUso,ex:viewEx,saude:viewSaude,cerebro:viewCerebro,pendencias:viewPendencias,financeiro:viewFinanceiro,ferr:viewFerr,musicas:viewMusicas,config:viewConfig};
+  var views={inicio:viewInicio,uso:viewUso,ex:viewEx,saude:viewSaude,cerebro:viewCerebro,pendencias:viewPendencias,financeiro:viewFinanceiro,"financeiro-detalhe":viewFinDetalhe,ferr:viewFerr,musicas:viewMusicas,config:viewConfig};
   try{$("#main").innerHTML=views[state.view]();
     var sb=$("#splitsBox");
     if(sb&&sb.dataset.source)loadSplits(sb.dataset.source);
