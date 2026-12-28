@@ -3847,10 +3847,14 @@ function finMediasPanel(){
       prev[r.descricao]=Number(r.valor_previsto||0);
   });
   var total=sum(rows,function(r){return Number(r.valor_previsto||0);});
+  var obsMedia=String(rows[0].observacao||"");
+  var mJanela=obsMedia.match(/realizado ([^,]+)/);
+  var subMedia=mJanela?("realizado "+mJanela[1]+" · por mês")
+    :"realizado últimos 3 meses · mês corrente parcial · por mês";
   var rotuloPrev=mesRef?monthLabel(mesRef).split("/")[0]:"";
   return '<aside class="fin-medias" aria-label="Média dos últimos 3 meses">'
     +"<h3>Média dos últimos 3 meses</h3>"
-    +'<p class="fin-medias-sub">realizado out–dez/2026 · dez parcial · por mês</p>'
+    +'<p class="fin-medias-sub">'+esc(subMedia)+'</p>'
     +"<table><thead><tr><th>Item</th><th>Média</th><th>Prev. "+esc(rotuloPrev)+"</th></tr></thead><tbody>"
     +rows.map(function(r){
       return "<tr><td>"+'<a class="fin-medias-link" target="_blank" rel="noopener" '
@@ -3864,8 +3868,8 @@ function finMediasPanel(){
     +'<tr class="fin-medias-total"><td>Total</td><td class="num">'+finMoney(total)
     +'</td><td class="prev"></td></tr></tbody></table>'
     +'<p class="fin-medias-nota">Compras inclui a parcela do Itouchdobrasi, '
-    +"que acaba em jan/2027 — a média cai depois disso. Clique num item para detalhar dia a dia em nova aba. Dezembro é parcial "
-    +"(até 26/12), então a média real tende a ser um pouco maior.</p></aside>";
+    +"que acaba em jan/2027 — a média cai depois disso. Clique num item para detalhar dia a dia em nova aba. O mês corrente é parcial, "
+    +"então a média real tende a ser um pouco maior. Recalculado na sincronização diária.</p></aside>";
 }
 /* Detalhamento por categoria (28/12/2026): clique no painel abre nova
    aba em #financeiro-detalhe/<item>; transacoes reais de
@@ -3895,7 +3899,7 @@ function viewFinDetalhe(){
   var item=finDetalheCategoria()||finDet.item||"";
   try{document.title=item+" — detalhamento · SPMS";}catch(e){}
   var head=pageHead("Financeiro · Média 3 meses","Detalhamento — "+item,
-    "Transações reais dos últimos 3 meses (out–dez/2026, dez parcial), da planilha do Jota.",
+    "Transações reais dos últimos 3 meses (mês corrente parcial), da planilha do Jota.",
     '<div class="pend-head-actions"><a class="btn" href="#" '
     +'onclick="go(\'financeiro\');return false;">Voltar ao Financeiro</a></div>');
   if(finDet.item!==item||(!finDet.rows&&!finDet.loading&&!finDet.error))
@@ -3922,9 +3926,9 @@ function viewFinDetalhe(){
   var s=head+'<div class="grid g3">'
     +kpi("Total 3 meses",finMoney(total),rows.length+" transações","#37659c")
     +kpi("Média por mês",finMoney(total/3),"total ÷ 3, igual ao painel","#0e7c6b")
-    +kpi("Meses","out–dez/2026",
+    +kpi("Meses",meses.length+" meses",
       meses.map(function(m){return monthLabel(m);}).join(" · ")
-      +" · dezembro parcial","#b8621b")
+      +" · mês corrente parcial","#b8621b")
     +'</div><div class="card fin-detalhe" style="margin-top:14px">'
     +"<table><thead><tr><th>Data</th><th>Descrição</th>"
     +'<th class="num">Valor</th></tr></thead><tbody>';
