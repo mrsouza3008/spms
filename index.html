@@ -596,6 +596,44 @@ function timeBuckets(r){
   }
   return out;
 }
+/* Peso (30/12/2026, pedido de Marcelo): mediana SEMANA A SEMANA
+   (segunda a domingo) em períodos curtos/médios (até ~18 meses);
+   acima disso agrega por mês e acima de ~6 anos por ano, declarado
+   no subtítulo. Só o gráfico de peso — timeBuckets das outras
+   telas (passos/coração/análises) não muda. */
+function weightBuckets(r){
+  var out=[];
+  if(r.days<=548){
+    var mon=mondayOf(parseD(r.from));
+    while(dstr(mon)<=r.to){
+      var sun=addDays(mon,6);
+      var from=dstr(mon)<r.from?r.from:dstr(mon);
+      var to=dstr(sun)>r.to?r.to:dstr(sun);
+      out.push({from:from,to:to,label:fmtDateShort(dstr(mon)),
+        tip:"Semana de "+fmtDate(dstr(mon))+" a "+fmtDate(dstr(sun))});
+      mon=addDays(mon,7);
+    }
+    return {buckets:out,unit:"semanal"};
+  }
+  if(r.days<=2192){
+    var cur=r.from.slice(0,7),last=r.to.slice(0,7);
+    while(cur<=last){
+      var y=+cur.slice(0,4),m=+cur.slice(5,7);
+      var mFrom=cur+"-01",mTo=dstr(new Date(y,m,0));
+      out.push({from:mFrom<r.from?r.from:mFrom,to:mTo>r.to?r.to:mTo,
+        label:MONTHS_SHORT[m-1]+"/"+String(y).slice(2),ym:cur,tip:monthLabel(cur)});
+      var nm=new Date(y,m,1);cur=dstr(nm).slice(0,7);
+    }
+    return {buckets:out,unit:"mensal"};
+  }
+  var y0=+r.from.slice(0,4),y1=+r.to.slice(0,4);
+  for(var yy=y0;yy<=y1;yy++){
+    var yFrom=yy+"-01-01",yTo=yy+"-12-31";
+    out.push({from:yFrom<r.from?r.from:yFrom,to:yTo>r.to?r.to:yTo,
+      label:String(yy),tip:"Ano de "+yy});
+  }
+  return {buckets:out,unit:"anual"};
+}
 function savePeriod(){/* estado da sessão; ao reabrir volta ao último ano */}
 function setPeriodMode(mode){
   var per=state.period;per.mode=mode;var today=new Date();
@@ -1782,7 +1820,7 @@ function saudePeso(){
     .slice().sort(function(a,b){return String(a.measured_at).localeCompare(String(b.measured_at));});
   var last=w[w.length-1];
   var periodMed=median(w.map(function(x){return Number(x.weight_kg);}));
-  var buckets=timeBuckets(r);
+  var wb=weightBuckets(r),buckets=wb.buckets;
   var pts=buckets.map(function(b){
     var rr=w.filter(function(x){var d=String(x.measured_at).slice(0,10);
       return d>=b.from&&d<=b.to;});
@@ -1795,7 +1833,7 @@ function saudePeso(){
     +kpi("Última pesagem",last?fmt1(last.weight_kg).replace(".",",")+" kg":"—",last?fmtDate(String(last.measured_at).slice(0,10))+" · planilha":"sem pesagem no período","#37659c")
     +kpi("Mediana do período",periodMed?fmt1(periodMed).replace(".",",")+" kg":"—",w.length+" pesagens · "+r.label,"#0e7c6b")
     +kpi("Registros",fmt(w.length),"No período · fonte: planilha Controle (aba 2024)","#6554b9")+"</div>"
-    +'<div class="card" style="margin-top:14px"><h3>Evolução do peso</h3><div class="small muted">kg · mediana '+(r.days<=45?"semanal":"mensal")+' · '+r.label+'</div>'
+    +'<div class="card" style="margin-top:14px"><h3>Evolução do peso</h3><div class="small muted">kg · mediana '+wb.unit+' · '+r.label+'</div>'
     +(w.length?lineChart([{pts:pts,color:"#37659c"}],{labels:labels,yFmt:function(v){return fmt1(v).replace(".",",");},label:"Peso no período"}):emptyState("Sem pesagens no período."))
     +"</div>"
     +'<div class="card" style="margin-top:14px"><h3>Pesagens recentes do período</h3><div class="small muted">Fonte: planilha Controle, aba “2024”</div>'
